@@ -6,7 +6,7 @@ const read=file=>readFile(new URL(file,import.meta.url),'utf8');
 test('Ghép Thơm Đi collection button has a clear Vietnamese label and accessible name',async()=>{
   const app=await read('../src/App.jsx');
   assert.match(app,/Bộ sưu tập hình ảnh/);
-  assert.match(app,/aria-label="Bộ sưu tập"/);
+  assert.match(app,/aria-label=\{label\('collection',terminology\)\}/);
   assert.match(app,/onAlbums/);
   assert.doesNotMatch(app,/secondary-button puzzle-open-collection/);
 });

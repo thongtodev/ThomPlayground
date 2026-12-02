@@ -1,22 +1,10 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
-
 :root {
-  font-family: 'DM Sans',sans-serif;
-  color: #f8f4ef;
-  background: #191326;
+  font-family: var(--ds-font-body);
+  color: var(--ds-text);
+  background: var(--ds-canvas);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  --ink: #191326;
-  --cream: #f7f1e9;
-  --paper: #fffaf3;
-  --muted: #a9a1b2;
-  --coral: #ff775f;
-  --yellow: #f6cf67;
-  --lav: #c7b8f3;
-  --mint: #a8d9c5;
-  --blue: #a9c8ed;
-  --line: rgba(255,255,255,.12);
 }
 
 * {
@@ -42,14 +30,14 @@ button {
   cursor: pointer;
 }
 
-button:focus-visible,select:focus-visible {
-  outline: 3px solid #f6cf67;
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible {
+  outline: 3px solid var(--ds-focus);
   outline-offset: 3px;
 }
 
 .app-shell {
   min-height: 100vh;
-  background: radial-gradient(ellipse at 85% 0%,rgba(108,79,132,.17),transparent 35%),#191326;
+  background: radial-gradient(ellipse at 85% 0%,rgba(108,79,132,.17),transparent 35%),var(--ds-canvas);
   overflow: clip;
 }
 
@@ -148,7 +136,7 @@ button:focus-visible,select:focus-visible {
 
 .icon-button.active {
   background: #f6cf67;
-  color: #20172a;
+  color: var(--ds-action-text);
   border-color: #f6cf67;
 }
 
@@ -234,9 +222,9 @@ button:focus-visible,select:focus-visible {
 
 .primary-button {
   border: 0;
-  background: #ef765f;
+  background: var(--ds-action);
   color: #20172a;
-  border-radius: 13px;
+  border-radius: var(--ds-radius-control);
   padding: 14px 21px;
   font-weight: 800;
   font-size: 14px;
@@ -1003,8 +991,8 @@ button:focus-visible,select:focus-visible {
 }
 
 .secondary-button {
-  min-height: 44px;
-  padding: 0 17px;
+  min-height: var(--ds-control-min-height);
+  padding: 0 var(--ds-control-padding-inline);
   border-radius: 11px;
   border: 1px solid var(--line);
   background: #ffffff0b;
@@ -1040,7 +1028,7 @@ button:focus-visible,select:focus-visible {
   position: absolute;
   inset: 0;
   z-index: 5;
-  background: #191326d9;
+  background: var(--ds-overlay);
   backdrop-filter: blur(6px);
   display: grid;
   place-items: center;
@@ -1049,8 +1037,8 @@ button:focus-visible,select:focus-visible {
 
 .result-card {
   width: min(100%,360px);
-  border-radius: 20px;
-  background: #f7f1e9;
+  border-radius: var(--ds-radius-card);
+  background: var(--ds-cream);
   color: #21172a;
   padding: 27px 25px;
   text-align: center;

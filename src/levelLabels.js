@@ -1,3 +1,4 @@
+import {stageLabel,difficultyLabel} from './mvc/terminology/controller/terminologyController.js';
 // Image IDs confirmed retired in the November 6 backup.
 const retiredImages=new Set([
   '17d4fe55-9e6d-49a1-ac70-ea239665d71e',
@@ -11,14 +12,14 @@ const retiredImages=new Set([
 ]);
 
 // Keep the image ID in the ranking key so reordering the album never mixes records.
-export function levelLabel(album, variant) {
+export function levelLabel(album, variant, model) {
   const match = /^(.*)-(easy|hard)$/.exec(variant || '');
   if (!match) return '';
   const index = album.findIndex(image => image.id === match[1]);
   if (index < 0 && match[1] !== 'default-thom') return '';
-  const level = index >= 0 ? 'Level ' + String(index + 1).padStart(2, '0')
-    : album.length ? 'Level mặc định' : 'Level 01';
-  return level + ' · ' + (match[2] === 'hard' ? 'Khó' : 'Dễ');
+  const stage = index >= 0 ? stageLabel(index + 1,model,{padding:2})
+    : album.length ? stageLabel(null,model) : stageLabel(1,model,{padding:2});
+  return stage + ' · ' + difficultyLabel(match[2],model);
 }
 
 export function migrateLocalLevelRecords(albums, storage = globalThis.localStorage) {

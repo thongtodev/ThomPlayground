@@ -1,0 +1,5321 @@
+[
+  {
+    "id": "69b29fc3778b01e5d39720facad718041e04e4b3381bae0086d9dbf3b8654335",
+    "filename": "12345 (feat. JGKiD)_spotdown.org.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "6abbedf3-ac9c-477f-bcca-6a43e969bd06",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9736842105263158,
+      "statistics": [
+        {
+          "count": 156,
+          "holds": 0,
+          "lanes": [
+            36,
+            36,
+            42,
+            42
+          ],
+          "chords": 0,
+          "aligned": 156,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 453,
+          "holds": 157,
+          "lanes": [
+            111,
+            115,
+            115,
+            112
+          ],
+          "chords": 25,
+          "aligned": 453,
+          "difficulty": "normal",
+          "maxDensity": 6
+        },
+        {
+          "count": 757,
+          "holds": 204,
+          "lanes": [
+            188,
+            190,
+            186,
+            193
+          ],
+          "chords": 86,
+          "aligned": 757,
+          "difficulty": "hard",
+          "maxDensity": 9
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.20400395246519615,
+        "peakRms": 0.6775767667343372,
+        "meanFlux": 25.91968460376462,
+        "meanCentroidHz": 1164.422646348836,
+        "silentSections": [
+          [
+            23,
+            722
+          ],
+          [
+            186579,
+            187417
+          ],
+          [
+            214316,
+            226743
+          ]
+        ],
+        "onsetsPerSecond": 5.799521169354839
+      }
+    }
+  },
+  {
+    "id": "3e5f443733590925af9db5ba46f0d5303a9e40f7aaba06c5e970feaca632e97a",
+    "filename": "2 người lạ_spotdown.org.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "c4fdb58b-e75e-4678-b3a3-620158a0b3a3",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9653679653679653,
+      "statistics": [
+        {
+          "count": 133,
+          "holds": 0,
+          "lanes": [
+            25,
+            29,
+            41,
+            38
+          ],
+          "chords": 0,
+          "aligned": 133,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 404,
+          "holds": 109,
+          "lanes": [
+            108,
+            101,
+            94,
+            101
+          ],
+          "chords": 38,
+          "aligned": 404,
+          "difficulty": "normal",
+          "maxDensity": 5
+        },
+        {
+          "count": 488,
+          "holds": 182,
+          "lanes": [
+            128,
+            121,
+            112,
+            127
+          ],
+          "chords": 44,
+          "aligned": 488,
+          "difficulty": "hard",
+          "maxDensity": 7
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.1673099117570486,
+        "peakRms": 0.6868610719919116,
+        "meanFlux": 20.183304754205594,
+        "meanCentroidHz": 980.437668068501,
+        "silentSections": [
+          [
+            23,
+            781
+          ],
+          [
+            156528,
+            156787
+          ],
+          [
+            156867,
+            157525
+          ],
+          [
+            157545,
+            158695
+          ]
+        ],
+        "onsetsPerSecond": 4.8898729778419945
+      }
+    }
+  },
+  {
+    "id": "fe5d6f442c9dfba6faa5890b98a249b9dc2d338f36a6f9cb9ede51d804741464",
+    "filename": "Anh Thơm dẩm_spotdown.org.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "e98be285-80d7-4c8e-9666-6bd7b0064b91",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.966789667896679,
+      "statistics": [
+        {
+          "count": 189,
+          "holds": 0,
+          "lanes": [
+            46,
+            53,
+            48,
+            42
+          ],
+          "chords": 0,
+          "aligned": 189,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 494,
+          "holds": 183,
+          "lanes": [
+            128,
+            119,
+            127,
+            120
+          ],
+          "chords": 45,
+          "aligned": 494,
+          "difficulty": "normal",
+          "maxDensity": 5
+        },
+        {
+          "count": 716,
+          "holds": 249,
+          "lanes": [
+            182,
+            168,
+            182,
+            184
+          ],
+          "chords": 63,
+          "aligned": 716,
+          "difficulty": "hard",
+          "maxDensity": 8
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.1414058429610378,
+        "peakRms": 0.4806623158962867,
+        "meanFlux": 20.198465847383424,
+        "meanCentroidHz": 1224.7952056578074,
+        "silentSections": [
+          [
+            23,
+            6828
+          ],
+          [
+            189872,
+            196616
+          ],
+          [
+            225132,
+            227718
+          ]
+        ],
+        "onsetsPerSecond": 4.470439641327623
+      }
+    }
+  },
+  {
+    "id": "d35d9ed382a4768e189d731ab1667c24e9c692ea08474d042380ed7bd25a3177",
+    "filename": "Bài Ka Tuổi Trẻ (feat. Vũ Bùi Thu Thuỷ, Linh Cáo & Mel G)_spotdown.org.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "71e020de-932d-4e72-abd3-2706ec0de8b4",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9868852459016394,
+      "statistics": [
+        {
+          "count": 203,
+          "holds": 0,
+          "lanes": [
+            53,
+            44,
+            48,
+            58
+          ],
+          "chords": 0,
+          "aligned": 203,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 584,
+          "holds": 115,
+          "lanes": [
+            148,
+            148,
+            145,
+            143
+          ],
+          "chords": 58,
+          "aligned": 584,
+          "difficulty": "normal",
+          "maxDensity": 6
+        },
+        {
+          "count": 931,
+          "holds": 149,
+          "lanes": [
+            236,
+            228,
+            225,
+            242
+          ],
+          "chords": 140,
+          "aligned": 931,
+          "difficulty": "hard",
+          "maxDensity": 9
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.23365159834542845,
+        "peakRms": 0.5298918212462619,
+        "meanFlux": 34.07495753940503,
+        "meanCentroidHz": 1550.7433173486536,
+        "silentSections": [
+          [
+            225511,
+            229702
+          ]
+        ],
+        "onsetsPerSecond": 4.775753969256819
+      }
+    }
+  },
+  {
+    "id": "902a12feb7f86dade25db998d3c6f55ca43ae207ef12fdf3d7cf006726704ccf",
+    "filename": "Bài Ka Tuổi Trẻ… - JGKiD (Da LAB), Emcee L (Da LAB), KraziNoyze, Linh Cáo.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "bd339528-e61c-45e5-a94c-69a02ffebba6",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9772727272727273,
+      "statistics": [
+        {
+          "count": 201,
+          "holds": 0,
+          "lanes": [
+            50,
+            63,
+            51,
+            37
+          ],
+          "chords": 0,
+          "aligned": 201,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 595,
+          "holds": 111,
+          "lanes": [
+            150,
+            154,
+            140,
+            151
+          ],
+          "chords": 64,
+          "aligned": 595,
+          "difficulty": "normal",
+          "maxDensity": 6
+        },
+        {
+          "count": 935,
+          "holds": 149,
+          "lanes": [
+            234,
+            226,
+            236,
+            239
+          ],
+          "chords": 144,
+          "aligned": 935,
+          "difficulty": "hard",
+          "maxDensity": 10
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.21175086355018446,
+        "peakRms": 0.4854826394636291,
+        "meanFlux": 33.26976243958898,
+        "meanCentroidHz": 1572.3782631270426,
+        "silentSections": [
+          [
+            225551,
+            229774
+          ]
+        ],
+        "onsetsPerSecond": 4.913520522962506
+      }
+    }
+  },
+  {
+    "id": "85d91c9fc7b8d20128d1a5c9dbe5eb2dcb9aa561d0a5d2791964548b420da871",
+    "filename": "Báo Hỷ_spotdown.org.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "04cc199b-0b10-4728-a708-8aaf3c94c487",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9736842105263158,
+      "statistics": [
+        {
+          "count": 81,
+          "holds": 0,
+          "lanes": [
+            21,
+            20,
+            19,
+            21
+          ],
+          "chords": 0,
+          "aligned": 81,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 240,
+          "holds": 61,
+          "lanes": [
+            61,
+            66,
+            63,
+            50
+          ],
+          "chords": 20,
+          "aligned": 240,
+          "difficulty": "normal",
+          "maxDensity": 6
+        },
+        {
+          "count": 306,
+          "holds": 97,
+          "lanes": [
+            75,
+            82,
+            75,
+            74
+          ],
+          "chords": 26,
+          "aligned": 306,
+          "difficulty": "hard",
+          "maxDensity": 8
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.21183501429943935,
+        "peakRms": 0.5547124480934038,
+        "meanFlux": 27.976830347765713,
+        "meanCentroidHz": 1315.701419538041,
+        "silentSections": [
+          [
+            102331,
+            103654
+          ]
+        ],
+        "onsetsPerSecond": 4.939516129032258
+      }
+    }
+  },
+  {
+    "id": "e4de7e6d19c436c7d7d0f96ff47cb53253bb2a6a0f5e81e1cacdcd137c5c94bf",
+    "filename": "Bạn Bè_spotdown.org.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "a4adaa06-3f17-4bcc-a125-8234722a2d6c",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.95578231292517,
+      "statistics": [
+        {
+          "count": 256,
+          "holds": 0,
+          "lanes": [
+            72,
+            67,
+            56,
+            61
+          ],
+          "chords": 0,
+          "aligned": 256,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 591,
+          "holds": 120,
+          "lanes": [
+            162,
+            147,
+            134,
+            148
+          ],
+          "chords": 55,
+          "aligned": 591,
+          "difficulty": "normal",
+          "maxDensity": 5
+        },
+        {
+          "count": 780,
+          "holds": 149,
+          "lanes": [
+            196,
+            188,
+            208,
+            188
+          ],
+          "chords": 103,
+          "aligned": 780,
+          "difficulty": "hard",
+          "maxDensity": 8
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.1892462889853335,
+        "peakRms": 0.6278660428374766,
+        "meanFlux": 26.65676965782154,
+        "meanCentroidHz": 1392.1032951042405,
+        "silentSections": [
+          [
+            23,
+            263
+          ],
+          [
+            213598,
+            220752
+          ]
+        ],
+        "onsetsPerSecond": 4.471078465209845
+      }
+    }
+  },
+  {
+    "id": "b3bcfaf248d3e19226d5a324dfe308e824976c3faae45c753e5bfd018b69ae07",
+    "filename": "Bạn Bè… - JGKiD (Da LAB).mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "2c358eb4-8dd2-4d57-988e-a0cb17423ecc",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9574829931972789,
+      "statistics": [
+        {
+          "count": 257,
+          "holds": 0,
+          "lanes": [
+            68,
+            62,
+            61,
+            66
+          ],
+          "chords": 0,
+          "aligned": 257,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 584,
+          "holds": 130,
+          "lanes": [
+            152,
+            143,
+            144,
+            145
+          ],
+          "chords": 49,
+          "aligned": 584,
+          "difficulty": "normal",
+          "maxDensity": 5
+        },
+        {
+          "count": 801,
+          "holds": 154,
+          "lanes": [
+            214,
+            206,
+            195,
+            186
+          ],
+          "chords": 107,
+          "aligned": 801,
+          "difficulty": "hard",
+          "maxDensity": 8
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.1851368617833905,
+        "peakRms": 0.5948260642990079,
+        "meanFlux": 26.645374519969252,
+        "meanCentroidHz": 1433.1852278369067,
+        "silentSections": [
+          [
+            213418,
+            215066
+          ]
+        ],
+        "onsetsPerSecond": 4.728778240009717
+      }
+    }
+  },
+  {
+    "id": "6a6bd73fd94ea2499f405ee699e8729be54b755537a6694b4d5f80d3e8e7bea3",
+    "filename": "Bầu Trời Mới - Da LAB, Minh Tốc & Lam (1).mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "03647ee4-843e-4094-969c-7bc4cba43d21",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9897610921501706,
+      "statistics": [
+        {
+          "count": 194,
+          "holds": 0,
+          "lanes": [
+            49,
+            49,
+            48,
+            48
+          ],
+          "chords": 0,
+          "aligned": 194,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 559,
+          "holds": 348,
+          "lanes": [
+            144,
+            137,
+            138,
+            140
+          ],
+          "chords": 25,
+          "aligned": 559,
+          "difficulty": "normal",
+          "maxDensity": 6
+        },
+        {
+          "count": 712,
+          "holds": 447,
+          "lanes": [
+            177,
+            178,
+            174,
+            183
+          ],
+          "chords": 49,
+          "aligned": 712,
+          "difficulty": "hard",
+          "maxDensity": 9
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.25283438577934814,
+        "peakRms": 0.49384165241661565,
+        "meanFlux": 26.354875164570277,
+        "meanCentroidHz": 1123.6115400040896,
+        "silentSections": [
+          [
+            259494,
+            262496
+          ]
+        ],
+        "onsetsPerSecond": 4.99436941217285
+      }
+    }
+  },
+  {
+    "id": "7599461d703f6b4477163a261d7eb3f5a26d96e272daae8c922c26fdd22e5417",
+    "filename": "CILU (Cuz I Luv U) - MPaKK, JGKiD (Da LAB).mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "2e78c335-1dd3-4787-97a6-3eb241d5c071",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9722222222222222,
+      "statistics": [
+        {
+          "count": 174,
+          "holds": 0,
+          "lanes": [
+            46,
+            42,
+            41,
+            45
+          ],
+          "chords": 0,
+          "aligned": 174,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 373,
+          "holds": 226,
+          "lanes": [
+            91,
+            81,
+            99,
+            102
+          ],
+          "chords": 14,
+          "aligned": 373,
+          "difficulty": "normal",
+          "maxDensity": 4
+        },
+        {
+          "count": 546,
+          "holds": 322,
+          "lanes": [
+            133,
+            142,
+            132,
+            139
+          ],
+          "chords": 19,
+          "aligned": 546,
+          "difficulty": "hard",
+          "maxDensity": 7
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.2030285175546509,
+        "peakRms": 0.5135045781588298,
+        "meanFlux": 26.815693946479065,
+        "meanCentroidHz": 1171.4026576023416,
+        "silentSections": [
+          [
+            193962,
+            194182
+          ]
+        ],
+        "onsetsPerSecond": 5.026216161300042
+      }
+    }
+  },
+  {
+    "id": "4b9dc356cb601c37763a5c930e1ca8a4e828bec09aa7ae08dc6fe97bd0f637c3",
+    "filename": "CILU_spotdown.org.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "4a553cd7-e8eb-4c3c-96b0-7e381c9b6db3",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9697885196374623,
+      "statistics": [
+        {
+          "count": 224,
+          "holds": 0,
+          "lanes": [
+            56,
+            55,
+            56,
+            57
+          ],
+          "chords": 0,
+          "aligned": 224,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 483,
+          "holds": 261,
+          "lanes": [
+            127,
+            127,
+            113,
+            116
+          ],
+          "chords": 12,
+          "aligned": 483,
+          "difficulty": "normal",
+          "maxDensity": 4
+        },
+        {
+          "count": 752,
+          "holds": 349,
+          "lanes": [
+            187,
+            189,
+            192,
+            184
+          ],
+          "chords": 36,
+          "aligned": 752,
+          "difficulty": "hard",
+          "maxDensity": 8
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.1730246471427195,
+        "peakRms": 0.546627561235272,
+        "meanFlux": 22.656236504569137,
+        "meanCentroidHz": 1178.9588608757824,
+        "silentSections": [
+          [
+            23,
+            283
+          ],
+          [
+            7107,
+            7606
+          ],
+          [
+            8284,
+            8743
+          ],
+          [
+            213857,
+            215434
+          ],
+          [
+            253427,
+            253926
+          ],
+          [
+            254046,
+            254245
+          ],
+          [
+            254285,
+            256604
+          ]
+        ],
+        "onsetsPerSecond": 5.015515776287214
+      }
+    }
+  },
+  {
+    "id": "bc7e53b815e63c3d1a31ed32bf76c46c2ccf71a0493f3fb3cae6edf58f8eeda9",
+    "filename": "Chuyện Đời_spotdown.org.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "fb93dbfb-0ba0-4d7f-beb7-0109aa1717a4",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.956953642384106,
+      "statistics": [
+        {
+          "count": 201,
+          "holds": 0,
+          "lanes": [
+            55,
+            50,
+            46,
+            50
+          ],
+          "chords": 0,
+          "aligned": 201,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 466,
+          "holds": 328,
+          "lanes": [
+            117,
+            119,
+            115,
+            115
+          ],
+          "chords": 18,
+          "aligned": 466,
+          "difficulty": "normal",
+          "maxDensity": 4
+        },
+        {
+          "count": 666,
+          "holds": 399,
+          "lanes": [
+            163,
+            168,
+            165,
+            170
+          ],
+          "chords": 61,
+          "aligned": 666,
+          "difficulty": "hard",
+          "maxDensity": 8
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.2140132737272568,
+        "peakRms": 0.5737020245324537,
+        "meanFlux": 20.11064480166359,
+        "meanCentroidHz": 844.0920134068241,
+        "silentSections": [
+          [
+            23,
+            223
+          ],
+          [
+            19898,
+            21754
+          ],
+          [
+            259513,
+            265729
+          ]
+        ],
+        "onsetsPerSecond": 4.418032238509262
+      }
+    }
+  },
+  {
+    "id": "c76bc8e85dc1003db2e5a43fa6e6833e13b3a080f9d800877add0fe49e19b5b3",
+    "filename": "Chuyện Đời… - JGKiD (Da LAB).mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "bbb35530-b329-427b-aadf-5fbc375c7a81",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9894736842105263,
+      "statistics": [
+        {
+          "count": 183,
+          "holds": 0,
+          "lanes": [
+            45,
+            46,
+            46,
+            46
+          ],
+          "chords": 0,
+          "aligned": 183,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 435,
+          "holds": 243,
+          "lanes": [
+            111,
+            112,
+            104,
+            108
+          ],
+          "chords": 13,
+          "aligned": 435,
+          "difficulty": "normal",
+          "maxDensity": 5
+        },
+        {
+          "count": 671,
+          "holds": 353,
+          "lanes": [
+            175,
+            164,
+            165,
+            167
+          ],
+          "chords": 56,
+          "aligned": 671,
+          "difficulty": "hard",
+          "maxDensity": 8
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.20651468506877524,
+        "peakRms": 0.5607233806655544,
+        "meanFlux": 17.42511697718849,
+        "meanCentroidHz": 793.6577213437961,
+        "silentSections": [
+          [
+            236067,
+            236645
+          ],
+          [
+            236685,
+            240066
+          ]
+        ],
+        "onsetsPerSecond": 4.748686304469059
+      }
+    }
+  },
+  {
+    "id": "8255a3fad3fab2b5bc67123fd19bd705f71277ff30d655795ebe9deb7e3210e4",
+    "filename": "Chúc Ngủ Ngon_spotdown.org.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "e085f5cb-2daf-4f21-9bbf-274603ebdbdd",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9457627118644067,
+      "statistics": [
+        {
+          "count": 199,
+          "holds": 0,
+          "lanes": [
+            48,
+            51,
+            51,
+            49
+          ],
+          "chords": 0,
+          "aligned": 199,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 517,
+          "holds": 227,
+          "lanes": [
+            126,
+            134,
+            129,
+            128
+          ],
+          "chords": 32,
+          "aligned": 517,
+          "difficulty": "normal",
+          "maxDensity": 5
+        },
+        {
+          "count": 760,
+          "holds": 373,
+          "lanes": [
+            185,
+            191,
+            197,
+            187
+          ],
+          "chords": 43,
+          "aligned": 760,
+          "difficulty": "hard",
+          "maxDensity": 7
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.18802873521882646,
+        "peakRms": 0.5615984026447864,
+        "meanFlux": 13.077177359871527,
+        "meanCentroidHz": 627.8572670907815,
+        "silentSections": [
+          [
+            23,
+            243
+          ],
+          [
+            261110,
+            271836
+          ]
+        ],
+        "onsetsPerSecond": 4.826439309814641
+      }
+    }
+  },
+  {
+    "id": "8478a5a99a544f83af0430f57c4d4d98217aef239127db52a723f4396bd33c46",
+    "filename": "Chạy Khỏi Thế Giới Này (Cukak Remix) - Da LAB, Phương Ly.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "93c63740-ad35-46df-9126-8a26dbd75dd4",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9830508474576272,
+      "statistics": [
+        {
+          "count": 227,
+          "holds": 0,
+          "lanes": [
+            60,
+            55,
+            54,
+            58
+          ],
+          "chords": 0,
+          "aligned": 227,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 700,
+          "holds": 222,
+          "lanes": [
+            167,
+            156,
+            183,
+            194
+          ],
+          "chords": 73,
+          "aligned": 700,
+          "difficulty": "normal",
+          "maxDensity": 6
+        },
+        {
+          "count": 931,
+          "holds": 416,
+          "lanes": [
+            224,
+            243,
+            231,
+            233
+          ],
+          "chords": 85,
+          "aligned": 931,
+          "difficulty": "hard",
+          "maxDensity": 9
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.18739374256881097,
+        "peakRms": 0.49020803997249673,
+        "meanFlux": 24.871528450253304,
+        "meanCentroidHz": 1229.8251993719134,
+        "silentSections": [
+          [
+            290603,
+            294663
+          ]
+        ],
+        "onsetsPerSecond": 4.724032795009642
+      }
+    }
+  },
+  {
+    "id": "295dacfea2812b065834a2310ab124eaa05624ecd9f125f618392157054e4373",
+    "filename": "Chạy Khỏi Thế Giới Này (Lofi Version by Zeaplee) - Da LAB, Phương Ly.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "dbf2763a-3181-4fbe-a7fe-4f59df77a2ee",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9821428571428571,
+      "statistics": [
+        {
+          "count": 182,
+          "holds": 0,
+          "lanes": [
+            50,
+            46,
+            41,
+            45
+          ],
+          "chords": 0,
+          "aligned": 182,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 472,
+          "holds": 308,
+          "lanes": [
+            119,
+            123,
+            112,
+            118
+          ],
+          "chords": 35,
+          "aligned": 472,
+          "difficulty": "normal",
+          "maxDensity": 6
+        },
+        {
+          "count": 611,
+          "holds": 390,
+          "lanes": [
+            144,
+            164,
+            157,
+            146
+          ],
+          "chords": 54,
+          "aligned": 611,
+          "difficulty": "hard",
+          "maxDensity": 8
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.11704705106507031,
+        "peakRms": 0.5179202908122789,
+        "meanFlux": 11.359727350536604,
+        "meanCentroidHz": 1027.6661119868124,
+        "silentSections": [
+          [
+            23,
+            941
+          ],
+          [
+            238022,
+            243258
+          ]
+        ],
+        "onsetsPerSecond": 4.5260510737813595
+      }
+    }
+  },
+  {
+    "id": "9e55c49e0769ef5198449f5011928dbd2bdbb45475b6a3f03abdc3d650533e84",
+    "filename": "Chạy Khỏi Thế Giới Này (Remix) - Da LAB, Phương Ly.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "81758bc2-1902-4ace-89d6-b1e77a1c0800",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9743589743589743,
+      "statistics": [
+        {
+          "count": 205,
+          "holds": 0,
+          "lanes": [
+            50,
+            54,
+            52,
+            49
+          ],
+          "chords": 0,
+          "aligned": 205,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 519,
+          "holds": 288,
+          "lanes": [
+            142,
+            126,
+            117,
+            134
+          ],
+          "chords": 21,
+          "aligned": 519,
+          "difficulty": "normal",
+          "maxDensity": 5
+        },
+        {
+          "count": 733,
+          "holds": 390,
+          "lanes": [
+            170,
+            191,
+            198,
+            174
+          ],
+          "chords": 43,
+          "aligned": 733,
+          "difficulty": "hard",
+          "maxDensity": 8
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.2240012533946878,
+        "peakRms": 0.5858315242606074,
+        "meanFlux": 25.190054175886637,
+        "meanCentroidHz": 1079.5099887614808,
+        "silentSections": [
+          [
+            249057,
+            253241
+          ]
+        ],
+        "onsetsPerSecond": 5.394075172458256
+      }
+    }
+  },
+  {
+    "id": "c786fa6913dc3d48d10048f71ddbee7683c0ee7fa0092dbab60b33144c11babb",
+    "filename": "Chạy Khỏi Thế Giới Này - Da LAB, Phương Ly.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "e6d878ad-d075-44aa-9b8d-80db15ccb01c",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.977491961414791,
+      "statistics": [
+        {
+          "count": 199,
+          "holds": 0,
+          "lanes": [
+            49,
+            43,
+            51,
+            56
+          ],
+          "chords": 0,
+          "aligned": 199,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 546,
+          "holds": 344,
+          "lanes": [
+            135,
+            141,
+            140,
+            130
+          ],
+          "chords": 30,
+          "aligned": 546,
+          "difficulty": "normal",
+          "maxDensity": 5
+        },
+        {
+          "count": 720,
+          "holds": 425,
+          "lanes": [
+            173,
+            183,
+            189,
+            175
+          ],
+          "chords": 47,
+          "aligned": 720,
+          "difficulty": "hard",
+          "maxDensity": 7
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.15685528333817508,
+        "peakRms": 0.3294153696264449,
+        "meanFlux": 18.435449776121693,
+        "meanCentroidHz": 996.5709057637189,
+        "silentSections": [
+          [
+            23,
+            1320
+          ],
+          [
+            250334,
+            255429
+          ]
+        ],
+        "onsetsPerSecond": 5.238243872922397
+      }
+    }
+  },
+  {
+    "id": "11945d669924acb07ca5e9a8a3d50f8b6fb25d5aa2c761c86ce7455b2acf6a7e",
+    "filename": "Chạy Trốn Mặt Trời_spotdown.org.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "53f39417-0585-4963-aafe-1efe9f9747a5",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9571045576407506,
+      "statistics": [
+        {
+          "count": 242,
+          "holds": 0,
+          "lanes": [
+            63,
+            60,
+            58,
+            61
+          ],
+          "chords": 0,
+          "aligned": 242,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 582,
+          "holds": 366,
+          "lanes": [
+            137,
+            142,
+            155,
+            148
+          ],
+          "chords": 13,
+          "aligned": 582,
+          "difficulty": "normal",
+          "maxDensity": 5
+        },
+        {
+          "count": 828,
+          "holds": 466,
+          "lanes": [
+            204,
+            193,
+            210,
+            221
+          ],
+          "chords": 55,
+          "aligned": 828,
+          "difficulty": "hard",
+          "maxDensity": 9
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.25758977636226665,
+        "peakRms": 0.6917971867441488,
+        "meanFlux": 23.059491628307743,
+        "meanCentroidHz": 1006.5137478187961,
+        "silentSections": [
+          [
+            311016,
+            311658
+          ]
+        ],
+        "onsetsPerSecond": 4.970187995920876
+      }
+    }
+  },
+  {
+    "id": "165888ec78c5e0aa17800825fc26bd52837684be13ba5932473954968bdfa489",
+    "filename": "Con Cá Con Chim - Da LAB.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "8f587644-9a89-49c8-b3aa-428019f3aa3f",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9915254237288136,
+      "statistics": [
+        {
+          "count": 130,
+          "holds": 0,
+          "lanes": [
+            26,
+            28,
+            39,
+            37
+          ],
+          "chords": 0,
+          "aligned": 130,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 437,
+          "holds": 212,
+          "lanes": [
+            113,
+            106,
+            108,
+            110
+          ],
+          "chords": 22,
+          "aligned": 437,
+          "difficulty": "normal",
+          "maxDensity": 5
+        },
+        {
+          "count": 643,
+          "holds": 307,
+          "lanes": [
+            165,
+            160,
+            156,
+            162
+          ],
+          "chords": 51,
+          "aligned": 643,
+          "difficulty": "hard",
+          "maxDensity": 9
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.20945893411931993,
+        "peakRms": 0.5422019120764248,
+        "meanFlux": 20.924740035811112,
+        "meanCentroidHz": 1070.4011110700144,
+        "silentSections": [
+          [
+            23,
+            602
+          ],
+          [
+            215733,
+            220558
+          ]
+        ],
+        "onsetsPerSecond": 4.588358376644045
+      }
+    }
+  },
+  {
+    "id": "d75c128ca592c03309055614135dd815b37b05614c09a5d4636e6d4e58c9c987",
+    "filename": "Con Điên_spotdown.org.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "5057a365-7be7-4f88-8f2b-65ea574013f6",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9968652037617555,
+      "statistics": [
+        {
+          "count": 202,
+          "holds": 0,
+          "lanes": [
+            47,
+            52,
+            54,
+            49
+          ],
+          "chords": 0,
+          "aligned": 202,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 621,
+          "holds": 285,
+          "lanes": [
+            164,
+            157,
+            153,
+            147
+          ],
+          "chords": 42,
+          "aligned": 621,
+          "difficulty": "normal",
+          "maxDensity": 5
+        },
+        {
+          "count": 870,
+          "holds": 340,
+          "lanes": [
+            233,
+            209,
+            214,
+            214
+          ],
+          "chords": 98,
+          "aligned": 870,
+          "difficulty": "hard",
+          "maxDensity": 9
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.18848339164015318,
+        "peakRms": 0.39276980951888746,
+        "meanFlux": 24.4127196737381,
+        "meanCentroidHz": 1246.6387221523955,
+        "silentSections": [
+          [
+            274001,
+            274609
+          ]
+        ],
+        "onsetsPerSecond": 5.1819067317398
+      }
+    }
+  },
+  {
+    "id": "8948446e7ec80d70e408697d6ba043079674febd1d51f3a086adfddf861ffc0d",
+    "filename": "Cây bàng_spotdown.org.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "beda691b-ab25-446f-bd55-d38f000df39b",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9862542955326461,
+      "statistics": [
+        {
+          "count": 197,
+          "holds": 0,
+          "lanes": [
+            52,
+            45,
+            47,
+            53
+          ],
+          "chords": 0,
+          "aligned": 197,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 387,
+          "holds": 331,
+          "lanes": [
+            97,
+            96,
+            96,
+            98
+          ],
+          "chords": 8,
+          "aligned": 387,
+          "difficulty": "normal",
+          "maxDensity": 6
+        },
+        {
+          "count": 440,
+          "holds": 381,
+          "lanes": [
+            107,
+            97,
+            113,
+            123
+          ],
+          "chords": 6,
+          "aligned": 440,
+          "difficulty": "hard",
+          "maxDensity": 7
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.31841368833721395,
+        "peakRms": 0.5589684498992555,
+        "meanFlux": 33.01143476686557,
+        "meanCentroidHz": 1214.7917760274377,
+        "silentSections": [
+          [
+            186040,
+            188974
+          ]
+        ],
+        "onsetsPerSecond": 5.418730560995277
+      }
+    }
+  },
+  {
+    "id": "fcc17e9c0fd97fea3c4738cd265bc6abf5f0fde8332c9c5f7613929bda8178ba",
+    "filename": "Có Hẹn Với Bầu Trời - Da LAB.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "9cd35a11-898e-4d8c-bef1-cf766cd96caa",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9958677685950413,
+      "statistics": [
+        {
+          "count": 163,
+          "holds": 0,
+          "lanes": [
+            40,
+            40,
+            41,
+            42
+          ],
+          "chords": 0,
+          "aligned": 163,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 382,
+          "holds": 196,
+          "lanes": [
+            91,
+            93,
+            100,
+            98
+          ],
+          "chords": 24,
+          "aligned": 382,
+          "difficulty": "normal",
+          "maxDensity": 5
+        },
+        {
+          "count": 562,
+          "holds": 247,
+          "lanes": [
+            146,
+            147,
+            137,
+            132
+          ],
+          "chords": 56,
+          "aligned": 562,
+          "difficulty": "hard",
+          "maxDensity": 8
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.24359556435263588,
+        "peakRms": 0.5765578500219058,
+        "meanFlux": 35.29149324285366,
+        "meanCentroidHz": 1605.8957366314887,
+        "silentSections": [
+          [
+            23,
+            1480
+          ],
+          [
+            176781,
+            180696
+          ]
+        ],
+        "onsetsPerSecond": 5.683585896993782
+      }
+    }
+  },
+  {
+    "id": "cc62a907754049055f404e6dc5104212d73f9e2926da65502c389b21753070b3",
+    "filename": "CƠM NHÀ_spotdown.org.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "eae83a36-3fb3-463d-8197-28c75bb1163c",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.959758551307847,
+      "statistics": [
+        {
+          "count": 326,
+          "holds": 0,
+          "lanes": [
+            86,
+            78,
+            77,
+            85
+          ],
+          "chords": 0,
+          "aligned": 326,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 841,
+          "holds": 465,
+          "lanes": [
+            214,
+            200,
+            211,
+            216
+          ],
+          "chords": 50,
+          "aligned": 841,
+          "difficulty": "normal",
+          "maxDensity": 7
+        },
+        {
+          "count": 1173,
+          "holds": 590,
+          "lanes": [
+            294,
+            291,
+            293,
+            295
+          ],
+          "chords": 109,
+          "aligned": 1173,
+          "difficulty": "hard",
+          "maxDensity": 9
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.14665735227329002,
+        "peakRms": 0.6359947387852829,
+        "meanFlux": 18.873293278142587,
+        "meanCentroidHz": 1241.5793966483247,
+        "silentSections": [
+          [
+            4872,
+            5112
+          ],
+          [
+            5311,
+            5551
+          ],
+          [
+            413244,
+            413543
+          ],
+          [
+            413583,
+            414202
+          ],
+          [
+            428090,
+            433438
+          ],
+          [
+            437250,
+            438367
+          ],
+          [
+            443376,
+            458362
+          ]
+        ],
+        "onsetsPerSecond": 4.36772772606383
+      }
+    }
+  },
+  {
+    "id": "be375d7f6bf5f0d3f080ceb6fdf724c13353b98458e69fe6aa88e5c0844a9350",
+    "filename": "Cứu Lấy Anh - Da LAB.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "3fa9fb8f-09d4-40c1-94a6-ede8f121d44b",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9493927125506073,
+      "statistics": [
+        {
+          "count": 195,
+          "holds": 0,
+          "lanes": [
+            48,
+            42,
+            49,
+            56
+          ],
+          "chords": 0,
+          "aligned": 195,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 476,
+          "holds": 99,
+          "lanes": [
+            117,
+            117,
+            119,
+            123
+          ],
+          "chords": 59,
+          "aligned": 476,
+          "difficulty": "normal",
+          "maxDensity": 6
+        },
+        {
+          "count": 723,
+          "holds": 239,
+          "lanes": [
+            172,
+            170,
+            190,
+            191
+          ],
+          "chords": 44,
+          "aligned": 723,
+          "difficulty": "hard",
+          "maxDensity": 9
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.2509912548702652,
+        "peakRms": 0.6639829672551755,
+        "meanFlux": 26.992410008491778,
+        "meanCentroidHz": 1085.8566941029082,
+        "silentSections": [
+          [
+            23,
+            362
+          ],
+          [
+            182608,
+            187263
+          ]
+        ],
+        "onsetsPerSecond": 5.259970676830482
+      }
+    }
+  },
+  {
+    "id": "2f9223cc4cc78a4648bad94f619ca7a03cb650b51f367b6c029e4fcf2aaf7be7",
+    "filename": "Dòng Sông Sao - Da LAB.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "89125798-7860-4fc8-a320-bbe68e3ca277",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9824561403508771,
+      "statistics": [
+        {
+          "count": 187,
+          "holds": 0,
+          "lanes": [
+            48,
+            52,
+            46,
+            41
+          ],
+          "chords": 0,
+          "aligned": 187,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 471,
+          "holds": 283,
+          "lanes": [
+            114,
+            128,
+            121,
+            108
+          ],
+          "chords": 26,
+          "aligned": 471,
+          "difficulty": "normal",
+          "maxDensity": 6
+        },
+        {
+          "count": 588,
+          "holds": 361,
+          "lanes": [
+            143,
+            146,
+            154,
+            145
+          ],
+          "chords": 31,
+          "aligned": 588,
+          "difficulty": "hard",
+          "maxDensity": 10
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.2449297600938982,
+        "peakRms": 0.643747673955052,
+        "meanFlux": 26.425864016511746,
+        "meanCentroidHz": 1053.4887254858902,
+        "silentSections": [
+          [
+            23,
+            2099
+          ],
+          [
+            200807,
+            202371
+          ]
+        ],
+        "onsetsPerSecond": 5.50969573781954
+      }
+    }
+  },
+  {
+    "id": "28d266a63ebe5cbad2b5dbc560331a0b7c0e0a0a5bc26e724b894f85a1ef6da9",
+    "filename": "Dưới Hiên Nhà_spotdown.org.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "13eaa0de-2d83-4728-aa2f-3ca5ed07449f",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9673590504451038,
+      "statistics": [
+        {
+          "count": 213,
+          "holds": 0,
+          "lanes": [
+            54,
+            50,
+            53,
+            56
+          ],
+          "chords": 0,
+          "aligned": 213,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 541,
+          "holds": 265,
+          "lanes": [
+            134,
+            126,
+            138,
+            143
+          ],
+          "chords": 24,
+          "aligned": 541,
+          "difficulty": "normal",
+          "maxDensity": 6
+        },
+        {
+          "count": 838,
+          "holds": 345,
+          "lanes": [
+            212,
+            208,
+            205,
+            213
+          ],
+          "chords": 103,
+          "aligned": 838,
+          "difficulty": "hard",
+          "maxDensity": 9
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.19391099049119825,
+        "peakRms": 0.5210324148813303,
+        "meanFlux": 25.52419106797671,
+        "meanCentroidHz": 1429.3306959186498,
+        "silentSections": [
+          [
+            275557,
+            277326
+          ]
+        ],
+        "onsetsPerSecond": 4.665987466966692
+      }
+    }
+  },
+  {
+    "id": "902b1b00278dba9b51287aeeb5a71a7759ad67b10c2eba3bd8246d580d04d43c",
+    "filename": "Em Tôi Đôi Mươi_spotdown.org (1).mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "91a6d203-c8b6-4065-9dc1-a8eb7fedb01a",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.99581589958159,
+      "statistics": [
+        {
+          "count": 156,
+          "holds": 0,
+          "lanes": [
+            41,
+            40,
+            37,
+            38
+          ],
+          "chords": 0,
+          "aligned": 156,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 455,
+          "holds": 237,
+          "lanes": [
+            120,
+            125,
+            102,
+            108
+          ],
+          "chords": 23,
+          "aligned": 455,
+          "difficulty": "normal",
+          "maxDensity": 5
+        },
+        {
+          "count": 704,
+          "holds": 277,
+          "lanes": [
+            173,
+            169,
+            179,
+            183
+          ],
+          "chords": 95,
+          "aligned": 704,
+          "difficulty": "hard",
+          "maxDensity": 10
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.2932801200146005,
+        "peakRms": 0.7418481732714608,
+        "meanFlux": 33.744295589753364,
+        "meanCentroidHz": 1411.8123843819335,
+        "silentSections": [],
+        "onsetsPerSecond": 5.070540591689343
+      }
+    }
+  },
+  {
+    "id": "d68561c499355946fb835aa2b01db70981fec24595c9c48fc27e39b14011fb0f",
+    "filename": "Em Tôi Đôi Mươi_spotdown.org.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "7fada4bf-d0df-47be-add6-fe63e6e6c2df",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.968421052631579,
+      "statistics": [
+        {
+          "count": 123,
+          "holds": 0,
+          "lanes": [
+            34,
+            31,
+            27,
+            31
+          ],
+          "chords": 0,
+          "aligned": 123,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 308,
+          "holds": 188,
+          "lanes": [
+            70,
+            80,
+            81,
+            77
+          ],
+          "chords": 12,
+          "aligned": 308,
+          "difficulty": "normal",
+          "maxDensity": 5
+        },
+        {
+          "count": 453,
+          "holds": 242,
+          "lanes": [
+            108,
+            111,
+            118,
+            116
+          ],
+          "chords": 31,
+          "aligned": 453,
+          "difficulty": "hard",
+          "maxDensity": 10
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.18891618811384187,
+        "peakRms": 0.49994257327671143,
+        "meanFlux": 23.256515103406976,
+        "meanCentroidHz": 1238.55771198585,
+        "silentSections": [
+          [
+            23,
+            2079
+          ],
+          [
+            67490,
+            69904
+          ],
+          [
+            168161,
+            172674
+          ]
+        ],
+        "onsetsPerSecond": 4.505606893421749
+      }
+    }
+  },
+  {
+    "id": "d0be0c39156ced61e065a93bcc50b914dba20321a649fecf868e846200950566",
+    "filename": "Em à em ơi…_spotdown.org.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "441fb408-027f-401d-9177-fd743d21fa53",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.8720238095238095,
+      "statistics": [
+        {
+          "count": 172,
+          "holds": 0,
+          "lanes": [
+            44,
+            47,
+            42,
+            39
+          ],
+          "chords": 0,
+          "aligned": 172,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 330,
+          "holds": 247,
+          "lanes": [
+            83,
+            77,
+            85,
+            85
+          ],
+          "chords": 10,
+          "aligned": 330,
+          "difficulty": "normal",
+          "maxDensity": 4
+        },
+        {
+          "count": 431,
+          "holds": 312,
+          "lanes": [
+            106,
+            102,
+            111,
+            112
+          ],
+          "chords": 15,
+          "aligned": 431,
+          "difficulty": "hard",
+          "maxDensity": 6
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.1440958280528055,
+        "peakRms": 0.45773809910312896,
+        "meanFlux": 14.590724585699421,
+        "meanCentroidHz": 908.814409295575,
+        "silentSections": [
+          [
+            23,
+            1320
+          ],
+          [
+            181870,
+            184702
+          ]
+        ],
+        "onsetsPerSecond": 4.493732861374547
+      }
+    }
+  },
+  {
+    "id": "2e637881cf8a7a48e40363476548dd4b5edfd26f4358f1ada8d169f237dca09a",
+    "filename": "Ghé Thăm_spotdown.org.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "a11a3136-1d1e-479e-b293-bee3b70d95d9",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9767441860465116,
+      "statistics": [
+        {
+          "count": 253,
+          "holds": 0,
+          "lanes": [
+            61,
+            63,
+            65,
+            64
+          ],
+          "chords": 0,
+          "aligned": 253,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 653,
+          "holds": 525,
+          "lanes": [
+            174,
+            173,
+            148,
+            158
+          ],
+          "chords": 5,
+          "aligned": 653,
+          "difficulty": "normal",
+          "maxDensity": 5
+        },
+        {
+          "count": 754,
+          "holds": 615,
+          "lanes": [
+            184,
+            195,
+            193,
+            182
+          ],
+          "chords": 11,
+          "aligned": 754,
+          "difficulty": "hard",
+          "maxDensity": 7
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.25163206700650825,
+        "peakRms": 0.735382505160262,
+        "meanFlux": 18.821961142048004,
+        "meanCentroidHz": 731.0299914287849,
+        "silentSections": [
+          [
+            330113,
+            330732
+          ]
+        ],
+        "onsetsPerSecond": 4.514229414862108
+      }
+    }
+  },
+  {
+    "id": "25d92535db07137cabadffda45ede526538400fbeae513df45fa506df596191b",
+    "filename": "Giáng Sinh a.k.a Dáng Xinh_spotdown.org.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "917bdff7-aad7-4f22-bf1b-bc79ab6690f8",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9860627177700348,
+      "statistics": [
+        {
+          "count": 190,
+          "holds": 0,
+          "lanes": [
+            52,
+            55,
+            43,
+            40
+          ],
+          "chords": 0,
+          "aligned": 190,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 442,
+          "holds": 153,
+          "lanes": [
+            120,
+            114,
+            103,
+            105
+          ],
+          "chords": 21,
+          "aligned": 442,
+          "difficulty": "normal",
+          "maxDensity": 5
+        },
+        {
+          "count": 708,
+          "holds": 243,
+          "lanes": [
+            176,
+            175,
+            175,
+            182
+          ],
+          "chords": 66,
+          "aligned": 708,
+          "difficulty": "hard",
+          "maxDensity": 7
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.22245932180347747,
+        "peakRms": 0.6205916394038586,
+        "meanFlux": 24.696181875338276,
+        "meanCentroidHz": 1134.2750400211246,
+        "silentSections": [
+          [
+            215513,
+            215700
+          ]
+        ],
+        "onsetsPerSecond": 5.127484340413507
+      }
+    }
+  },
+  {
+    "id": "911952db48f64b41cf046820aba95f5a057e09f16cd8d3c03c2158769ba91337",
+    "filename": "HOẢ TÂM - Live Stage_spotdown.org.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "673a929b-60b1-4366-966f-ddad07845d85",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9675810473815462,
+      "statistics": [
+        {
+          "count": 274,
+          "holds": 0,
+          "lanes": [
+            63,
+            78,
+            74,
+            59
+          ],
+          "chords": 0,
+          "aligned": 274,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 601,
+          "holds": 367,
+          "lanes": [
+            153,
+            149,
+            140,
+            159
+          ],
+          "chords": 36,
+          "aligned": 601,
+          "difficulty": "normal",
+          "maxDensity": 6
+        },
+        {
+          "count": 840,
+          "holds": 437,
+          "lanes": [
+            198,
+            208,
+            225,
+            209
+          ],
+          "chords": 86,
+          "aligned": 840,
+          "difficulty": "hard",
+          "maxDensity": 11
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.18246161294130236,
+        "peakRms": 0.5064207346861183,
+        "meanFlux": 29.71817194133377,
+        "meanCentroidHz": 1369.6741083590302,
+        "silentSections": [
+          [
+            3894,
+            5092
+          ],
+          [
+            273302,
+            288972
+          ]
+        ],
+        "onsetsPerSecond": 4.934728430092407
+      }
+    }
+  },
+  {
+    "id": "dfc6bd998c1b2b723efb339f44bcae1497ae47991f3ffdf69ca63fba2ac97377",
+    "filename": "Hà Nội Của Bố_spotdown.org.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "41a0e055-d709-41a5-9b70-e7fe164eb5c1",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9869281045751634,
+      "statistics": [
+        {
+          "count": 198,
+          "holds": 0,
+          "lanes": [
+            43,
+            50,
+            56,
+            49
+          ],
+          "chords": 0,
+          "aligned": 198,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 477,
+          "holds": 214,
+          "lanes": [
+            127,
+            119,
+            107,
+            124
+          ],
+          "chords": 37,
+          "aligned": 477,
+          "difficulty": "normal",
+          "maxDensity": 5
+        },
+        {
+          "count": 632,
+          "holds": 240,
+          "lanes": [
+            156,
+            148,
+            166,
+            162
+          ],
+          "chords": 75,
+          "aligned": 632,
+          "difficulty": "hard",
+          "maxDensity": 8
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.27396106445351986,
+        "peakRms": 0.6179173372923286,
+        "meanFlux": 27.374038109238878,
+        "meanCentroidHz": 1230.7287919990483,
+        "silentSections": [
+          [
+            204439,
+            207122
+          ]
+        ],
+        "onsetsPerSecond": 4.456310870936099
+      }
+    }
+  },
+  {
+    "id": "c2868ae4350886b040def97ab4a10e8ee7bacaca512565a268abd3232ddb8583",
+    "filename": "Hát cho đời và hát cho em_spotdown.org.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "38b561aa-5f68-4f19-ace2-c6fdbddba710",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9853801169590644,
+      "statistics": [
+        {
+          "count": 206,
+          "holds": 0,
+          "lanes": [
+            47,
+            52,
+            56,
+            51
+          ],
+          "chords": 0,
+          "aligned": 206,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 498,
+          "holds": 170,
+          "lanes": [
+            123,
+            123,
+            128,
+            124
+          ],
+          "chords": 31,
+          "aligned": 498,
+          "difficulty": "normal",
+          "maxDensity": 7
+        },
+        {
+          "count": 653,
+          "holds": 238,
+          "lanes": [
+            160,
+            162,
+            164,
+            167
+          ],
+          "chords": 50,
+          "aligned": 653,
+          "difficulty": "hard",
+          "maxDensity": 8
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.2622695867550182,
+        "peakRms": 0.6601272540442297,
+        "meanFlux": 27.855866059334193,
+        "meanCentroidHz": 1168.0623623446686,
+        "silentSections": [
+          [
+            23,
+            921
+          ],
+          [
+            1919,
+            2178
+          ],
+          [
+            200308,
+            200547
+          ],
+          [
+            206614,
+            208758
+          ]
+        ],
+        "onsetsPerSecond": 5.872841456547582
+      }
+    }
+  },
+  {
+    "id": "3a456e276a6e99445c3f8bef53048d3e0c344cbc811107c3099759bb8fcaf72d",
+    "filename": "Hạnh Phúc Là Gì__spotdown.org.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "1ee67233-9d01-4325-93c6-37c837a2b742",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9768339768339769,
+      "statistics": [
+        {
+          "count": 158,
+          "holds": 0,
+          "lanes": [
+            41,
+            41,
+            38,
+            38
+          ],
+          "chords": 0,
+          "aligned": 158,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 398,
+          "holds": 314,
+          "lanes": [
+            97,
+            94,
+            103,
+            104
+          ],
+          "chords": 13,
+          "aligned": 398,
+          "difficulty": "normal",
+          "maxDensity": 5
+        },
+        {
+          "count": 519,
+          "holds": 384,
+          "lanes": [
+            136,
+            133,
+            124,
+            126
+          ],
+          "chords": 29,
+          "aligned": 519,
+          "difficulty": "hard",
+          "maxDensity": 8
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.27534018366249147,
+        "peakRms": 0.6800307826282826,
+        "meanFlux": 25.35661959339428,
+        "meanCentroidHz": 1165.524151637409,
+        "silentSections": [
+          [
+            23,
+            3196
+          ],
+          [
+            204239,
+            204499
+          ],
+          [
+            204698,
+            204810
+          ]
+        ],
+        "onsetsPerSecond": 4.960691433956649
+      }
+    }
+  },
+  {
+    "id": "48136b176b7102561e90513f6529135e2f4987563ec5fee7406fe7bdc1084399",
+    "filename": "Hẹn Gặp Em Ở Một Hành Tinh Khác - Da LAB, Juky San.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "bc17d555-2631-4e86-a4d1-c296047b27f6",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9825174825174825,
+      "statistics": [
+        {
+          "count": 185,
+          "holds": 0,
+          "lanes": [
+            45,
+            41,
+            47,
+            52
+          ],
+          "chords": 0,
+          "aligned": 185,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 497,
+          "holds": 281,
+          "lanes": [
+            128,
+            129,
+            119,
+            121
+          ],
+          "chords": 15,
+          "aligned": 497,
+          "difficulty": "normal",
+          "maxDensity": 5
+        },
+        {
+          "count": 738,
+          "holds": 362,
+          "lanes": [
+            184,
+            183,
+            185,
+            186
+          ],
+          "chords": 66,
+          "aligned": 738,
+          "difficulty": "hard",
+          "maxDensity": 9
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.2112599103030193,
+        "peakRms": 0.4565871276040561,
+        "meanFlux": 22.439058703640544,
+        "meanCentroidHz": 1096.8744342798775,
+        "silentSections": [
+          [
+            241933,
+            242286
+          ]
+        ],
+        "onsetsPerSecond": 5.155070754716982
+      }
+    }
+  },
+  {
+    "id": "ea67c3b8c049a5388ae490bd63917856e91187c25611eb618403268cd2a00593",
+    "filename": "Hỏa Tâm_spotdown.org.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "e82f7569-39bc-4353-ac34-c2753e86ad1b",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9795918367346939,
+      "statistics": [
+        {
+          "count": 264,
+          "holds": 0,
+          "lanes": [
+            69,
+            60,
+            63,
+            72
+          ],
+          "chords": 0,
+          "aligned": 264,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 611,
+          "holds": 358,
+          "lanes": [
+            148,
+            148,
+            154,
+            161
+          ],
+          "chords": 42,
+          "aligned": 611,
+          "difficulty": "normal",
+          "maxDensity": 6
+        },
+        {
+          "count": 874,
+          "holds": 419,
+          "lanes": [
+            217,
+            222,
+            213,
+            222
+          ],
+          "chords": 102,
+          "aligned": 874,
+          "difficulty": "hard",
+          "maxDensity": 11
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.22216941083222666,
+        "peakRms": 0.5845025174437817,
+        "meanFlux": 34.28006626311658,
+        "meanCentroidHz": 1484.7718545974587,
+        "silentSections": [],
+        "onsetsPerSecond": 5.429094539237872
+      }
+    }
+  },
+  {
+    "id": "50478627b5315abc9b5c50123368cb77e430e3d3ceaa3a840e87d1d301fc9cba",
+    "filename": "Hứa_spotdown.org.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "4f67b417-4186-4e45-8901-28c60d32341e",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 1,
+      "statistics": [
+        {
+          "count": 140,
+          "holds": 0,
+          "lanes": [
+            38,
+            34,
+            32,
+            36
+          ],
+          "chords": 0,
+          "aligned": 140,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 598,
+          "holds": 127,
+          "lanes": [
+            152,
+            145,
+            145,
+            156
+          ],
+          "chords": 46,
+          "aligned": 598,
+          "difficulty": "normal",
+          "maxDensity": 5
+        },
+        {
+          "count": 669,
+          "holds": 184,
+          "lanes": [
+            157,
+            175,
+            173,
+            164
+          ],
+          "chords": 61,
+          "aligned": 669,
+          "difficulty": "hard",
+          "maxDensity": 8
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.2233486873302575,
+        "peakRms": 0.5136753693493671,
+        "meanFlux": 31.67224382994431,
+        "meanCentroidHz": 1343.9912796559981,
+        "silentSections": [
+          [
+            195918,
+            203905
+          ]
+        ],
+        "onsetsPerSecond": 5.3995844394781605
+      }
+    }
+  },
+  {
+    "id": "58393280b6ebb93cf4b0bb26f81460fb0a75cf8181ca69bcc7542a8e01ff3adf",
+    "filename": "I See My Daddy on the Tv - Bonus Track_spotdown.org.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "4d29c3d1-35ba-49d2-98d9-5ceac519a3b1",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9601063829787234,
+      "statistics": [
+        {
+          "count": 210,
+          "holds": 0,
+          "lanes": [
+            64,
+            54,
+            41,
+            51
+          ],
+          "chords": 0,
+          "aligned": 210,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 463,
+          "holds": 330,
+          "lanes": [
+            119,
+            107,
+            114,
+            123
+          ],
+          "chords": 20,
+          "aligned": 463,
+          "difficulty": "normal",
+          "maxDensity": 5
+        },
+        {
+          "count": 575,
+          "holds": 427,
+          "lanes": [
+            146,
+            147,
+            143,
+            139
+          ],
+          "chords": 16,
+          "aligned": 575,
+          "difficulty": "hard",
+          "maxDensity": 6
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.23699650786071824,
+        "peakRms": 0.517826341310146,
+        "meanFlux": 26.895453662171136,
+        "meanCentroidHz": 1127.3042768769717,
+        "silentSections": [
+          [
+            23,
+            2597
+          ],
+          [
+            226209,
+            227370
+          ]
+        ],
+        "onsetsPerSecond": 5.374504538143382
+      }
+    }
+  },
+  {
+    "id": "ac6b3cbaf5272ee23d2d6b9b4f517fd1b8343944ea53a0516ea7e7bc9078c0a8",
+    "filename": "I see my daddy on the TV (Bonus Track) - MPaKK, JGKiD (Da LAB).mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "e8d4151c-a3cf-4837-bbf2-8c883c31a946",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9463806970509383,
+      "statistics": [
+        {
+          "count": 198,
+          "holds": 0,
+          "lanes": [
+            48,
+            43,
+            51,
+            56
+          ],
+          "chords": 0,
+          "aligned": 198,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 456,
+          "holds": 364,
+          "lanes": [
+            113,
+            114,
+            115,
+            114
+          ],
+          "chords": 15,
+          "aligned": 456,
+          "difficulty": "normal",
+          "maxDensity": 5
+        },
+        {
+          "count": 559,
+          "holds": 443,
+          "lanes": [
+            134,
+            143,
+            142,
+            140
+          ],
+          "chords": 17,
+          "aligned": 559,
+          "difficulty": "hard",
+          "maxDensity": 6
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.27873285295988875,
+        "peakRms": 0.5609959978756441,
+        "meanFlux": 27.80927175815742,
+        "meanCentroidHz": 1090.6040725330863,
+        "silentSections": [
+          [
+            23,
+            2518
+          ],
+          [
+            226209,
+            232421
+          ]
+        ],
+        "onsetsPerSecond": 5.300724855430874
+      }
+    }
+  },
+  {
+    "id": "0e177c525007a4681124b97fadc831d1d363bc873e12ec793481a65ed2d11774",
+    "filename": "Kết Thúc Bắt Đầu - Da LAB, Đức Phúc.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "2b2062bb-93b6-4d14-904d-4da165cc230a",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9818181818181818,
+      "statistics": [
+        {
+          "count": 183,
+          "holds": 0,
+          "lanes": [
+            38,
+            42,
+            53,
+            50
+          ],
+          "chords": 0,
+          "aligned": 183,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 501,
+          "holds": 346,
+          "lanes": [
+            128,
+            117,
+            122,
+            134
+          ],
+          "chords": 17,
+          "aligned": 501,
+          "difficulty": "normal",
+          "maxDensity": 6
+        },
+        {
+          "count": 627,
+          "holds": 422,
+          "lanes": [
+            161,
+            154,
+            150,
+            162
+          ],
+          "chords": 33,
+          "aligned": 627,
+          "difficulty": "hard",
+          "maxDensity": 8
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.19734734261337236,
+        "peakRms": 0.46093037437814594,
+        "meanFlux": 21.655783681895905,
+        "meanCentroidHz": 1149.101833831756,
+        "silentSections": [
+          [
+            23,
+            1979
+          ],
+          [
+            256361,
+            260545
+          ]
+        ],
+        "onsetsPerSecond": 4.398471858573811
+      }
+    }
+  },
+  {
+    "id": "e7fd78f5a49b6dde80e17e21bfc2857c0857ea7bf4cebae8b87ee9c2d5366654",
+    "filename": "Monster - Da LAB.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "c1ce0edb-ef36-4872-a368-176a313b8177",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9279538904899135,
+      "statistics": [
+        {
+          "count": 224,
+          "holds": 0,
+          "lanes": [
+            61,
+            60,
+            51,
+            52
+          ],
+          "chords": 0,
+          "aligned": 224,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 491,
+          "holds": 250,
+          "lanes": [
+            123,
+            124,
+            121,
+            123
+          ],
+          "chords": 18,
+          "aligned": 491,
+          "difficulty": "normal",
+          "maxDensity": 6
+        },
+        {
+          "count": 585,
+          "holds": 344,
+          "lanes": [
+            146,
+            150,
+            145,
+            144
+          ],
+          "chords": 37,
+          "aligned": 585,
+          "difficulty": "hard",
+          "maxDensity": 7
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.1564001061813469,
+        "peakRms": 0.5451147254490807,
+        "meanFlux": 15.456427559533028,
+        "meanCentroidHz": 960.7976672573603,
+        "silentSections": [],
+        "onsetsPerSecond": 3.9655927889216676
+      }
+    }
+  },
+  {
+    "id": "2b3ce654db2f79baad3d572ebe622c026332a4e2f1429364b9cb846ee434812c",
+    "filename": "Một Mình - Live In Concert_spotdown.org.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "37f80ec7-8b52-4d13-922e-44dc257bf8fc",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9761273209549072,
+      "statistics": [
+        {
+          "count": 250,
+          "holds": 0,
+          "lanes": [
+            70,
+            53,
+            55,
+            72
+          ],
+          "chords": 0,
+          "aligned": 250,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 588,
+          "holds": 332,
+          "lanes": [
+            158,
+            148,
+            136,
+            146
+          ],
+          "chords": 29,
+          "aligned": 588,
+          "difficulty": "normal",
+          "maxDensity": 5
+        },
+        {
+          "count": 776,
+          "holds": 440,
+          "lanes": [
+            196,
+            198,
+            196,
+            186
+          ],
+          "chords": 46,
+          "aligned": 776,
+          "difficulty": "hard",
+          "maxDensity": 10
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.06832633364883607,
+        "peakRms": 0.26350233358454717,
+        "meanFlux": 12.965315723158849,
+        "meanCentroidHz": 1211.6573202539948,
+        "silentSections": [
+          [
+            23,
+            6608
+          ],
+          [
+            6648,
+            6888
+          ],
+          [
+            299642,
+            306875
+          ]
+        ],
+        "onsetsPerSecond": 4.865174374337924
+      }
+    }
+  },
+  {
+    "id": "d863c39930361dab8b283f0a90e0fcfea7635647a3779df35dd909745e756119",
+    "filename": "Mở Ngàn Lộc Vui - Da LAB.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "49aeed58-fda6-4c72-bc52-71842a70d1d5",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9905660377358491,
+      "statistics": [
+        {
+          "count": 128,
+          "holds": 0,
+          "lanes": [
+            30,
+            28,
+            34,
+            36
+          ],
+          "chords": 0,
+          "aligned": 128,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 459,
+          "holds": 189,
+          "lanes": [
+            110,
+            111,
+            122,
+            116
+          ],
+          "chords": 45,
+          "aligned": 459,
+          "difficulty": "normal",
+          "maxDensity": 7
+        },
+        {
+          "count": 587,
+          "holds": 240,
+          "lanes": [
+            148,
+            148,
+            146,
+            145
+          ],
+          "chords": 67,
+          "aligned": 587,
+          "difficulty": "hard",
+          "maxDensity": 14
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.21260319445247325,
+        "peakRms": 0.5322295848348174,
+        "meanFlux": 29.252147248314625,
+        "meanCentroidHz": 1392.0146403584336,
+        "silentSections": [
+          [
+            23,
+            1879
+          ],
+          [
+            179994,
+            182100
+          ]
+        ],
+        "onsetsPerSecond": 5.140023988173273
+      }
+    }
+  },
+  {
+    "id": "4cffcdf2fa9587c2de4f70fdc2a0ce33f868f8584e826f81193bb147322f0025",
+    "filename": "NGƯỜI VỀ NƠI ĐÂU_spotdown.org.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "fcaabb21-2a2e-45b3-9e93-69c9e491fd9a",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9554794520547946,
+      "statistics": [
+        {
+          "count": 186,
+          "holds": 0,
+          "lanes": [
+            42,
+            47,
+            51,
+            46
+          ],
+          "chords": 0,
+          "aligned": 186,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 457,
+          "holds": 238,
+          "lanes": [
+            110,
+            110,
+            119,
+            118
+          ],
+          "chords": 25,
+          "aligned": 457,
+          "difficulty": "normal",
+          "maxDensity": 5
+        },
+        {
+          "count": 692,
+          "holds": 348,
+          "lanes": [
+            168,
+            168,
+            179,
+            177
+          ],
+          "chords": 63,
+          "aligned": 692,
+          "difficulty": "hard",
+          "maxDensity": 8
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.17297041820664683,
+        "peakRms": 0.6109464051568803,
+        "meanFlux": 22.102172812913615,
+        "meanCentroidHz": 1244.3762074078948,
+        "silentSections": [
+          [
+            3914,
+            5052
+          ],
+          [
+            9721,
+            10100
+          ],
+          [
+            10300,
+            12235
+          ],
+          [
+            258995,
+            275714
+          ]
+        ],
+        "onsetsPerSecond": 4.203635240336029
+      }
+    }
+  },
+  {
+    "id": "266f07e5d5a4feeef536fc20aa3cfeb503226f659cc9f2fb29da1de84a463094",
+    "filename": "NHƯ NGÀY ĐẦU_spotdown.org.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "626d0b7d-e2cd-45c2-9a0e-51e800ece661",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9926470588235294,
+      "statistics": [
+        {
+          "count": 178,
+          "holds": 0,
+          "lanes": [
+            42,
+            51,
+            47,
+            38
+          ],
+          "chords": 0,
+          "aligned": 178,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 584,
+          "holds": 250,
+          "lanes": [
+            154,
+            137,
+            141,
+            152
+          ],
+          "chords": 43,
+          "aligned": 584,
+          "difficulty": "normal",
+          "maxDensity": 6
+        },
+        {
+          "count": 755,
+          "holds": 297,
+          "lanes": [
+            178,
+            190,
+            198,
+            189
+          ],
+          "chords": 84,
+          "aligned": 755,
+          "difficulty": "hard",
+          "maxDensity": 9
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.20283780007581548,
+        "peakRms": 0.5700051520532449,
+        "meanFlux": 26.099419116908372,
+        "meanCentroidHz": 1271.7623202912075,
+        "silentSections": [
+          [
+            185581,
+            185821
+          ],
+          [
+            241834,
+            243936
+          ]
+        ],
+        "onsetsPerSecond": 4.570875127166289
+      }
+    }
+  },
+  {
+    "id": "bd643748eeb7c4d99d31c5f438b5ad9f4c6e0ef0ad0b53824c90a16f813a8d19",
+    "filename": "NHỎ XÍU NHỎ XIU_spotdown.org (1).mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "b88b15a8-1ca8-4149-b9c1-71316e1fc2a4",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9388235294117647,
+      "statistics": [
+        {
+          "count": 271,
+          "holds": 0,
+          "lanes": [
+            69,
+            71,
+            67,
+            64
+          ],
+          "chords": 0,
+          "aligned": 271,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 573,
+          "holds": 243,
+          "lanes": [
+            140,
+            144,
+            148,
+            141
+          ],
+          "chords": 30,
+          "aligned": 573,
+          "difficulty": "normal",
+          "maxDensity": 5
+        },
+        {
+          "count": 989,
+          "holds": 371,
+          "lanes": [
+            250,
+            244,
+            247,
+            248
+          ],
+          "chords": 129,
+          "aligned": 989,
+          "difficulty": "hard",
+          "maxDensity": 9
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.15010756225250216,
+        "peakRms": 0.5919771369857457,
+        "meanFlux": 23.44413802883773,
+        "meanCentroidHz": 1341.1639553811494,
+        "silentSections": [
+          [
+            9721,
+            10100
+          ],
+          [
+            10300,
+            11677
+          ],
+          [
+            327858,
+            343423
+          ]
+        ],
+        "onsetsPerSecond": 4.359054101166328
+      }
+    }
+  },
+  {
+    "id": "c023d979b26dd53cb8004e1eab200dab41e890a2bfc5d60178f02c8e751d9708",
+    "filename": "Nguyệt Thực - Da LAB, Nhím Biển.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "b05decc8-3284-430a-8782-9c844460145e",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9790794979079498,
+      "statistics": [
+        {
+          "count": 162,
+          "holds": 0,
+          "lanes": [
+            39,
+            43,
+            42,
+            38
+          ],
+          "chords": 0,
+          "aligned": 162,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 394,
+          "holds": 284,
+          "lanes": [
+            102,
+            95,
+            96,
+            101
+          ],
+          "chords": 20,
+          "aligned": 394,
+          "difficulty": "normal",
+          "maxDensity": 6
+        },
+        {
+          "count": 543,
+          "holds": 388,
+          "lanes": [
+            135,
+            144,
+            136,
+            128
+          ],
+          "chords": 33,
+          "aligned": 543,
+          "difficulty": "hard",
+          "maxDensity": 8
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.21328709181573388,
+        "peakRms": 0.4468284685654831,
+        "meanFlux": 22.567712337172726,
+        "meanCentroidHz": 1142.642541704742,
+        "silentSections": [
+          [
+            23,
+            1799
+          ],
+          [
+            217908,
+            221607
+          ]
+        ],
+        "onsetsPerSecond": 4.381627271235203
+      }
+    }
+  },
+  {
+    "id": "8fe68378d9da8c6ecaced77897b58d8e311697acc156f59556ab31a949dffa60",
+    "filename": "Nước Mắt Em Lau Bằng Tình Yêu Mới (Piano Version) - Da LAB, Vinh Nguyễn.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "534eace0-9431-46fb-9dfe-6b94ae1bea83",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9850299401197605,
+      "statistics": [
+        {
+          "count": 210,
+          "holds": 0,
+          "lanes": [
+            50,
+            51,
+            55,
+            54
+          ],
+          "chords": 0,
+          "aligned": 210,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 590,
+          "holds": 341,
+          "lanes": [
+            150,
+            148,
+            144,
+            148
+          ],
+          "chords": 31,
+          "aligned": 590,
+          "difficulty": "normal",
+          "maxDensity": 6
+        },
+        {
+          "count": 784,
+          "holds": 434,
+          "lanes": [
+            195,
+            196,
+            198,
+            195
+          ],
+          "chords": 57,
+          "aligned": 784,
+          "difficulty": "hard",
+          "maxDensity": 9
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.1423803659317633,
+        "peakRms": 0.3825265347546635,
+        "meanFlux": 14.02743125196415,
+        "meanCentroidHz": 941.5391997085319,
+        "silentSections": [
+          [
+            23,
+            1879
+          ],
+          [
+            65415,
+            65674
+          ],
+          [
+            146211,
+            146470
+          ],
+          [
+            289286,
+            293405
+          ]
+        ],
+        "onsetsPerSecond": 4.771560202807539
+      }
+    }
+  },
+  {
+    "id": "3c03c9fa758f1769073dce76d80492c7411074132030642150c9dc09a8eb4ba9",
+    "filename": "Nước Mắt Em Lau Bằng Tình Yêu Mới - Da LAB, Tóc Tiên.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "6dcd55e9-4099-4987-8465-58647360587c",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.956386292834891,
+      "statistics": [
+        {
+          "count": 194,
+          "holds": 0,
+          "lanes": [
+            45,
+            49,
+            52,
+            48
+          ],
+          "chords": 0,
+          "aligned": 194,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 545,
+          "holds": 338,
+          "lanes": [
+            127,
+            137,
+            144,
+            137
+          ],
+          "chords": 33,
+          "aligned": 545,
+          "difficulty": "normal",
+          "maxDensity": 6
+        },
+        {
+          "count": 716,
+          "holds": 439,
+          "lanes": [
+            187,
+            181,
+            173,
+            175
+          ],
+          "chords": 50,
+          "aligned": 716,
+          "difficulty": "hard",
+          "maxDensity": 9
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.20771390765833028,
+        "peakRms": 0.48700023757041067,
+        "meanFlux": 23.404555688443125,
+        "meanCentroidHz": 1127.945724397304,
+        "silentSections": [
+          [
+            283080,
+            283260
+          ],
+          [
+            283379,
+            285741
+          ]
+        ],
+        "onsetsPerSecond": 4.486572707361204
+      }
+    }
+  },
+  {
+    "id": "e8eadba77900108297953fd6c44e4985c78269ef0e6927c5cde8d896c0af3df6",
+    "filename": "Phù Du - Da LAB.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "6b3900bd-3998-419f-b37b-7195d1a2d983",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9627118644067797,
+      "statistics": [
+        {
+          "count": 181,
+          "holds": 0,
+          "lanes": [
+            51,
+            44,
+            40,
+            46
+          ],
+          "chords": 0,
+          "aligned": 181,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 451,
+          "holds": 311,
+          "lanes": [
+            116,
+            110,
+            113,
+            112
+          ],
+          "chords": 22,
+          "aligned": 451,
+          "difficulty": "normal",
+          "maxDensity": 4
+        },
+        {
+          "count": 611,
+          "holds": 408,
+          "lanes": [
+            155,
+            152,
+            153,
+            151
+          ],
+          "chords": 40,
+          "aligned": 611,
+          "difficulty": "hard",
+          "maxDensity": 8
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.202910305981513,
+        "peakRms": 0.5233217322289753,
+        "meanFlux": 22.576641410171735,
+        "meanCentroidHz": 1158.177939736038,
+        "silentSections": [],
+        "onsetsPerSecond": 4.552379771211335
+      }
+    }
+  },
+  {
+    "id": "7a817a1cc608ed20ac2dc676df705dc84ed636bb4b5933b6429a1a00a7984953",
+    "filename": "Qua Những Lăng Kính - Da LAB.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "1c70a42f-e2b6-4154-ab2b-cfff3c617ecb",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9863945578231292,
+      "statistics": [
+        {
+          "count": 232,
+          "holds": 0,
+          "lanes": [
+            51,
+            59,
+            65,
+            57
+          ],
+          "chords": 0,
+          "aligned": 232,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 448,
+          "holds": 238,
+          "lanes": [
+            117,
+            112,
+            107,
+            112
+          ],
+          "chords": 27,
+          "aligned": 448,
+          "difficulty": "normal",
+          "maxDensity": 5
+        },
+        {
+          "count": 597,
+          "holds": 317,
+          "lanes": [
+            143,
+            143,
+            154,
+            157
+          ],
+          "chords": 43,
+          "aligned": 597,
+          "difficulty": "hard",
+          "maxDensity": 11
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.20778058472483893,
+        "peakRms": 0.48644718565003836,
+        "meanFlux": 26.59545865042091,
+        "meanCentroidHz": 1234.8466540677623,
+        "silentSections": [],
+        "onsetsPerSecond": 4.895187351475463
+      }
+    }
+  },
+  {
+    "id": "7c2d42d3a0752d6e828dd90dc7ad3938d37443441a13b10527ee094c6d25d1db",
+    "filename": "Rơi Khỏi Quỹ Đạo - Da LAB, Miu Lê.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "42fa3b07-0b53-41d2-b61c-4d049165063b",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9962546816479401,
+      "statistics": [
+        {
+          "count": 179,
+          "holds": 0,
+          "lanes": [
+            48,
+            46,
+            41,
+            44
+          ],
+          "chords": 0,
+          "aligned": 179,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 432,
+          "holds": 216,
+          "lanes": [
+            104,
+            103,
+            113,
+            112
+          ],
+          "chords": 18,
+          "aligned": 432,
+          "difficulty": "normal",
+          "maxDensity": 5
+        },
+        {
+          "count": 645,
+          "holds": 317,
+          "lanes": [
+            158,
+            153,
+            158,
+            176
+          ],
+          "chords": 57,
+          "aligned": 645,
+          "difficulty": "hard",
+          "maxDensity": 9
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.21933822190340863,
+        "peakRms": 0.6767034946818363,
+        "meanFlux": 22.60781369306478,
+        "meanCentroidHz": 1010.3004176953108,
+        "silentSections": [
+          [
+            23,
+            1779
+          ],
+          [
+            218447,
+            218806
+          ],
+          [
+            218926,
+            221567
+          ]
+        ],
+        "onsetsPerSecond": 5.02331159304005
+      }
+    }
+  },
+  {
+    "id": "0dbfe2c77bb4aa477ed4775639ffb6a8e77cf34b8b002892e450e5d5381d5233",
+    "filename": "SKYLINE (M∞N Version) - Da LAB.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "23efd7ae-d92f-49a5-aa75-5902294d44ea",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9558303886925795,
+      "statistics": [
+        {
+          "count": 229,
+          "holds": 0,
+          "lanes": [
+            57,
+            60,
+            57,
+            55
+          ],
+          "chords": 0,
+          "aligned": 229,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 576,
+          "holds": 294,
+          "lanes": [
+            140,
+            140,
+            144,
+            152
+          ],
+          "chords": 29,
+          "aligned": 576,
+          "difficulty": "normal",
+          "maxDensity": 5
+        },
+        {
+          "count": 946,
+          "holds": 395,
+          "lanes": [
+            240,
+            222,
+            231,
+            253
+          ],
+          "chords": 126,
+          "aligned": 946,
+          "difficulty": "hard",
+          "maxDensity": 10
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.26194871937886033,
+        "peakRms": 0.5625733043947844,
+        "meanFlux": 25.82070195603563,
+        "meanCentroidHz": 1124.8873844875247,
+        "silentSections": [
+          [
+            23,
+            243
+          ],
+          [
+            275876,
+            278062
+          ]
+        ],
+        "onsetsPerSecond": 5.811643184341014
+      }
+    }
+  },
+  {
+    "id": "62d53fa30e0284da56bc7d3cfbc6b761d644cf2225937f69716cc838edf7019f",
+    "filename": "SKYLINE - Da LAB, Rhymastic.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "c0c9678b-8644-445a-86e7-551fcb0afeeb",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9912536443148688,
+      "statistics": [
+        {
+          "count": 225,
+          "holds": 0,
+          "lanes": [
+            57,
+            49,
+            55,
+            64
+          ],
+          "chords": 0,
+          "aligned": 225,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 618,
+          "holds": 304,
+          "lanes": [
+            150,
+            161,
+            158,
+            149
+          ],
+          "chords": 25,
+          "aligned": 618,
+          "difficulty": "normal",
+          "maxDensity": 6
+        },
+        {
+          "count": 974,
+          "holds": 423,
+          "lanes": [
+            243,
+            234,
+            249,
+            248
+          ],
+          "chords": 102,
+          "aligned": 974,
+          "difficulty": "hard",
+          "maxDensity": 10
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.1599493260276582,
+        "peakRms": 0.4724610707770542,
+        "meanFlux": 21.936296662434287,
+        "meanCentroidHz": 1293.2630397255984,
+        "silentSections": [
+          [
+            301219,
+            301438
+          ],
+          [
+            301897,
+            308992
+          ]
+        ],
+        "onsetsPerSecond": 5.239620622696591
+      }
+    }
+  },
+  {
+    "id": "59df630ee5e1fe99e6fd6f583b5719df93266ddc36b1be6dc368cb8a49791827",
+    "filename": "THĂNG HOA_spotdown.org.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "369ee914-a249-4275-8a9b-1be856e0c7f5",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9364406779661016,
+      "statistics": [
+        {
+          "count": 306,
+          "holds": 0,
+          "lanes": [
+            80,
+            74,
+            73,
+            79
+          ],
+          "chords": 0,
+          "aligned": 306,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 696,
+          "holds": 390,
+          "lanes": [
+            181,
+            178,
+            165,
+            172
+          ],
+          "chords": 43,
+          "aligned": 696,
+          "difficulty": "normal",
+          "maxDensity": 5
+        },
+        {
+          "count": 1033,
+          "holds": 483,
+          "lanes": [
+            261,
+            249,
+            254,
+            269
+          ],
+          "chords": 112,
+          "aligned": 1033,
+          "difficulty": "hard",
+          "maxDensity": 12
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.13286440250941575,
+        "peakRms": 0.47883542094489384,
+        "meanFlux": 16.12927634081217,
+        "meanCentroidHz": 1176.7982436085035,
+        "silentSections": [
+          [
+            4752,
+            5092
+          ],
+          [
+            9681,
+            12016
+          ],
+          [
+            369883,
+            391976
+          ]
+        ],
+        "onsetsPerSecond": 4.263015511151591
+      }
+    }
+  },
+  {
+    "id": "92bb9f784e16ffe4abbf1d37aab874ad37e10aabbcf9cd578c0ea1f179f9f441",
+    "filename": "TRÊN ĐẤT MÌNH_spotdown.org.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "08d60d88-e896-4e7e-921d-73d50c00a2c8",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9504132231404959,
+      "statistics": [
+        {
+          "count": 228,
+          "holds": 0,
+          "lanes": [
+            56,
+            53,
+            58,
+            61
+          ],
+          "chords": 0,
+          "aligned": 228,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 480,
+          "holds": 252,
+          "lanes": [
+            117,
+            121,
+            125,
+            117
+          ],
+          "chords": 21,
+          "aligned": 480,
+          "difficulty": "normal",
+          "maxDensity": 6
+        },
+        {
+          "count": 769,
+          "holds": 352,
+          "lanes": [
+            197,
+            179,
+            191,
+            202
+          ],
+          "chords": 69,
+          "aligned": 769,
+          "difficulty": "hard",
+          "maxDensity": 9
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.19559659059158938,
+        "peakRms": 0.5493775397578783,
+        "meanFlux": 25.97220442234153,
+        "meanCentroidHz": 1333.4257842366594,
+        "silentSections": [
+          [
+            9861,
+            10100
+          ],
+          [
+            10300,
+            12475
+          ],
+          [
+            269231,
+            284491
+          ]
+        ],
+        "onsetsPerSecond": 4.428964403770813
+      }
+    }
+  },
+  {
+    "id": "865c8847352d744c57c650f44c7264af4cb933e039a5b23ffd21a3af98f2588c",
+    "filename": "Thường Thường Vậy Thôi - Da LAB.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "9e94e954-e565-475a-9308-5d9241d68143",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.8406040268456376,
+      "statistics": [
+        {
+          "count": 243,
+          "holds": 0,
+          "lanes": [
+            60,
+            63,
+            62,
+            58
+          ],
+          "chords": 0,
+          "aligned": 243,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 509,
+          "holds": 194,
+          "lanes": [
+            129,
+            131,
+            125,
+            124
+          ],
+          "chords": 27,
+          "aligned": 509,
+          "difficulty": "normal",
+          "maxDensity": 6
+        },
+        {
+          "count": 659,
+          "holds": 258,
+          "lanes": [
+            165,
+            168,
+            168,
+            158
+          ],
+          "chords": 55,
+          "aligned": 659,
+          "difficulty": "hard",
+          "maxDensity": 8
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.14343222728862964,
+        "peakRms": 0.45320339423505923,
+        "meanFlux": 21.057213878365552,
+        "meanCentroidHz": 1357.212607345969,
+        "silentSections": [
+          [
+            362,
+            742
+          ],
+          [
+            781,
+            1320
+          ],
+          [
+            1859,
+            2158
+          ],
+          [
+            2218,
+            2538
+          ],
+          [
+            3096,
+            3595
+          ],
+          [
+            3675,
+            4194
+          ],
+          [
+            6149,
+            6349
+          ],
+          [
+            6548,
+            6828
+          ],
+          [
+            7586,
+            7766
+          ],
+          [
+            78126,
+            79044
+          ],
+          [
+            235807,
+            243529
+          ]
+        ],
+        "onsetsPerSecond": 4.9316420798893965
+      }
+    }
+  },
+  {
+    "id": "441223996afbc7eadcf50a19f18f926307b507aeedc6ff8603794ad278bf6ae7",
+    "filename": "Thở - Da LAB, Juky San.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "b99b97d2-963d-4684-aa02-e37c242a0b80",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.978494623655914,
+      "statistics": [
+        {
+          "count": 194,
+          "holds": 0,
+          "lanes": [
+            43,
+            48,
+            54,
+            49
+          ],
+          "chords": 0,
+          "aligned": 194,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 490,
+          "holds": 304,
+          "lanes": [
+            132,
+            125,
+            113,
+            120
+          ],
+          "chords": 32,
+          "aligned": 490,
+          "difficulty": "normal",
+          "maxDensity": 6
+        },
+        {
+          "count": 659,
+          "holds": 372,
+          "lanes": [
+            165,
+            167,
+            163,
+            164
+          ],
+          "chords": 64,
+          "aligned": 659,
+          "difficulty": "hard",
+          "maxDensity": 10
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.22309573409644892,
+        "peakRms": 0.5312254525329527,
+        "meanFlux": 26.93742657030697,
+        "meanCentroidHz": 1300.6528454853787,
+        "silentSections": [
+          [
+            23,
+            323
+          ],
+          [
+            225331,
+            228050
+          ]
+        ],
+        "onsetsPerSecond": 4.748957145107172
+      }
+    }
+  },
+  {
+    "id": "a98744cf783e11e1a4011631c090f7b937452ecacc6d9d8c2d93364e77240f8c",
+    "filename": "Thức Giấc - Da LAB.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "10d28a31-b7cb-4b88-9a87-8938c7061da7",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9635761589403974,
+      "statistics": [
+        {
+          "count": 193,
+          "holds": 0,
+          "lanes": [
+            50,
+            47,
+            46,
+            50
+          ],
+          "chords": 0,
+          "aligned": 193,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 487,
+          "holds": 362,
+          "lanes": [
+            121,
+            122,
+            120,
+            124
+          ],
+          "chords": 12,
+          "aligned": 487,
+          "difficulty": "normal",
+          "maxDensity": 5
+        },
+        {
+          "count": 644,
+          "holds": 437,
+          "lanes": [
+            160,
+            163,
+            162,
+            159
+          ],
+          "chords": 30,
+          "aligned": 644,
+          "difficulty": "hard",
+          "maxDensity": 8
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.23384913285491962,
+        "peakRms": 0.5581879723629652,
+        "meanFlux": 21.206291109759636,
+        "meanCentroidHz": 946.743241017282,
+        "silentSections": [
+          [
+            23,
+            981
+          ],
+          [
+            264043,
+            269021
+          ]
+        ],
+        "onsetsPerSecond": 4.538670758425091
+      }
+    }
+  },
+  {
+    "id": "0afd6e9ffcb219ba03a661f5d6dffc313b875df93c09c36a4248c328ab8f7623",
+    "filename": "Trên Cao Nhìn Xuống_spotdown.org.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "92b2b326-2cf6-4535-bd66-4709ba39d5db",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9751243781094527,
+      "statistics": [
+        {
+          "count": 271,
+          "holds": 0,
+          "lanes": [
+            70,
+            71,
+            65,
+            65
+          ],
+          "chords": 0,
+          "aligned": 271,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 725,
+          "holds": 264,
+          "lanes": [
+            177,
+            182,
+            186,
+            180
+          ],
+          "chords": 48,
+          "aligned": 725,
+          "difficulty": "normal",
+          "maxDensity": 5
+        },
+        {
+          "count": 1139,
+          "holds": 348,
+          "lanes": [
+            287,
+            283,
+            286,
+            283
+          ],
+          "chords": 155,
+          "aligned": 1139,
+          "difficulty": "hard",
+          "maxDensity": 10
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.2527757453092478,
+        "peakRms": 0.6003349324695064,
+        "meanFlux": 31.97623801254701,
+        "meanCentroidHz": 1423.8376068228606,
+        "silentSections": [
+          [
+            317921,
+            322303
+          ]
+        ],
+        "onsetsPerSecond": 5.637549980413081
+      }
+    }
+  },
+  {
+    "id": "e7cf5770a8ab0da211c775d8d8772f801942c6163ebf39f7d6614c7d424ca498",
+    "filename": "Trò Chơi Thua Cuộc_spotdown.org.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "a41b6ca4-6cef-466a-933b-61620dcec242",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9828178694158075,
+      "statistics": [
+        {
+          "count": 177,
+          "holds": 0,
+          "lanes": [
+            43,
+            40,
+            45,
+            49
+          ],
+          "chords": 0,
+          "aligned": 177,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 468,
+          "holds": 270,
+          "lanes": [
+            123,
+            129,
+            111,
+            105
+          ],
+          "chords": 15,
+          "aligned": 468,
+          "difficulty": "normal",
+          "maxDensity": 5
+        },
+        {
+          "count": 675,
+          "holds": 314,
+          "lanes": [
+            169,
+            163,
+            167,
+            176
+          ],
+          "chords": 44,
+          "aligned": 675,
+          "difficulty": "hard",
+          "maxDensity": 8
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.20379616562288477,
+        "peakRms": 0.5871524140154739,
+        "meanFlux": 22.35934048152114,
+        "meanCentroidHz": 1330.0235980699088,
+        "silentSections": [
+          [
+            23,
+            5950
+          ],
+          [
+            233552,
+            238028
+          ]
+        ],
+        "onsetsPerSecond": 4.4994752798507465
+      }
+    }
+  },
+  {
+    "id": "5065336c0da1860c55599b12788f44e8e07fda8b193af02167a6b36bbc9cddae",
+    "filename": "Trò Chơi Thua Cuộc… - JGKiD (Da LAB).mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "09212423-5521-43ad-81c8-a16f015b0d10",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9823788546255506,
+      "statistics": [
+        {
+          "count": 112,
+          "holds": 0,
+          "lanes": [
+            26,
+            29,
+            30,
+            27
+          ],
+          "chords": 0,
+          "aligned": 112,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 378,
+          "holds": 213,
+          "lanes": [
+            100,
+            91,
+            88,
+            99
+          ],
+          "chords": 13,
+          "aligned": 378,
+          "difficulty": "normal",
+          "maxDensity": 5
+        },
+        {
+          "count": 535,
+          "holds": 271,
+          "lanes": [
+            140,
+            152,
+            127,
+            116
+          ],
+          "chords": 44,
+          "aligned": 535,
+          "difficulty": "hard",
+          "maxDensity": 8
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.2435810781434946,
+        "peakRms": 0.5481859878431694,
+        "meanFlux": 26.59020874571072,
+        "meanCentroidHz": 1453.9070916190815,
+        "silentSections": [
+          [
+            23,
+            3296
+          ],
+          [
+            182528,
+            184748
+          ]
+        ],
+        "onsetsPerSecond": 4.330213648421018
+      }
+    }
+  },
+  {
+    "id": "67daa3f886b9ee6a9565b84a1784b7bf209441ce2a3042886cfbf3b1e419e1d8",
+    "filename": "Từ Ngày Em Đến - Da LAB.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "4a405fab-8f29-4e27-b1d1-f8bbee838b2d",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9712230215827338,
+      "statistics": [
+        {
+          "count": 156,
+          "holds": 0,
+          "lanes": [
+            37,
+            41,
+            41,
+            37
+          ],
+          "chords": 0,
+          "aligned": 156,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 469,
+          "holds": 239,
+          "lanes": [
+            125,
+            120,
+            109,
+            115
+          ],
+          "chords": 13,
+          "aligned": 469,
+          "difficulty": "normal",
+          "maxDensity": 4
+        },
+        {
+          "count": 650,
+          "holds": 304,
+          "lanes": [
+            162,
+            161,
+            162,
+            165
+          ],
+          "chords": 41,
+          "aligned": 650,
+          "difficulty": "hard",
+          "maxDensity": 8
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.21954808905330148,
+        "peakRms": 0.5441153502355993,
+        "meanFlux": 22.575319849342044,
+        "meanCentroidHz": 1089.3939917173634,
+        "silentSections": [
+          [
+            74195,
+            74733
+          ],
+          [
+            233572,
+            236786
+          ]
+        ],
+        "onsetsPerSecond": 4.759576765624886
+      }
+    }
+  },
+  {
+    "id": "ea0f831c98217ade485b80ae205befca88af78cfd99cb706f5f5df9de2b174de",
+    "filename": "VÙNG XÁM_spotdown.org.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "1d5d1747-2fae-430d-807d-36c1425c09dd",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9504132231404959,
+      "statistics": [
+        {
+          "count": 228,
+          "holds": 0,
+          "lanes": [
+            56,
+            53,
+            58,
+            61
+          ],
+          "chords": 0,
+          "aligned": 228,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 480,
+          "holds": 252,
+          "lanes": [
+            117,
+            121,
+            125,
+            117
+          ],
+          "chords": 21,
+          "aligned": 480,
+          "difficulty": "normal",
+          "maxDensity": 6
+        },
+        {
+          "count": 769,
+          "holds": 352,
+          "lanes": [
+            197,
+            179,
+            191,
+            202
+          ],
+          "chords": 69,
+          "aligned": 769,
+          "difficulty": "hard",
+          "maxDensity": 9
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.19559659059158938,
+        "peakRms": 0.5493775397578783,
+        "meanFlux": 25.97220442234153,
+        "meanCentroidHz": 1333.4257842366594,
+        "silentSections": [
+          [
+            9861,
+            10100
+          ],
+          [
+            10300,
+            12475
+          ],
+          [
+            269231,
+            284491
+          ]
+        ],
+        "onsetsPerSecond": 4.428964403770813
+      }
+    }
+  },
+  {
+    "id": "6083db9d4834954490b26a79600a28c0f5aa5612af70cf1465fbdd0b96abc647",
+    "filename": "Vào Hạ_spotdown.org.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "80c78be5-d341-4aae-9c3e-09cf62c26c5d",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9810606060606061,
+      "statistics": [
+        {
+          "count": 171,
+          "holds": 0,
+          "lanes": [
+            40,
+            36,
+            45,
+            50
+          ],
+          "chords": 0,
+          "aligned": 171,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 403,
+          "holds": 189,
+          "lanes": [
+            104,
+            94,
+            95,
+            110
+          ],
+          "chords": 16,
+          "aligned": 403,
+          "difficulty": "normal",
+          "maxDensity": 5
+        },
+        {
+          "count": 588,
+          "holds": 289,
+          "lanes": [
+            130,
+            152,
+            161,
+            145
+          ],
+          "chords": 42,
+          "aligned": 588,
+          "difficulty": "hard",
+          "maxDensity": 7
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.2022893460107206,
+        "peakRms": 0.5227975409923864,
+        "meanFlux": 24.682718666763265,
+        "meanCentroidHz": 1233.7841967852314,
+        "silentSections": [
+          [
+            23,
+            622
+          ],
+          [
+            206235,
+            208429
+          ]
+        ],
+        "onsetsPerSecond": 5.27758509194813
+      }
+    }
+  },
+  {
+    "id": "67a546e59a861642927ce2e51e5e073144b3d98e4e132a20b7701968e9e8d032",
+    "filename": "XINH_spotdown.org.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "5e71e203-6c49-4bbb-9b89-20845513fcc2",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9656357388316151,
+      "statistics": [
+        {
+          "count": 181,
+          "holds": 0,
+          "lanes": [
+            48,
+            42,
+            42,
+            49
+          ],
+          "chords": 0,
+          "aligned": 181,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 501,
+          "holds": 186,
+          "lanes": [
+            114,
+            119,
+            134,
+            134
+          ],
+          "chords": 34,
+          "aligned": 501,
+          "difficulty": "normal",
+          "maxDensity": 5
+        },
+        {
+          "count": 802,
+          "holds": 295,
+          "lanes": [
+            201,
+            195,
+            200,
+            206
+          ],
+          "chords": 99,
+          "aligned": 802,
+          "difficulty": "hard",
+          "maxDensity": 10
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.1751005125649483,
+        "peakRms": 0.5201783183049601,
+        "meanFlux": 26.575982377112275,
+        "meanCentroidHz": 1235.8956866013364,
+        "silentSections": [
+          [
+            4872,
+            5112
+          ],
+          [
+            5311,
+            8065
+          ],
+          [
+            241315,
+            241514
+          ],
+          [
+            245326,
+            246443
+          ],
+          [
+            256460,
+            271418
+          ]
+        ],
+        "onsetsPerSecond": 4.95913960240397
+      }
+    }
+  },
+  {
+    "id": "dae8000c22049843142cd917596419acd19b474f580aebdec7c00119e068306d",
+    "filename": "Xin đừng ôm anh - MPaKK, JGKiD (Da LAB).mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "b7c6b966-c9c2-40bc-b63d-368ba01b12f7",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9852941176470589,
+      "statistics": [
+        {
+          "count": 301,
+          "holds": 0,
+          "lanes": [
+            73,
+            79,
+            78,
+            71
+          ],
+          "chords": 0,
+          "aligned": 301,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 599,
+          "holds": 233,
+          "lanes": [
+            139,
+            145,
+            167,
+            148
+          ],
+          "chords": 41,
+          "aligned": 599,
+          "difficulty": "normal",
+          "maxDensity": 6
+        },
+        {
+          "count": 960,
+          "holds": 312,
+          "lanes": [
+            240,
+            234,
+            244,
+            242
+          ],
+          "chords": 121,
+          "aligned": 960,
+          "difficulty": "hard",
+          "maxDensity": 10
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.15581299157931924,
+        "peakRms": 0.39558275807444243,
+        "meanFlux": 25.273743912001358,
+        "meanCentroidHz": 1412.0606857465486,
+        "silentSections": [
+          [
+            1081,
+            1440
+          ],
+          [
+            2458,
+            2877
+          ],
+          [
+            251192,
+            251572
+          ],
+          [
+            252589,
+            257349
+          ]
+        ],
+        "onsetsPerSecond": 5.556646193992975
+      }
+    }
+  },
+  {
+    "id": "699d0faa710d59d4f63137ad0e4c951c15f01fa4cc5760d52d8f60aaa846b48d",
+    "filename": "Xin đừng ôm anh_spotdown.org.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "039fd730-d3ae-4c8c-af55-63c31a7485f7",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9828009828009828,
+      "statistics": [
+        {
+          "count": 291,
+          "holds": 0,
+          "lanes": [
+            80,
+            76,
+            65,
+            70
+          ],
+          "chords": 0,
+          "aligned": 291,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 604,
+          "holds": 246,
+          "lanes": [
+            153,
+            157,
+            142,
+            152
+          ],
+          "chords": 41,
+          "aligned": 604,
+          "difficulty": "normal",
+          "maxDensity": 5
+        },
+        {
+          "count": 969,
+          "holds": 310,
+          "lanes": [
+            251,
+            238,
+            245,
+            235
+          ],
+          "chords": 126,
+          "aligned": 969,
+          "difficulty": "hard",
+          "maxDensity": 10
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.1664751951548685,
+        "peakRms": 0.4164384355166256,
+        "meanFlux": 26.29728091461346,
+        "meanCentroidHz": 1383.195244213966,
+        "silentSections": [
+          [
+            1121,
+            1480
+          ],
+          [
+            2498,
+            2917
+          ],
+          [
+            251232,
+            251591
+          ],
+          [
+            252629,
+            252726
+          ]
+        ],
+        "onsetsPerSecond": 5.63456105292172
+      }
+    }
+  },
+  {
+    "id": "94637c403a21ce1b6ccf79d8874e78d8a406ac3e0d33eec84fa8088708e32a6d",
+    "filename": "Đêm Qua_spotdown.org.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "790f6f25-690c-4488-8bf5-9ed41aa3033b",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9190140845070423,
+      "statistics": [
+        {
+          "count": 176,
+          "holds": 0,
+          "lanes": [
+            48,
+            45,
+            40,
+            43
+          ],
+          "chords": 0,
+          "aligned": 176,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 439,
+          "holds": 204,
+          "lanes": [
+            111,
+            105,
+            109,
+            114
+          ],
+          "chords": 17,
+          "aligned": 439,
+          "difficulty": "normal",
+          "maxDensity": 4
+        },
+        {
+          "count": 624,
+          "holds": 289,
+          "lanes": [
+            157,
+            157,
+            151,
+            159
+          ],
+          "chords": 32,
+          "aligned": 624,
+          "difficulty": "hard",
+          "maxDensity": 6
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.14613437815871685,
+        "peakRms": 0.36164345006492765,
+        "meanFlux": 21.5603056385818,
+        "meanCentroidHz": 1293.4033814425325,
+        "silentSections": [
+          [
+            30753,
+            31232
+          ],
+          [
+            229681,
+            230909
+          ]
+        ],
+        "onsetsPerSecond": 4.179128485774082
+      }
+    }
+  },
+  {
+    "id": "a472667f742f0dbebe01d5b1eeb7a9ebd4ccfbd4acd77013592e4a5efcacc63d",
+    "filename": "Đường Về Ocean City - Da LAB.mp3",
+    "state": "published",
+    "attempts": 1,
+    "revision": "4d0cb561-5326-4d37-9730-1e15a3e495ec",
+    "report": {
+      "errors": [],
+      "passed": true,
+      "confidence": 0.9338842975206612,
+      "statistics": [
+        {
+          "count": 143,
+          "holds": 0,
+          "lanes": [
+            37,
+            33,
+            35,
+            38
+          ],
+          "chords": 0,
+          "aligned": 143,
+          "difficulty": "easy",
+          "maxDensity": 2
+        },
+        {
+          "count": 356,
+          "holds": 225,
+          "lanes": [
+            90,
+            94,
+            87,
+            85
+          ],
+          "chords": 17,
+          "aligned": 356,
+          "difficulty": "normal",
+          "maxDensity": 5
+        },
+        {
+          "count": 559,
+          "holds": 288,
+          "lanes": [
+            136,
+            150,
+            140,
+            133
+          ],
+          "chords": 60,
+          "aligned": 559,
+          "difficulty": "hard",
+          "maxDensity": 9
+        }
+      ],
+      "audioFeatures": {
+        "meanRms": 0.24628126249506635,
+        "peakRms": 0.45163240219799655,
+        "meanFlux": 29.372721689548346,
+        "meanCentroidHz": 1199.6747513192963,
+        "silentSections": [
+          [
+            23,
+            1520
+          ],
+          [
+            184684,
+            186705
+          ]
+        ],
+        "onsetsPerSecond": 5.291759192820537
+      }
+    }
+  }
+]

@@ -5,8 +5,9 @@ import { createBoard } from '../src/onetEngine.js';
 
 const onet = readFileSync(new URL('../src/OnetGame.jsx', import.meta.url), 'utf8');
 const app = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
+const session=readFileSync(new URL('../src/app/state/useGameSessionController.js',import.meta.url),'utf8');
 const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
-const config = readFileSync(new URL('../src/gameFeatures.js', import.meta.url), 'utf8');
+const config = readFileSync(new URL('../src/services/gameConfigService.js', import.meta.url), 'utf8');
 const albumEditor = readFileSync(new URL('../src/GameAlbumEditor.jsx', import.meta.url), 'utf8');
 
 test('Onet board remains 24 pairs while using the selected number of random image types', () => {
@@ -42,8 +43,10 @@ test('the newly unlocked original images appear before the leaderboard and colle
   assert.ok(onet.includes("onAlbums('onet')"));
   assert.ok(onet.includes('postResultActionsRef.current='));
   assert.match(onet, /setWinResult\(result\);[\s\S]*?onEvent\(\{type:'onet_win'/);
-  assert.match(app, /event\.type==='puzzle_level_win'\|\|event\.type==='jigsaw_level_win'\|\|event\.type==='onet_win'\)\{setPendingGameResult\(result\);\}/);
-  assert.match(app, /onResultReady=\{showPendingGameResult\}/);
+  const contract=readFileSync(new URL('../src/core/events/eventContracts.js',import.meta.url),'utf8');
+  assert.match(contract,/onet_win:\{gameId:'onet',required:\['level','score'\],resultMode:'deferred'/);
+  assert.match(session, /if\(getResultMode\(event\)==='deferred'\)/);
+  assert.match(app, /onResultReady:showPendingGameResult/);
 });
 
 test('Onet collection keeps locked images blurred and reveals originals when unlocked', () => {

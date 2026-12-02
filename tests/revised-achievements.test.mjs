@@ -36,7 +36,7 @@ test('legacy history, personal bests and boards resolve levels without exposing 
   let value=JSON.stringify([{gameId:'puzzle',variant:'photo-two-hard',variantLabel:'long_filename.jpg',summary:'long_filename.jpg',details:{imageName:'long_filename.jpg',moves:4}}]);
   const storage={getItem:k=>k===key?value:null,setItem:(k,v)=>{if(k===key)value=v;}};
   migrateLocalLevelRecords(albums,storage);
-  assert.ok(!value.includes('long_filename'));assert.equal(JSON.parse(value)[0].variantLabel,'Level 02 · Khó');
+  assert.ok(!value.includes('long_filename'));assert.equal(JSON.parse(value)[0].variantLabel,'Màn 02 · Khó');
  }
  assert.equal(levelLabel([], 'deleted-easy'),'');
 });
@@ -49,7 +49,7 @@ test('retired runs disappear from browser history, bests and local rankings whil
  for(const [key,v] of values){
   if(key.includes('cleanup'))continue;
   assert.equal(Object.values(JSON.parse(v)).length,2);
-  assert.ok(!v.includes(retired));assert.ok(v.includes('Level mặc định'));
+  assert.ok(!v.includes(retired));assert.ok(v.includes('Màn mặc định'));
  }
  assert.equal(levelLabel([{id:'active'}],retired),'');
 });
@@ -71,7 +71,7 @@ test('global badge follows home availability, including Uno and zero active game
   };
   const partial={completed:ids.filter(id=>id!=='uno'),metrics:{},unlocked:{}};
   let p=check(ids,partial);
-  assert.equal(p.metrics.active_games_completed,11);
+  assert.equal(p.metrics.active_games_completed,ids.length-1);
   assert.ok(!p.unlocked['all-nine']);
   p=check(partial.completed,p);
   assert.ok(p.unlocked['all-nine']);

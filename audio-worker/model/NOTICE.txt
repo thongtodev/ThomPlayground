@@ -1,0 +1,3 @@
+YAMNet was developed by the TensorFlow Authors and is licensed under Apache License 2.0.
+Original: https://github.com/tensorflow/models/tree/master/research/audioset/yamnet
+ONNX conversion: https://huggingface.co/zeropointnine/yamnet-onnx

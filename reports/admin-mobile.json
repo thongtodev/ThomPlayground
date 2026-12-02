@@ -1,0 +1,8 @@
+{
+  "width": 390,
+  "loginRequired": true,
+  "uploadHash": "d35d9ed382a4768e189d731ab1667c24e9c692ea08474d042380ed7bd25a3177",
+  "queueRowDisplayed": true,
+  "errors": [],
+  "transport": "HTTP fixture"
+}

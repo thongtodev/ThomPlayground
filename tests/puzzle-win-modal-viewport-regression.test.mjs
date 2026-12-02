@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import { readFeatureSource as readFileSync } from './sourceHelpers.mjs';
 
 const app = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
+const session=readFileSync(new URL('../src/app/state/useGameSessionController.js',import.meta.url),'utf8');
 const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
 
 test('Ghép Thơm Đi! win image is portaled to document.body and close passes a fallback result', () => {
   assert.ok(app.includes("phase==='won'&&showWinImage&&createPortal(<div className=\"overlay puzzle-win-overlay\""));
   assert.ok(app.includes('onClick={closeWinImage}'));
-  assert.ok(app.includes('const showPendingGameResult=fallbackResult=>{const result=pendingGameResult||fallbackResult'));
+  assert.ok(session.includes('const showPendingGameResult=useCallback(fallbackResult=>{'));
 });
 
 test('win modal remains scrollable and its close button remains clickable', () => {

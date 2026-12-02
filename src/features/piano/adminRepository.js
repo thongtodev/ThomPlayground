@@ -1,0 +1,140 @@
+// Admin data access for the piano library. Two back-ends with one interface:
+//  * local  – the bundled library in public/piano, written by the dev/preview
+//             server middleware (scripts/piano-local-admin.mjs);
+//  * cloud  – Supabase tables/RPCs (migrations/1.70.28-piano-vocal-v2.sql).
+// The back-end follows the configuration players are using right now.
+import { CLOUD, request, SUPABASE_URL } from '../../infrastructure/supabase/client.js';
+import { validSession } from '../../services/adminAuthService.js';
+import { localLibrary } from './repository.js';
+import { finalizeChart, validateChart } from '../../../audio-worker/chart.mjs';
+
+const LOCAL = '/__piano-admin/';
+async function local(path, { method = 'GET', body, raw, headers = {} } = {}) {
+  const res = await fetch(LOCAL + path, {
+    method,
+    cache: 'no-store',
+    headers: method === 'GET' ? {} : { 'X-Piano-Admin': '1', 'Content-Type': raw ? 'audio/mpeg' : 'application/json', ...headers },
+    body: raw || (body === undefined ? undefined : JSON.stringify(body)),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw Object.assign(Error(data.error || 'Lỗi máy chủ local (' + res.status + ')'), { status: res.status });
+  return data;
+}
+
+function token() {
+  const t = validSession()?.access_token;
+  if (!t) throw Error('Vui lòng đăng nhập Admin');
+  return t;
+}
+const rpc = (name, body) =>
+  request('/rest/v1/rpc/' + name, {
+    method: 'POST',
+    token: token(),
+    body: JSON.stringify(body),
+    extraHeaders: { 'Content-Type': 'application/json' },
+  });
+
+export function createLocalAdmin() {
+  return {
+    kind: 'local',
+    label: 'Thư viện đi kèm dự án (public/piano)',
+    async list() {
+      const { songs } = await local('library');
+      return songs.map((s) => ({ ...s, bundled: true }));
+    },
+    async open(song) {
+      const d = await local('song/' + song.id);
+      return { entry: { ...d.entry, bundled: true }, published: d.published, draft: d.draft, job: d.job };
+    },
+    audioUrl: async (song) => '/piano/' + song.id + '/audio.mp3',
+    saveMeta: (song, base, change) => local('song/' + song.id + '/meta', { method: 'POST', body: { base, ...change } }),
+    saveSections: (song, base, sections) => local('song/' + song.id + '/sections', { method: 'POST', body: { base, sections } }),
+    saveChart: (song, baseRevision, chart, from) =>
+      local('song/' + song.id + '/chart', { method: 'POST', body: { baseRevision, chart, from } }),
+    publishDraft: (song, draftRevision) => local('song/' + song.id + '/publish-draft', { method: 'POST', body: { draftRevision } }),
+    discardDraft: (song) => local('song/' + song.id + '/discard-draft', { method: 'POST', body: {} }),
+    regenerate: (song) => local('song/' + song.id + '/regenerate', { method: 'POST' }),
+    upload: (file) =>
+      local('upload', { method: 'POST', raw: file, headers: { 'X-Filename': encodeURIComponent(file.name) } }),
+  };
+}
+
+export function createCloudAdmin() {
+  const chartOf = async (id, revision) => {
+    if (!revision) return null;
+    const rows = await request(
+      '/rest/v1/piano_beatmaps?select=chart&song_id=eq.' + id + '&revision=eq.' + revision + '&difficulty=eq.vocal',
+      { token: token() },
+    );
+    return rows[0]?.chart ? { ...rows[0].chart, serverRevision: revision } : null;
+  };
+  return {
+    kind: 'cloud',
+    label: 'Supabase',
+    async list() {
+      const rows = await rpc('piano_admin_songs', {});
+      return rows.map((r) => ({
+        ...r.metadata,
+        id: r.id,
+        revision: r.revision,
+        visible: r.visible,
+        manual: r.manual,
+        draft: r.draft_revision,
+        review: r.review || [],
+        updatedAt: r.updated_at,
+        jobState: r.state,
+        jobError: r.error,
+        rights: r.rights,
+        bundled: false,
+      }));
+    },
+    async open(song) {
+      const [published, draft] = await Promise.all([chartOf(song.id, song.revision), chartOf(song.id, song.draft)]);
+      return { entry: song, published, draft };
+    },
+    async audioUrl(song) {
+      const { signedURL } = await rpc_sign(song.id);
+      return SUPABASE_URL + '/storage/v1' + signedURL;
+    },
+    saveMeta: (song, base, change) =>
+      rpc('piano_admin_meta', { h: song.id, base, edits: pick(change, ['title', 'artist', 'album']), show: change.visible ?? null }),
+    saveSections: (song, base, sections) =>
+      rpc('piano_save_sections', { h: song.id, r: song.revision, parts: sections, previous: song.sections || [] }),
+    async saveChart(song, baseRevision, chart, from) {
+      const { serverRevision, quality, ...rest } = chart;
+      const final = finalizeChart({ ...rest, source: 'admin', review: { needed: false, reasons: [] } });
+      const check = validateChart(final, { audioHash: song.id, durationMs: final.durationMs });
+      if (!check.passed) throw Error('Beatmap chưa đạt kiểm tra: ' + check.errors.join('; '));
+      return rpc('piano_save_chart', { h: song.id, base: from === 'draft' ? song.draft : song.revision, chart: final });
+    },
+    publishDraft: (song) => rpc('piano_publish_draft', { h: song.id, d: song.draft }),
+    discardDraft: (song) => rpc('piano_discard_draft', { h: song.id, d: song.draft }),
+    regenerate: (song) => rpc('piano_manage', { h: song.id, action: 'retry', filename: '' }),
+    upload: null, // handled by the queue panel (Storage upload + piano_manage 'queue')
+  };
+  function rpc_sign(id) {
+    return request('/storage/v1/object/sign/piano-audio/' + id + '.mp3', {
+      method: 'POST',
+      token: token(),
+      body: JSON.stringify({ expiresIn: 3600 }),
+      extraHeaders: { 'Content-Type': 'application/json' },
+    });
+  }
+}
+const pick = (o, keys) => Object.fromEntries(keys.filter((k) => typeof o[k] === 'string').map((k) => [k, o[k]]));
+
+/** The library players are served right now. */
+export async function servingAdmin() {
+  if (localLibrary || !CLOUD) return createLocalAdmin();
+  const cloud = createCloudAdmin();
+  if (import.meta.env.DEV && import.meta.env.VITE_PIANO_LOCAL !== 'false') {
+    // Players fall back to the bundled library while Supabase has no songs.
+    try {
+      const rows = await cloud.list();
+      if (!rows.length) return { ...createLocalAdmin(), note: 'Supabase chưa có bài; người chơi đang dùng thư viện đi kèm.' };
+    } catch {
+      return { ...createLocalAdmin(), note: 'Chưa đọc được Supabase; người chơi đang dùng thư viện đi kèm.' };
+    }
+  }
+  return cloud;
+}

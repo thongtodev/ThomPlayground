@@ -4,7 +4,8 @@ import { readFeatureSource as readFileSync } from './sourceHelpers.mjs';
 
 const admin = readFileSync(new URL('../src/Admin.jsx', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
-const store = readFileSync(new URL('../src/assetStore.js', import.meta.url), 'utf8');
+const store = readFileSync(new URL('../src/services/assetService.js', import.meta.url), 'utf8');
+import {ALBUM_REFERENCES} from '../src/models/gameSettingsSchema.js';
 
 test('asset slot groups are collapsed by default and expand on click', () => {
   assert.match(admin, /<details className="admin-slot-group" key=\{label\}>/);
@@ -24,9 +25,9 @@ test('bulk selection only includes custom images that are not used by assignment
   assert.match(admin, /disabled=\{busy\|\|im\.builtIn\|\|usagesOf\(im\)\.length>0\}/);
   assert.match(admin, /Ảnh đang được sử dụng, không thể xóa/);
   assert.match(store, /if\(Object\.values\(assigned\)\.includes\(id\)\)throw new Error/);
-  assert.match(store, /cfg\.puzzleAlbum\?\.some/);
-  assert.match(store, /cfg\.onetAlbum\?\.some/);
-  assert.match(store, /cfg\.jigsawAlbum\?\.some/);
+  assert.match(store, /ALBUM_REFERENCES/);
+  assert.match(store, /cfg\[key\]\?\.some/);
+  assert.deepEqual(new Set(ALBUM_REFERENCES.map(ref=>ref.key)),new Set(['puzzleAlbum','onetAlbum','jigsawAlbum','minerAlbum']));
 });
 
 test('admin can select all eligible images and delete them in one confirmed action', () => {

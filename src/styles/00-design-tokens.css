@@ -1,0 +1,35 @@
+/* C3 · Single source of truth for shared presentation primitives.
+   Existing --ink/--cream/etc aliases are preserved for all legacy game styles.
+   Feature-specific art colors intentionally remain in their own CSS files. */
+:root {
+  --ds-font-body: 'DM Sans', sans-serif;
+  --ds-font-heading: 'Space Grotesk', sans-serif;
+  --ds-ink: #191326;
+  --ds-canvas: #191326;
+  --ds-surface: #211a30;
+  --ds-cream: #f7f1e9;
+  --ds-paper: #fffaf3;
+  --ds-text: #f8f4ef;
+  --ds-text-muted: #a9a1b2;
+  --ds-action: #ef765f;
+  --ds-action-text: #20172a;
+  --ds-focus: #f6cf67;
+  --ds-border: rgba(255,255,255,.12);
+  --ds-radius-control: 13px;
+  --ds-radius-card: 20px;
+  --ds-control-min-height: 44px;
+  --ds-control-padding-inline: 17px;
+  --ds-overlay: #191326d9;
+
+  /* Compatibility variables for existing game/feature CSS. */
+  --ink: var(--ds-ink);
+  --cream: var(--ds-cream);
+  --paper: var(--ds-paper);
+  --muted: var(--ds-text-muted);
+  --coral: #ff775f;
+  --yellow: var(--ds-focus);
+  --lav: #c7b8f3;
+  --mint: #a8d9c5;
+  --blue: #a9c8ed;
+  --line: var(--ds-border);
+}

@@ -49,7 +49,7 @@ export function migrateOnetScores(storage=globalThis.localStorage){
    row[field]=score;
    row[row.game_id?'metric_label':'metricLabel']=score.toLocaleString('vi-VN')+' dép';
    row.details={...row.details,score,scoreVersion:2};
-   if(row.summary)row.summary='Level '+level+' · '+score.toLocaleString('vi-VN')+' dép';
+   if(row.summary)row.summary='Màn '+level+' · '+score.toLocaleString('vi-VN')+' dép';
    if(!row.game_id)progress.best[level]=Math.max(progress.best[level]||0,score);
    changed=true;
   }

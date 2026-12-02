@@ -1,0 +1,20 @@
+{
+  "environment": "Local HTTP adapter + PGlite; real FFmpeg and Node worker",
+  "title": "Bài Ka Tuổi Trẻ (feat. Vũ Bùi Thu Thuỷ, Linh Cáo & Mel G)",
+  "jobs": 1,
+  "state": "published",
+  "charts": [
+    {
+      "difficulty": "vocal",
+      "notes": 132
+    }
+  ],
+  "logs": [
+    "piano_manage",
+    "piano_manage",
+    "piano_claim",
+    "generating",
+    "validating",
+    "piano_publish"
+  ]
+}

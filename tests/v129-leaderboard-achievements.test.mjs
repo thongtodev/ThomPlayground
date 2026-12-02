@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import { readFeatureSource as readFile } from './sourceHelpers.mjs';
 
 const read = file => readFile(new URL(file, import.meta.url), 'utf8');
+const session=readFile(new URL('../src/app/state/useGameSessionController.js',import.meta.url),'utf8');
 
 test('achievement rewards use medal icons and no secret-image reward fields', async () => {
-  const features = await read('../src/gameFeatures.js');
+  const features = await read('../src/models/achievementCatalog.js');
   const admin = await read('../src/Admin.jsx');
   const app = await read('../src/App.jsx');
   const defaults = features.slice(features.indexOf('export const DEFAULT_REWARDS'), features.indexOf('export const METRICS'));
@@ -23,9 +24,9 @@ test('leaderboard page and result dialog are wired into the app', async () => {
   const service = await read('../src/leaderboards.js');
   assert.match(app, /route==='leaderboard'/);
   assert.match(app, /LeaderboardResultModal/);
-  assert.match(app, /savePersonalBest/);
+  assert.match(session, /savePersonalBest/);
   assert.match(page, /Gửi kỷ lục/);
-  assert.match(page, /Kỷ lục cá nhân/);
+  assert.match(page, /label\('personalRecord',terminology\)/);
   assert.match(page, /<RankedBoard/);
   assert.match(service, /game_leaderboards/);
   assert.match(service, /getPersonalBests/);

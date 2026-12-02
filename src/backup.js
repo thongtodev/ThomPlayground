@@ -1,4 +1,5 @@
-import {CLOUD, request, validSession, downloadStorageFile} from './assetStore';
+import {CLOUD,request,downloadStorageFile} from './infrastructure/supabase/client.js';
+import {validSession} from './services/adminAuthService.js';
 
 export async function buildBackup(snapshot, download, onProgress = () => {}) {
   if(snapshot?.format !== 'thom-playground-backup' || !snapshot.tables || !Array.isArray(snapshot.storage_objects)) {

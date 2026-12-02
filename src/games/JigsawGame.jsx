@@ -28,7 +28,7 @@ async function renderJigsawImage(item,size=1400){
 function JigsawLevelCard({image,index,record={},onChoose}){
  const easyDone=Boolean(record.easy),hardDone=Boolean(record.hard);
  return <article className="puzzle-level-card jigsaw-level-card">
-  <div className="puzzle-level-copy"><b>Level {String(index+1).padStart(2,'0')}</b></div>
+  <div className="puzzle-level-copy"><b>Màn {String(index+1).padStart(2,'0')}</b></div>
   <div className="puzzle-level-actions"><UnlockMarker game="jigsaw" id={image.id}/>
    <button type="button" className="puzzle-difficulty-button easy" onClick={()=>onChoose(image,'easy')}>{easyDone?'Chơi lại Dễ':'Dễ · 3×3'}</button>
    <button type="button" className="puzzle-difficulty-button hard" disabled={!easyDone} title={easyDone?'':'Hoàn thành cấp độ Dễ để mở khóa'} onClick={()=>onChoose(image,'hard')}>{hardDone?'Chơi lại Khó':easyDone?'Khó · 5×5':<><Icon name="lock" size={13}/> Khó</>}</button>
@@ -42,8 +42,8 @@ function JigsawCollectionTile({image,index,record={},onOpen}){
  const unlocked=Boolean(record.easy||record.hard);
  useEffect(()=>{let active=true;setPreview(image?.url||DEFAULT_IMAGE);renderJigsawImage(image,360).then(url=>{if(active)setPreview(url);}).catch(()=>{if(active)setPreview(image?.url||DEFAULT_IMAGE);});return()=>{active=false;};},[image?.url,transformKey]);
  return <button type="button" className={`puzzle-collection-tile ${unlocked?'unlocked':'locked'}`} disabled={!unlocked||!image?.url} onClick={()=>{seePhoto('jigsaw',image.id);onOpen({...image,previewUrl:preview,record});}}>
-  <NewPhotoBadge game="jigsaw" id={image.id}/><div className="puzzle-collection-art">{image?.url?<img src={preview} alt={`Ảnh Level ${index+1}`}/>:<span className="puzzle-collection-placeholder"><Icon name="image" size={38}/></span>}{!unlocked&&<div className="puzzle-collection-mask"><span><Icon name="lock" size={20}/></span><b>Hoàn thành để mở khóa</b></div>}</div>
-  <b>Level {String(index+1).padStart(2,'0')}</b><small>{unlocked?`${record.easy?'Dễ đã đạt':''}${record.easy&&record.hard?' · ':''}${record.hard?'Khó đã đạt':''}`:'Chưa mở khóa'}</small>
+  <NewPhotoBadge game="jigsaw" id={image.id}/><div className="puzzle-collection-art">{image?.url?<img src={preview} alt={`Ảnh màn ${index+1}`}/>:<span className="puzzle-collection-placeholder"><Icon name="image" size={38}/></span>}{!unlocked&&<div className="puzzle-collection-mask"><span><Icon name="lock" size={20}/></span><b>Hoàn thành để mở khóa</b></div>}</div>
+  <b>Màn {String(index+1).padStart(2,'0')}</b><small>{unlocked?`${record.easy?'Dễ đã đạt':''}${record.easy&&record.hard?' · ':''}${record.hard?'Khó đã đạt':''}`:'Chưa mở khóa'}</small>
  </button>;
 }
 
@@ -114,7 +114,7 @@ function JigsawGame({onAlbums,onHome,playSound=()=>{},images={},album=[],onEvent
    const result={gameId:'jigsaw',gameName:GAME_META.jigsaw.name,title:'Ghép thành công!',summary:`${variantLabel} · ${count} thao tác · ${fmt(seconds)}.`,variant,variantLabel,metricKind:'steps',metricValue:count,metricLabel:label,eligible:true,details:{layout,imageId:chosen.id,size:n,difficulty,steps:count,seconds}};
   setWinResult(result);
   if(postResultActionsRef)postResultActionsRef.current={
-   nextLabel:'Chơi Level tiếp theo',
+   nextLabel:'Chơi màn tiếp theo',
    next:()=>{
     const currentIndex=album.findIndex(item=>item.id===chosen.id);
     const nextImage=difficulty==='easy'?chosen:album[(currentIndex+1+album.length)%album.length];
@@ -236,7 +236,7 @@ function JigsawGame({onAlbums,onHome,playSound=()=>{},images={},album=[],onEvent
   
   {album.length?<div className="puzzle-level-grid">{album.map((image,index)=><JigsawLevelCard key={image.id} image={image} index={index} record={jigsawProgress[image.id]||{}} onChoose={begin}/>)}</div>:<p className="puzzle-empty-album">Chưa có hình trong album. Admin hãy thêm ảnh vào Mảnh Ghép Nhà Thơm.</p>}
  </div></main></>;
- const stats=[{label:'Số thao tác',value:moves},{label:'Thời gian',value:fmt(seconds)},{label:'Level',value:album.findIndex(x=>x.id===chosen?.id)>=0?`Level ${String(album.findIndex(x=>x.id===chosen.id)+1).padStart(2,'0')}`:'—'},{label:'Độ khó',value:difficultyName[difficulty]}];
+ const stats=[{label:'Số thao tác',value:moves},{label:'Thời gian',value:fmt(seconds)},{label:'Màn',value:album.findIndex(x=>x.id===chosen?.id)>=0?`Màn ${String(album.findIndex(x=>x.id===chosen.id)+1).padStart(2,'0')}`:'—'},{label:'Độ khó',value:difficultyName[difficulty]}];
  return <><Frame game={GAME_META.jigsaw} onHome={onHome} onReset={reset} onRestart={onRestart} stats={stats}>
   <div className="jigsaw-game-toolbar"><span>{total} mảnh jigsaw</span></div>
   <div className="jigsaw-board jigsaw-real-board" style={{'--jigsaw-n':n}} aria-label={`Bàn ghép hình jigsaw ${n} nhân ${n}`}>
@@ -258,9 +258,9 @@ function JigsawGame({onAlbums,onHome,playSound=()=>{},images={},album=[],onEvent
    </div>
   </div>}
   <p className="jigsaw-touch-hint">Chạm hai mảnh để đổi chỗ. Chọn mảnh rồi xoay trái hoặc phải.</p>
-  {showSample&&<div className="overlay jigsaw-sample-overlay" onClick={()=>setShowSample(false)}><div className="result-card jigsaw-sample-modal" onClick={e=>e.stopPropagation()}><button className="close-modal" onClick={()=>setShowSample(false)} aria-label="Đóng"><Icon name="close"/></button><h2>Hình gốc cần ghép</h2><img src={chosen?.url||DEFAULT_IMAGE} alt="Ảnh gốc đầy đủ của Level"/></div></div>}
+  {showSample&&<div className="overlay jigsaw-sample-overlay" onClick={()=>setShowSample(false)}><div className="result-card jigsaw-sample-modal" onClick={e=>e.stopPropagation()}><button className="close-modal" onClick={()=>setShowSample(false)} aria-label="Đóng"><Icon name="close"/></button><h2>Hình gốc cần ghép</h2><img src={chosen?.url||DEFAULT_IMAGE} alt="Ảnh gốc đầy đủ của Màn"/></div></div>}
   {phase==='won'&&showWinImage&&createPortal(<div className="overlay jigsaw-unlocked-overlay" role="dialog" aria-modal="true" aria-label="Ghép hình thành công"><div className="result-card jigsaw-result"><button type="button" className="image-review-close" onClick={closeWinImage} aria-label="Đóng hình gốc, xem bảng thành tích"><Icon name="close" size={19}/></button><Icon name="trophy" size={42}/><h2>Ghép thành công!</h2><RewardReveal/>{hasNews('photo','jigsaw',chosen?.id)&&<p>Thêm một chú Thơm vào bộ sưu tập của chim cá nè!</p>}<img className="jigsaw-unlocked-full-image" src={chosen?.url||DEFAULT_IMAGE} onClick={()=>setShowWinImagePreview(true)} role="button" tabIndex={0} onKeyDown={event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();setShowWinImagePreview(true);}}} alt="Nhấn để xem ảnh gốc đầy đủ đã mở khóa"/><p>{difficultyName[difficulty]} · {moves} thao tác · {fmt(seconds)}</p><button type="button" className="primary-button" onClick={openCollection}>Bộ sưu tập hình ảnh</button></div></div>,document.body)}
-  {showWinImagePreview&&chosen&&createPortal(<div className="overlay puzzle-collection-overlay puzzle-collection-preview-overlay unlocked-image-preview-overlay" onClick={event=>{event.preventDefault();event.stopPropagation();setShowWinImagePreview(false);}}><div className="result-card puzzle-collection-modal" onClick={event=>event.stopPropagation()}><button type="button" className="close-modal" onClick={event=>{event.preventDefault();event.stopPropagation();setShowWinImagePreview(false);}} aria-label="Đóng hình"><Icon name="close" size={19}/></button><h2>Ảnh đã mở khóa</h2><img src={chosen.url||DEFAULT_IMAGE} alt="Ảnh gốc đầy đủ đã mở khóa"/></div></div>,document.body)}{phase==='paused'&&<div className="overlay"><div className="result-card"><span className="result-emoji"><Icon name="save" size={36}/></span><h2>Chim cá còn một ván đang đợi nè!</h2><p>Vị trí mảnh ghép, hướng xoay và thời gian đã được lưu.</p><button className="primary-button" onClick={()=>setPhase(resumeRef.current)}>Chơi tiếp ván trước</button><button className="text-button" onClick={reset}>Chọn Level khác / chơi mới</button></div></div>}
+  {showWinImagePreview&&chosen&&createPortal(<div className="overlay puzzle-collection-overlay puzzle-collection-preview-overlay unlocked-image-preview-overlay" onClick={event=>{event.preventDefault();event.stopPropagation();setShowWinImagePreview(false);}}><div className="result-card puzzle-collection-modal" onClick={event=>event.stopPropagation()}><button type="button" className="close-modal" onClick={event=>{event.preventDefault();event.stopPropagation();setShowWinImagePreview(false);}} aria-label="Đóng hình"><Icon name="close" size={19}/></button><h2>Ảnh đã mở khóa</h2><img src={chosen.url||DEFAULT_IMAGE} alt="Ảnh gốc đầy đủ đã mở khóa"/></div></div>,document.body)}{phase==='paused'&&<div className="overlay"><div className="result-card"><span className="result-emoji"><Icon name="save" size={36}/></span><h2>Chim cá còn một ván đang đợi nè!</h2><p>Vị trí mảnh ghép, hướng xoay và thời gian đã được lưu.</p><button className="primary-button" onClick={()=>setPhase(resumeRef.current)}>Chơi tiếp ván trước</button><button className="text-button" onClick={reset}>Chọn màn khác / chơi mới</button></div></div>}
  </Frame></>;
 }
 

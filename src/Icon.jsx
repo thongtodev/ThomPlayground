@@ -7,7 +7,7 @@ const aliases = {
   '🔀':'dice','🔒':'lock','♫':'music','♪':'music','⌂':'home','Ⅱ':'pause','✦':'sparkles','✳':'sparkles','◷':'clock','▧':'gallery','✂':'scissors','✓':'check',
   '✕':'close','×':'close','⏸️':'pause','⏸':'pause','⏰':'clock','⌛':'hourglass','🎯':'target',
   '📱':'smartphone','☝':'pointer','🛡️':'shield','🛡':'shield','💥':'bomb','🎉':'party','🏁':'flag',
-  '📒':'book','🧠':'brain','🧩':'puzzle','＋':'plus','✖':'close','●':'circle','✧':'sparkles','✧':'sparkles'
+  '📒':'book','🧠':'brain','＋':'plus','✖':'close','●':'circle','✧':'sparkles'
 };
 
 function Shape({name}) {

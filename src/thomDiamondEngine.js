@@ -147,7 +147,7 @@ function specialBlast(board, index, special, partner, level) {
     if(a==='bomb'&&b==='bomb'){for(let rr=r-2;rr<=r+2;rr++)for(let cc=c-2;cc<=c+2;cc++)add(rr,cc);return out;}
     if((a==='rocket'&&b==='bomb')||(a==='bomb'&&b==='rocket')){for(let d=-1;d<=1;d++){for(let x=0;x<SIZE;x++){add(r+d,x);add(x,c+d);}}return out;}
     if(a==='rainbow'||b==='rainbow'){
-      const other=partner;
+      const other=a==='rainbow'?partner:board[index]?.piece;
       const target=other?.tile;
       if(target)all(p=>p.tile===target);
       else all(p=>!p.prop);
@@ -200,7 +200,7 @@ function comboBlast(board, from, to, level) {
     });
     return out;
   }
-  const specialIndex=a?.special?from:to,partnerIndex=specialIndex===from?to:from;
+  const specialIndex=rainbow>=0?rainbow:a?.special?from:to,partnerIndex=specialIndex===from?to:from;
   for(const i of specialBlast(board,specialIndex,board[specialIndex]?.piece?.special,board[partnerIndex]?.piece,level))out.add(i);
   return out;
 }
@@ -242,6 +242,24 @@ function compactAndSpawn(board, level, objectives, score) {
   return {board:next,objectives,score,delivered};
 }
 
+// Both match and swap-combo impacts use this queue. Combo sources are already
+// activated together and are excluded to avoid firing their standalone blasts.
+function expandSpecialChain(board, clear, objectives, level, alreadyActivated=[]) {
+  const queue=[...clear], seen=new Set(alreadyActivated);
+  let activated=0,score=0;
+  for(let q=0;q<queue.length;q++){
+    const i=queue[q],piece=board[i]?.piece;
+    if(!piece?.special||seen.has(i))continue;
+    seen.add(i);activated++;score+=60;
+    objectives=updateObjectives(objectives,o=>o.type==='ACTIVATE_SPECIAL'&&
+      (o.special==='ANY_SPECIAL'||o.special===piece.special.toUpperCase()),1).objectives;
+    for(const target of specialBlast(board,i,piece.special,null,level)){
+      if(!clear.has(target)){clear.add(target);queue.push(target);}
+    }
+  }
+  return {objectives,activated,score};
+}
+
 function resolveOneWave(board, objectives, level, swapped, score) {
   const groups=findMatchGroups(board);
   if(!groups.length)return {board,objectives,score,changed:false,created:0,activated:0};
@@ -253,17 +271,8 @@ function resolveOneWave(board, objectives, level, swapped, score) {
     if(special){keep=swapped?.find(i=>group.indices.includes(i))??group.indices[Math.floor(group.indices.length/2)];preserve.set(keep,special);created++;const u=updateObjectives(objectives,o=>o.type==='CREATE_SPECIAL'&&(o.special==='ANY_SPECIAL'||o.special===special.type.toUpperCase()),1);objectives=u.objectives;score+=({rocket:200,bomb:300,rainbow:400,plane:250})[special.type]||0;}
     for(const i of group.indices)if(i!==keep)clear.add(i);
   }
-  // Trigger any existing special caught in a match.
-  const queue=[...clear];
-  const activatedSet=new Set();
-  for(let q=0;q<queue.length;q++){
-    const i=queue[q],piece=board[i]?.piece;
-    if(!piece?.special||activatedSet.has(i))continue;
-    activatedSet.add(i);activated++;
-    const u=updateObjectives(objectives,o=>o.type==='ACTIVATE_SPECIAL'&&(o.special==='ANY_SPECIAL'||o.special===piece.special.toUpperCase()||o.special==='SPECIAL_COMBO'),1);objectives=u.objectives;
-    score+=60;
-    for(const target of specialBlast(board,i,piece.special,null,level))if(!clear.has(target)){clear.add(target);queue.push(target);}
-  }
+  const chain=expandSpecialChain(board,clear,objectives,level);
+  objectives=chain.objectives;activated+=chain.activated;score+=chain.score;
   // A tile carrying a newly created special stays on the board.
   for(const i of preserve.keys())clear.delete(i);
   const hitSpeakers=new Set();
@@ -348,11 +357,15 @@ export function swapAndResolve(state, from, to, level, allowAny=false) {
   if(hasCombo){
     const blast=comboBlast(board,from,to,level);
     const specialType=board[from].piece?.special==='rainbow'||board[to].piece?.special==='rainbow'?'rainbow':board[from].piece?.special==='bomb'||board[to].piece?.special==='bomb'?'bomb':board[from].piece?.special==='plane'||board[to].piece?.special==='plane'?'plane':'rocket';
-    events.push({type:'special',board:clone(board),indices:[...blast],origin:[from,to],special:specialType,combo:true});
     for(const i of [from,to]){
       const p=board[i].piece;
-      if(p.special){activated++;const u=updateObjectives(objectives,o=>o.type==='ACTIVATE_SPECIAL'&&(o.special==='ANY_SPECIAL'||o.special===p.special.toUpperCase()||o.special==='SPECIAL_COMBO'),1);objectives=u.objectives;}
+      if(p.special){activated++;const u=updateObjectives(objectives,o=>o.type==='ACTIVATE_SPECIAL'&&(o.special==='ANY_SPECIAL'||o.special===p.special.toUpperCase()),1);objectives=u.objectives;}
     }
+    const isSpecialCombo=Boolean(board[from].piece?.special&&board[to].piece?.special);
+    if(isSpecialCombo)objectives=updateObjectives(objectives,o=>o.type==='ACTIVATE_SPECIAL'&&o.special==='SPECIAL_COMBO',1).objectives;
+    const chain=expandSpecialChain(board,blast,objectives,level,[from,to]);
+    objectives=chain.objectives;activated+=chain.activated;score+=chain.score;
+    events.push({type:'special',board:clone(board),indices:[...blast],origin:[from,to],special:specialType,combo:isSpecialCombo});
     // Clear combo targets as one wave, then settle and cascade.
     const temp=board.map(x=>({...x,piece:x.piece?{...x.piece}:null}));
     for(const i of blast){const cell=temp[i];if(!cell||cell.speaker||!cell.piece||cell.piece.prop)continue;const p=cell.piece;if(p.ice>0){p.ice--;const u=updateObjectives(objectives,o=>o.type==='BREAK_ICE',1);objectives=u.objectives;score+=100;continue;}if(p.lock>0){p.lock--;const u=updateObjectives(objectives,o=>o.type==='UNLOCK',1);objectives=u.objectives;score+=100;continue;}if(cell.dust>0){cell.dust--;const u=updateObjectives(objectives,o=>o.type==='CLEAN',1);objectives=u.objectives;score+=100;}const u=updateObjectives(objectives,o=>o.type==='COLLECT'&&o.tileId===p.tile,1);objectives=u.objectives;cell.piece=null;score+=60;}
@@ -392,7 +405,7 @@ export function applyBooster(state, type, index, level) {
   let objectives=clone(state.objectives),score=state.score,boosters={...state.boosters};
   let boosterTransition=null;
   if(type==='hammer'){
-    const cell=board[index];if(!cell)return state;
+    const cell=board[index];if(!cell||cell.piece?.prop)return state;
     let needsRefill=false;
     if(cell.speaker>0){
       cell.speaker--;

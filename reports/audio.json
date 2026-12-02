@@ -1,0 +1,5835 @@
+[
+  {
+    "name": "Bài Ka Tuổi Trẻ (feat. Vũ Bùi Thu Thuỷ, Linh Cáo & Mel G)_spotdown.org.mp3",
+    "id": "d35d9ed382a4768e189d731ab1667c24e9c692ea08474d042380ed7bd25a3177",
+    "title": "Bài Ka Tuổi Trẻ (feat. Vũ Bùi Thu Thuỷ, Linh Cáo & Mel G)",
+    "artist": "Emcee L (Da LAB), JGKiD (Da LAB), KraziNoyze, Vũ Bùi Thu Thuỷ, Linh Cáo, Mel G",
+    "album": "Bài Ka Tuổi Trẻ (feat. Vũ Bùi Thu Thuỷ, Linh Cáo & Mel G)",
+    "cover": true,
+    "sampleRate": 44100,
+    "durationMs": 229702,
+    "bpm": 77,
+    "confidence": 0.9868852459016394,
+    "silentMs": 4131,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9868852459016394,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 203,
+          "aligned": 203,
+          "lanes": [
+            53,
+            44,
+            48,
+            58
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 584,
+          "aligned": 584,
+          "lanes": [
+            148,
+            148,
+            145,
+            143
+          ],
+          "maxDensity": 6,
+          "holds": 115,
+          "chords": 58
+        },
+        {
+          "difficulty": "hard",
+          "count": 931,
+          "aligned": 931,
+          "lanes": [
+            236,
+            228,
+            225,
+            242
+          ],
+          "maxDensity": 9,
+          "holds": 149,
+          "chords": 140
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            225511,
+            229702
+          ]
+        ],
+        "meanRms": 0.23365159834542845,
+        "peakRms": 0.5298918212462619,
+        "meanFlux": 34.07495753940503,
+        "meanCentroidHz": 1550.7433173486536,
+        "onsetsPerSecond": 4.775753969256819
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "Bài Ka Tuổi Trẻ… - JGKiD (Da LAB), Emcee L (Da LAB), KraziNoyze, Linh Cáo.mp3",
+    "id": "902a12feb7f86dade25db998d3c6f55ca43ae207ef12fdf3d7cf006726704ccf",
+    "title": "Bài Ka Tuổi Trẻ… - JGKiD (Da LAB), Emcee L (Da LAB), KraziNoyze, Linh Cáo",
+    "artist": "JGKiD",
+    "album": "",
+    "cover": false,
+    "sampleRate": 44100,
+    "durationMs": 229774,
+    "bpm": 77,
+    "confidence": 0.9772727272727273,
+    "silentMs": 4210,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9772727272727273,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 201,
+          "aligned": 201,
+          "lanes": [
+            50,
+            63,
+            51,
+            37
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 595,
+          "aligned": 595,
+          "lanes": [
+            150,
+            154,
+            140,
+            151
+          ],
+          "maxDensity": 6,
+          "holds": 111,
+          "chords": 64
+        },
+        {
+          "difficulty": "hard",
+          "count": 935,
+          "aligned": 935,
+          "lanes": [
+            234,
+            226,
+            236,
+            239
+          ],
+          "maxDensity": 10,
+          "holds": 149,
+          "chords": 144
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            225551,
+            229774
+          ]
+        ],
+        "meanRms": 0.21175086355018446,
+        "peakRms": 0.4854826394636291,
+        "meanFlux": 33.26976243958898,
+        "meanCentroidHz": 1572.3782631270426,
+        "onsetsPerSecond": 4.913520522962506
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "12345 (feat. JGKiD)_spotdown.org.mp3",
+    "id": "69b29fc3778b01e5d39720facad718041e04e4b3381bae0086d9dbf3b8654335",
+    "title": "12345 (feat. JGKiD)",
+    "artist": "GDucky",
+    "album": "Unknown Album",
+    "cover": true,
+    "sampleRate": 44100,
+    "durationMs": 226743,
+    "bpm": 68,
+    "confidence": 0.9736842105263158,
+    "silentMs": 13948,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9736842105263158,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 156,
+          "aligned": 156,
+          "lanes": [
+            36,
+            36,
+            42,
+            42
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 453,
+          "aligned": 453,
+          "lanes": [
+            111,
+            115,
+            115,
+            112
+          ],
+          "maxDensity": 6,
+          "holds": 157,
+          "chords": 25
+        },
+        {
+          "difficulty": "hard",
+          "count": 757,
+          "aligned": 757,
+          "lanes": [
+            188,
+            190,
+            186,
+            193
+          ],
+          "maxDensity": 9,
+          "holds": 204,
+          "chords": 86
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            23,
+            722
+          ],
+          [
+            186579,
+            187417
+          ],
+          [
+            214316,
+            226743
+          ]
+        ],
+        "meanRms": 0.20400395246519615,
+        "peakRms": 0.6775767667343372,
+        "meanFlux": 25.91968460376462,
+        "meanCentroidHz": 1164.422646348836,
+        "onsetsPerSecond": 5.799521169354839
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "2 người lạ_spotdown.org.mp3",
+    "id": "3e5f443733590925af9db5ba46f0d5303a9e40f7aaba06c5e970feaca632e97a",
+    "title": "2 người lạ",
+    "artist": "JGKiD (Da LAB)",
+    "album": "Unknown Album",
+    "cover": true,
+    "sampleRate": 44100,
+    "durationMs": 158695,
+    "bpm": 86,
+    "confidence": 0.9653679653679653,
+    "silentMs": 2873,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9653679653679653,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 133,
+          "aligned": 133,
+          "lanes": [
+            25,
+            29,
+            41,
+            38
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 404,
+          "aligned": 404,
+          "lanes": [
+            108,
+            101,
+            94,
+            101
+          ],
+          "maxDensity": 5,
+          "holds": 109,
+          "chords": 38
+        },
+        {
+          "difficulty": "hard",
+          "count": 488,
+          "aligned": 488,
+          "lanes": [
+            128,
+            121,
+            112,
+            127
+          ],
+          "maxDensity": 7,
+          "holds": 182,
+          "chords": 44
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            23,
+            781
+          ],
+          [
+            156528,
+            156787
+          ],
+          [
+            156867,
+            157525
+          ],
+          [
+            157545,
+            158695
+          ]
+        ],
+        "meanRms": 0.1673099117570486,
+        "peakRms": 0.6868610719919116,
+        "meanFlux": 20.183304754205594,
+        "meanCentroidHz": 980.437668068501,
+        "onsetsPerSecond": 4.8898729778419945
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "Anh Thơm dẩm_spotdown.org.mp3",
+    "id": "fe5d6f442c9dfba6faa5890b98a249b9dc2d338f36a6f9cb9ede51d804741464",
+    "title": "Anh Thơm dẩm",
+    "artist": "JGKiD (Da LAB)",
+    "album": "Unknown Album",
+    "cover": true,
+    "sampleRate": 44100,
+    "durationMs": 227718,
+    "bpm": 75,
+    "confidence": 0.966789667896679,
+    "silentMs": 16063,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.966789667896679,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 189,
+          "aligned": 189,
+          "lanes": [
+            46,
+            53,
+            48,
+            42
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 494,
+          "aligned": 494,
+          "lanes": [
+            128,
+            119,
+            127,
+            120
+          ],
+          "maxDensity": 5,
+          "holds": 183,
+          "chords": 45
+        },
+        {
+          "difficulty": "hard",
+          "count": 716,
+          "aligned": 716,
+          "lanes": [
+            182,
+            168,
+            182,
+            184
+          ],
+          "maxDensity": 8,
+          "holds": 249,
+          "chords": 63
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            23,
+            6828
+          ],
+          [
+            189872,
+            196616
+          ],
+          [
+            225132,
+            227718
+          ]
+        ],
+        "meanRms": 0.1414058429610378,
+        "peakRms": 0.4806623158962867,
+        "meanFlux": 20.198465847383424,
+        "meanCentroidHz": 1224.7952056578074,
+        "onsetsPerSecond": 4.470439641327623
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "Bạn Bè_spotdown.org.mp3",
+    "id": "e4de7e6d19c436c7d7d0f96ff47cb53253bb2a6a0f5e81e1cacdcd137c5c94bf",
+    "title": "Bạn Bè",
+    "artist": "JGKiD (Da LAB)",
+    "album": "Unknown Album",
+    "cover": true,
+    "sampleRate": 44100,
+    "durationMs": 220752,
+    "bpm": 167,
+    "confidence": 0.95578231292517,
+    "silentMs": 7303,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.95578231292517,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 256,
+          "aligned": 256,
+          "lanes": [
+            72,
+            67,
+            56,
+            61
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 591,
+          "aligned": 591,
+          "lanes": [
+            162,
+            147,
+            134,
+            148
+          ],
+          "maxDensity": 5,
+          "holds": 120,
+          "chords": 55
+        },
+        {
+          "difficulty": "hard",
+          "count": 780,
+          "aligned": 780,
+          "lanes": [
+            196,
+            188,
+            208,
+            188
+          ],
+          "maxDensity": 8,
+          "holds": 149,
+          "chords": 103
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            23,
+            263
+          ],
+          [
+            213598,
+            220752
+          ]
+        ],
+        "meanRms": 0.1892462889853335,
+        "peakRms": 0.6278660428374766,
+        "meanFlux": 26.65676965782154,
+        "meanCentroidHz": 1392.1032951042405,
+        "onsetsPerSecond": 4.471078465209845
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "Bạn Bè… - JGKiD (Da LAB).mp3",
+    "id": "b3bcfaf248d3e19226d5a324dfe308e824976c3faae45c753e5bfd018b69ae07",
+    "title": "Ban Be",
+    "artist": "JGKiD",
+    "album": "mp3.zing.vn",
+    "cover": false,
+    "sampleRate": 44100,
+    "durationMs": 215066,
+    "bpm": 167,
+    "confidence": 0.9574829931972789,
+    "silentMs": 1636,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9574829931972789,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 257,
+          "aligned": 257,
+          "lanes": [
+            68,
+            62,
+            61,
+            66
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 584,
+          "aligned": 584,
+          "lanes": [
+            152,
+            143,
+            144,
+            145
+          ],
+          "maxDensity": 5,
+          "holds": 130,
+          "chords": 49
+        },
+        {
+          "difficulty": "hard",
+          "count": 801,
+          "aligned": 801,
+          "lanes": [
+            214,
+            206,
+            195,
+            186
+          ],
+          "maxDensity": 8,
+          "holds": 154,
+          "chords": 107
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            213418,
+            215066
+          ]
+        ],
+        "meanRms": 0.1851368617833905,
+        "peakRms": 0.5948260642990079,
+        "meanFlux": 26.645374519969252,
+        "meanCentroidHz": 1433.1852278369067,
+        "onsetsPerSecond": 4.728778240009717
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "Báo Hỷ_spotdown.org.mp3",
+    "id": "85d91c9fc7b8d20128d1a5c9dbe5eb2dcb9aa561d0a5d2791964548b420da871",
+    "title": "Báo Hỷ",
+    "artist": "JGKiD (Da LAB)",
+    "album": "Unknown Album",
+    "cover": true,
+    "sampleRate": 44100,
+    "durationMs": 103654,
+    "bpm": 86,
+    "confidence": 0.9736842105263158,
+    "silentMs": 1736,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9736842105263158,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 81,
+          "aligned": 81,
+          "lanes": [
+            21,
+            20,
+            19,
+            21
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 240,
+          "aligned": 240,
+          "lanes": [
+            61,
+            66,
+            63,
+            50
+          ],
+          "maxDensity": 6,
+          "holds": 61,
+          "chords": 20
+        },
+        {
+          "difficulty": "hard",
+          "count": 306,
+          "aligned": 306,
+          "lanes": [
+            75,
+            82,
+            75,
+            74
+          ],
+          "maxDensity": 8,
+          "holds": 97,
+          "chords": 26
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            102331,
+            103654
+          ]
+        ],
+        "meanRms": 0.21183501429943935,
+        "peakRms": 0.5547124480934038,
+        "meanFlux": 27.976830347765713,
+        "meanCentroidHz": 1315.701419538041,
+        "onsetsPerSecond": 4.939516129032258
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "Bầu Trời Mới - Da LAB, Minh Tốc & Lam (1).mp3",
+    "id": "6a6bd73fd94ea2499f405ee699e8729be54b755537a6694b4d5f80d3e8e7bea3",
+    "title": "Bầu Trời Mới",
+    "artist": "Da LAB, Minh Tốc & Lam",
+    "album": "Bầu Trời Mới (Single)",
+    "cover": true,
+    "sampleRate": 44100,
+    "durationMs": 262496,
+    "bpm": 60,
+    "confidence": 0.9897610921501706,
+    "silentMs": 2953,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9897610921501706,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 194,
+          "aligned": 194,
+          "lanes": [
+            49,
+            49,
+            48,
+            48
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 559,
+          "aligned": 559,
+          "lanes": [
+            144,
+            137,
+            138,
+            140
+          ],
+          "maxDensity": 6,
+          "holds": 348,
+          "chords": 25
+        },
+        {
+          "difficulty": "hard",
+          "count": 712,
+          "aligned": 712,
+          "lanes": [
+            177,
+            178,
+            174,
+            183
+          ],
+          "maxDensity": 9,
+          "holds": 447,
+          "chords": 49
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            259494,
+            262496
+          ]
+        ],
+        "meanRms": 0.25283438577934814,
+        "peakRms": 0.49384165241661565,
+        "meanFlux": 26.354875164570277,
+        "meanCentroidHz": 1123.6115400040896,
+        "onsetsPerSecond": 4.99436941217285
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "Bầu Trời Mới - Da LAB, Minh Tốc & Lam.mp3",
+    "id": "6a6bd73fd94ea2499f405ee699e8729be54b755537a6694b4d5f80d3e8e7bea3",
+    "duplicateOf": "Bầu Trời Mới - Da LAB, Minh Tốc & Lam (1).mp3"
+  },
+  {
+    "name": "Cây bàng_spotdown.org.mp3",
+    "id": "8948446e7ec80d70e408697d6ba043079674febd1d51f3a086adfddf861ffc0d",
+    "title": "Cây bàng",
+    "artist": "JGKiD (Da LAB)",
+    "album": "Unknown Album",
+    "cover": true,
+    "sampleRate": 44100,
+    "durationMs": 188974,
+    "bpm": 88,
+    "confidence": 0.9862542955326461,
+    "silentMs": 2913,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9862542955326461,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 197,
+          "aligned": 197,
+          "lanes": [
+            52,
+            45,
+            47,
+            53
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 387,
+          "aligned": 387,
+          "lanes": [
+            97,
+            96,
+            96,
+            98
+          ],
+          "maxDensity": 6,
+          "holds": 331,
+          "chords": 8
+        },
+        {
+          "difficulty": "hard",
+          "count": 440,
+          "aligned": 440,
+          "lanes": [
+            107,
+            97,
+            113,
+            123
+          ],
+          "maxDensity": 7,
+          "holds": 381,
+          "chords": 6
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            186040,
+            188974
+          ]
+        ],
+        "meanRms": 0.31841368833721395,
+        "peakRms": 0.5589684498992555,
+        "meanFlux": 33.01143476686557,
+        "meanCentroidHz": 1214.7917760274377,
+        "onsetsPerSecond": 5.418730560995277
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "Chạy Khỏi Thế Giới Này - Da LAB, Phương Ly.mp3",
+    "id": "c786fa6913dc3d48d10048f71ddbee7683c0ee7fa0092dbab60b33144c11babb",
+    "title": "Chạy Khỏi Thế Giới Này",
+    "artist": "Da LAB, Phương Ly",
+    "album": "Chạy Khỏi Thế Giới Này (Single)",
+    "cover": true,
+    "sampleRate": 48000,
+    "durationMs": 255429,
+    "bpm": 70,
+    "confidence": 0.977491961414791,
+    "silentMs": 6665,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.977491961414791,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 199,
+          "aligned": 199,
+          "lanes": [
+            49,
+            43,
+            51,
+            56
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 546,
+          "aligned": 546,
+          "lanes": [
+            135,
+            141,
+            140,
+            130
+          ],
+          "maxDensity": 5,
+          "holds": 344,
+          "chords": 30
+        },
+        {
+          "difficulty": "hard",
+          "count": 720,
+          "aligned": 720,
+          "lanes": [
+            173,
+            183,
+            189,
+            175
+          ],
+          "maxDensity": 7,
+          "holds": 425,
+          "chords": 47
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            23,
+            1320
+          ],
+          [
+            250334,
+            255429
+          ]
+        ],
+        "meanRms": 0.15685528333817508,
+        "peakRms": 0.3294153696264449,
+        "meanFlux": 18.435449776121693,
+        "meanCentroidHz": 996.5709057637189,
+        "onsetsPerSecond": 5.238243872922397
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "Chạy Khỏi Thế Giới Này (Cukak Remix) - Da LAB, Phương Ly.mp3",
+    "id": "8478a5a99a544f83af0430f57c4d4d98217aef239127db52a723f4396bd33c46",
+    "title": "Chạy Khỏi Thế Giới Này (Cukak Remix)",
+    "artist": "Da LAB, Phương Ly",
+    "album": "Chạy Khỏi Thế Giới Này (Cukak Remix) (Single)",
+    "cover": true,
+    "sampleRate": 48000,
+    "durationMs": 294663,
+    "bpm": 70,
+    "confidence": 0.9830508474576272,
+    "silentMs": 4011,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9830508474576272,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 227,
+          "aligned": 227,
+          "lanes": [
+            60,
+            55,
+            54,
+            58
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 700,
+          "aligned": 700,
+          "lanes": [
+            167,
+            156,
+            183,
+            194
+          ],
+          "maxDensity": 6,
+          "holds": 222,
+          "chords": 73
+        },
+        {
+          "difficulty": "hard",
+          "count": 931,
+          "aligned": 931,
+          "lanes": [
+            224,
+            243,
+            231,
+            233
+          ],
+          "maxDensity": 9,
+          "holds": 416,
+          "chords": 85
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            290603,
+            294663
+          ]
+        ],
+        "meanRms": 0.18739374256881097,
+        "peakRms": 0.49020803997249673,
+        "meanFlux": 24.871528450253304,
+        "meanCentroidHz": 1229.8251993719134,
+        "onsetsPerSecond": 4.724032795009642
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "Chạy Khỏi Thế Giới Này (Lofi Version by Zeaplee) - Da LAB, Phương Ly.mp3",
+    "id": "295dacfea2812b065834a2310ab124eaa05624ecd9f125f618392157054e4373",
+    "title": "Chạy Khỏi Thế Giới Này (Lofi Version by Zeaplee)",
+    "artist": "Da LAB, Phương Ly",
+    "album": "Chạy Khỏi Thế Giới Này (Single)",
+    "cover": true,
+    "sampleRate": 48000,
+    "durationMs": 243258,
+    "bpm": 65,
+    "confidence": 0.9821428571428571,
+    "silentMs": 6126,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9821428571428571,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 182,
+          "aligned": 182,
+          "lanes": [
+            50,
+            46,
+            41,
+            45
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 472,
+          "aligned": 472,
+          "lanes": [
+            119,
+            123,
+            112,
+            118
+          ],
+          "maxDensity": 6,
+          "holds": 308,
+          "chords": 35
+        },
+        {
+          "difficulty": "hard",
+          "count": 611,
+          "aligned": 611,
+          "lanes": [
+            144,
+            164,
+            157,
+            146
+          ],
+          "maxDensity": 8,
+          "holds": 390,
+          "chords": 54
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            23,
+            941
+          ],
+          [
+            238022,
+            243258
+          ]
+        ],
+        "meanRms": 0.11704705106507031,
+        "peakRms": 0.5179202908122789,
+        "meanFlux": 11.359727350536604,
+        "meanCentroidHz": 1027.6661119868124,
+        "onsetsPerSecond": 4.5260510737813595
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "Chạy Khỏi Thế Giới Này (Remix) - Da LAB, Phương Ly.mp3",
+    "id": "9e55c49e0769ef5198449f5011928dbd2bdbb45475b6a3f03abdc3d650533e84",
+    "title": "Chạy Khỏi Thế Giới Này (Remix)",
+    "artist": "Da LAB, Phương Ly",
+    "album": "M∞N",
+    "cover": true,
+    "sampleRate": 44100,
+    "durationMs": 253241,
+    "bpm": 70,
+    "confidence": 0.9743589743589743,
+    "silentMs": 4390,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9743589743589743,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 205,
+          "aligned": 205,
+          "lanes": [
+            50,
+            54,
+            52,
+            49
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 519,
+          "aligned": 519,
+          "lanes": [
+            142,
+            126,
+            117,
+            134
+          ],
+          "maxDensity": 5,
+          "holds": 288,
+          "chords": 21
+        },
+        {
+          "difficulty": "hard",
+          "count": 733,
+          "aligned": 733,
+          "lanes": [
+            170,
+            191,
+            198,
+            174
+          ],
+          "maxDensity": 8,
+          "holds": 390,
+          "chords": 43
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            249057,
+            253241
+          ]
+        ],
+        "meanRms": 0.2240012533946878,
+        "peakRms": 0.5858315242606074,
+        "meanFlux": 25.190054175886637,
+        "meanCentroidHz": 1079.5099887614808,
+        "onsetsPerSecond": 5.394075172458256
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "Chạy Trốn Mặt Trời_spotdown.org.mp3",
+    "id": "11945d669924acb07ca5e9a8a3d50f8b6fb25d5aa2c761c86ce7455b2acf6a7e",
+    "title": "Chạy Trốn Mặt Trời",
+    "artist": "Emcee L (Da LAB)",
+    "album": "Unknown Album",
+    "cover": true,
+    "sampleRate": 44100,
+    "durationMs": 311658,
+    "bpm": 68,
+    "confidence": 0.9571045576407506,
+    "silentMs": 678,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9571045576407506,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 242,
+          "aligned": 242,
+          "lanes": [
+            63,
+            60,
+            58,
+            61
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 582,
+          "aligned": 582,
+          "lanes": [
+            137,
+            142,
+            155,
+            148
+          ],
+          "maxDensity": 5,
+          "holds": 366,
+          "chords": 13
+        },
+        {
+          "difficulty": "hard",
+          "count": 828,
+          "aligned": 828,
+          "lanes": [
+            204,
+            193,
+            210,
+            221
+          ],
+          "maxDensity": 9,
+          "holds": 466,
+          "chords": 55
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            311016,
+            311658
+          ]
+        ],
+        "meanRms": 0.25758977636226665,
+        "peakRms": 0.6917971867441488,
+        "meanFlux": 23.059491628307743,
+        "meanCentroidHz": 1006.5137478187961,
+        "onsetsPerSecond": 4.970187995920876
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "Chúc Ngủ Ngon_spotdown.org.mp3",
+    "id": "8255a3fad3fab2b5bc67123fd19bd705f71277ff30d655795ebe9deb7e3210e4",
+    "title": "Chúc Ngủ Ngon",
+    "artist": "Emcee L (Da LAB)",
+    "album": "Unknown Album",
+    "cover": true,
+    "sampleRate": 44100,
+    "durationMs": 271836,
+    "bpm": 64,
+    "confidence": 0.9457627118644067,
+    "silentMs": 10875,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9457627118644067,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 199,
+          "aligned": 199,
+          "lanes": [
+            48,
+            51,
+            51,
+            49
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 517,
+          "aligned": 517,
+          "lanes": [
+            126,
+            134,
+            129,
+            128
+          ],
+          "maxDensity": 5,
+          "holds": 227,
+          "chords": 32
+        },
+        {
+          "difficulty": "hard",
+          "count": 760,
+          "aligned": 760,
+          "lanes": [
+            185,
+            191,
+            197,
+            187
+          ],
+          "maxDensity": 7,
+          "holds": 373,
+          "chords": 43
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            23,
+            243
+          ],
+          [
+            261110,
+            271836
+          ]
+        ],
+        "meanRms": 0.18802873521882646,
+        "peakRms": 0.5615984026447864,
+        "meanFlux": 13.077177359871527,
+        "meanCentroidHz": 627.8572670907815,
+        "onsetsPerSecond": 4.826439309814641
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "Chuyện Đời_spotdown.org.mp3",
+    "id": "bc7e53b815e63c3d1a31ed32bf76c46c2ccf71a0493f3fb3cae6edf58f8eeda9",
+    "title": "Chuyện Đời",
+    "artist": "JGKiD (Da LAB)",
+    "album": "Unknown Album",
+    "cover": true,
+    "sampleRate": 44100,
+    "durationMs": 265729,
+    "bpm": 63,
+    "confidence": 0.956953642384106,
+    "silentMs": 8181,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.956953642384106,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 201,
+          "aligned": 201,
+          "lanes": [
+            55,
+            50,
+            46,
+            50
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 466,
+          "aligned": 466,
+          "lanes": [
+            117,
+            119,
+            115,
+            115
+          ],
+          "maxDensity": 4,
+          "holds": 328,
+          "chords": 18
+        },
+        {
+          "difficulty": "hard",
+          "count": 666,
+          "aligned": 666,
+          "lanes": [
+            163,
+            168,
+            165,
+            170
+          ],
+          "maxDensity": 8,
+          "holds": 399,
+          "chords": 61
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            23,
+            223
+          ],
+          [
+            19898,
+            21754
+          ],
+          [
+            259513,
+            265729
+          ]
+        ],
+        "meanRms": 0.2140132737272568,
+        "peakRms": 0.5737020245324537,
+        "meanFlux": 20.11064480166359,
+        "meanCentroidHz": 844.0920134068241,
+        "onsetsPerSecond": 4.418032238509262
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "Chuyện Đời… - JGKiD (Da LAB).mp3",
+    "id": "c76bc8e85dc1003db2e5a43fa6e6833e13b3a080f9d800877add0fe49e19b5b3",
+    "title": "Chuyện Đời",
+    "artist": "JGKiD",
+    "album": "",
+    "cover": true,
+    "sampleRate": 44100,
+    "durationMs": 240066,
+    "bpm": 63,
+    "confidence": 0.9894736842105263,
+    "silentMs": 4171,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9894736842105263,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 183,
+          "aligned": 183,
+          "lanes": [
+            45,
+            46,
+            46,
+            46
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 435,
+          "aligned": 435,
+          "lanes": [
+            111,
+            112,
+            104,
+            108
+          ],
+          "maxDensity": 5,
+          "holds": 243,
+          "chords": 13
+        },
+        {
+          "difficulty": "hard",
+          "count": 671,
+          "aligned": 671,
+          "lanes": [
+            175,
+            164,
+            165,
+            167
+          ],
+          "maxDensity": 8,
+          "holds": 353,
+          "chords": 56
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            236067,
+            236645
+          ],
+          [
+            236685,
+            240066
+          ]
+        ],
+        "meanRms": 0.20651468506877524,
+        "peakRms": 0.5607233806655544,
+        "meanFlux": 17.42511697718849,
+        "meanCentroidHz": 793.6577213437961,
+        "onsetsPerSecond": 4.748686304469059
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "CILU (Cuz I Luv U) - MPaKK, JGKiD (Da LAB).mp3",
+    "id": "7599461d703f6b4477163a261d7eb3f5a26d96e272daae8c922c26fdd22e5417",
+    "title": "CILU (Cuz I Luv U)",
+    "artist": "JGKiD, MPaKK",
+    "album": "",
+    "cover": true,
+    "sampleRate": 44100,
+    "durationMs": 194182,
+    "bpm": 73,
+    "confidence": 0.9722222222222222,
+    "silentMs": 239,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9722222222222222,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 174,
+          "aligned": 174,
+          "lanes": [
+            46,
+            42,
+            41,
+            45
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 373,
+          "aligned": 373,
+          "lanes": [
+            91,
+            81,
+            99,
+            102
+          ],
+          "maxDensity": 4,
+          "holds": 226,
+          "chords": 14
+        },
+        {
+          "difficulty": "hard",
+          "count": 546,
+          "aligned": 546,
+          "lanes": [
+            133,
+            142,
+            132,
+            139
+          ],
+          "maxDensity": 7,
+          "holds": 322,
+          "chords": 19
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            193962,
+            194182
+          ]
+        ],
+        "meanRms": 0.2030285175546509,
+        "peakRms": 0.5135045781588298,
+        "meanFlux": 26.815693946479065,
+        "meanCentroidHz": 1171.4026576023416,
+        "onsetsPerSecond": 5.026216161300042
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "CILU_spotdown.org.mp3",
+    "id": "4b9dc356cb601c37763a5c930e1ca8a4e828bec09aa7ae08dc6fe97bd0f637c3",
+    "title": "CILU",
+    "artist": "Da LAB",
+    "album": "Unknown Album",
+    "cover": true,
+    "sampleRate": 44100,
+    "durationMs": 256604,
+    "bpm": 73,
+    "confidence": 0.9697885196374623,
+    "silentMs": 6006,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9697885196374623,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 224,
+          "aligned": 224,
+          "lanes": [
+            56,
+            55,
+            56,
+            57
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 483,
+          "aligned": 483,
+          "lanes": [
+            127,
+            127,
+            113,
+            116
+          ],
+          "maxDensity": 4,
+          "holds": 261,
+          "chords": 12
+        },
+        {
+          "difficulty": "hard",
+          "count": 752,
+          "aligned": 752,
+          "lanes": [
+            187,
+            189,
+            192,
+            184
+          ],
+          "maxDensity": 8,
+          "holds": 349,
+          "chords": 36
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            23,
+            283
+          ],
+          [
+            7107,
+            7606
+          ],
+          [
+            8284,
+            8743
+          ],
+          [
+            213857,
+            215434
+          ],
+          [
+            253427,
+            253926
+          ],
+          [
+            254046,
+            254245
+          ],
+          [
+            254285,
+            256604
+          ]
+        ],
+        "meanRms": 0.1730246471427195,
+        "peakRms": 0.546627561235272,
+        "meanFlux": 22.656236504569137,
+        "meanCentroidHz": 1178.9588608757824,
+        "onsetsPerSecond": 5.015515776287214
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "Có Hẹn Với Bầu Trời - Da LAB.mp3",
+    "id": "fcc17e9c0fd97fea3c4738cd265bc6abf5f0fde8332c9c5f7613929bda8178ba",
+    "title": "Có Hẹn Với Bầu Trời",
+    "artist": "Da LAB",
+    "album": "Có Hẹn Với Bầu Trời (Single)",
+    "cover": true,
+    "sampleRate": 48000,
+    "durationMs": 180696,
+    "bpm": 73,
+    "confidence": 0.9958677685950413,
+    "silentMs": 5268,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9958677685950413,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 163,
+          "aligned": 163,
+          "lanes": [
+            40,
+            40,
+            41,
+            42
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 382,
+          "aligned": 382,
+          "lanes": [
+            91,
+            93,
+            100,
+            98
+          ],
+          "maxDensity": 5,
+          "holds": 196,
+          "chords": 24
+        },
+        {
+          "difficulty": "hard",
+          "count": 562,
+          "aligned": 562,
+          "lanes": [
+            146,
+            147,
+            137,
+            132
+          ],
+          "maxDensity": 8,
+          "holds": 247,
+          "chords": 56
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            23,
+            1480
+          ],
+          [
+            176781,
+            180696
+          ]
+        ],
+        "meanRms": 0.24359556435263588,
+        "peakRms": 0.5765578500219058,
+        "meanFlux": 35.29149324285366,
+        "meanCentroidHz": 1605.8957366314887,
+        "onsetsPerSecond": 5.683585896993782
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "Con Cá Con Chim - Da LAB.mp3",
+    "id": "165888ec78c5e0aa17800825fc26bd52837684be13ba5932473954968bdfa489",
+    "title": "Con Cá Con Chim",
+    "artist": "Da LAB",
+    "album": "M∞N",
+    "cover": true,
+    "sampleRate": 44100,
+    "durationMs": 220558,
+    "bpm": 63,
+    "confidence": 0.9915254237288136,
+    "silentMs": 5308,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9915254237288136,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 130,
+          "aligned": 130,
+          "lanes": [
+            26,
+            28,
+            39,
+            37
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 437,
+          "aligned": 437,
+          "lanes": [
+            113,
+            106,
+            108,
+            110
+          ],
+          "maxDensity": 5,
+          "holds": 212,
+          "chords": 22
+        },
+        {
+          "difficulty": "hard",
+          "count": 643,
+          "aligned": 643,
+          "lanes": [
+            165,
+            160,
+            156,
+            162
+          ],
+          "maxDensity": 9,
+          "holds": 307,
+          "chords": 51
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            23,
+            602
+          ],
+          [
+            215733,
+            220558
+          ]
+        ],
+        "meanRms": 0.20945893411931993,
+        "peakRms": 0.5422019120764248,
+        "meanFlux": 20.924740035811112,
+        "meanCentroidHz": 1070.4011110700144,
+        "onsetsPerSecond": 4.588358376644045
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "Con Điên_spotdown.org.mp3",
+    "id": "d75c128ca592c03309055614135dd815b37b05614c09a5d4636e6d4e58c9c987",
+    "title": "Con Điên",
+    "artist": "Emcee L (Da LAB), JGKiD (Da LAB), KraziNoyze",
+    "album": "Con Điên",
+    "cover": true,
+    "sampleRate": 44100,
+    "durationMs": 274609,
+    "bpm": 64,
+    "confidence": 0.9968652037617555,
+    "silentMs": 738,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9968652037617555,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 202,
+          "aligned": 202,
+          "lanes": [
+            47,
+            52,
+            54,
+            49
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 621,
+          "aligned": 621,
+          "lanes": [
+            164,
+            157,
+            153,
+            147
+          ],
+          "maxDensity": 5,
+          "holds": 285,
+          "chords": 42
+        },
+        {
+          "difficulty": "hard",
+          "count": 870,
+          "aligned": 870,
+          "lanes": [
+            233,
+            209,
+            214,
+            214
+          ],
+          "maxDensity": 9,
+          "holds": 340,
+          "chords": 98
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            274001,
+            274609
+          ]
+        ],
+        "meanRms": 0.18848339164015318,
+        "peakRms": 0.39276980951888746,
+        "meanFlux": 24.4127196737381,
+        "meanCentroidHz": 1246.6387221523955,
+        "onsetsPerSecond": 5.1819067317398
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "CƠM NHÀ_spotdown.org.mp3",
+    "id": "cc62a907754049055f404e6dc5104212d73f9e2926da65502c389b21753070b3",
+    "title": "CƠM NHÀ",
+    "artist": "Anh Trai Vượt Ngàn Chông Gai",
+    "album": "Unknown Album",
+    "cover": true,
+    "sampleRate": 44100,
+    "durationMs": 458362,
+    "bpm": 63,
+    "confidence": 0.959758551307847,
+    "silentMs": 23766,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.959758551307847,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 326,
+          "aligned": 326,
+          "lanes": [
+            86,
+            78,
+            77,
+            85
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 841,
+          "aligned": 841,
+          "lanes": [
+            214,
+            200,
+            211,
+            216
+          ],
+          "maxDensity": 7,
+          "holds": 465,
+          "chords": 50
+        },
+        {
+          "difficulty": "hard",
+          "count": 1173,
+          "aligned": 1173,
+          "lanes": [
+            294,
+            291,
+            293,
+            295
+          ],
+          "maxDensity": 9,
+          "holds": 590,
+          "chords": 109
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            4872,
+            5112
+          ],
+          [
+            5311,
+            5551
+          ],
+          [
+            413244,
+            413543
+          ],
+          [
+            413583,
+            414202
+          ],
+          [
+            428090,
+            433438
+          ],
+          [
+            437250,
+            438367
+          ],
+          [
+            443376,
+            458362
+          ]
+        ],
+        "meanRms": 0.14665735227329002,
+        "peakRms": 0.6359947387852829,
+        "meanFlux": 18.873293278142587,
+        "meanCentroidHz": 1241.5793966483247,
+        "onsetsPerSecond": 4.36772772606383
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "Cứu Lấy Anh - Da LAB.mp3",
+    "id": "be375d7f6bf5f0d3f080ceb6fdf724c13353b98458e69fe6aa88e5c0844a9350",
+    "title": "Cứu Lấy Anh",
+    "artist": "Da LAB",
+    "album": "M∞N",
+    "cover": true,
+    "sampleRate": 44100,
+    "durationMs": 187263,
+    "bpm": 167,
+    "confidence": 0.9493927125506073,
+    "silentMs": 4909,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9493927125506073,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 195,
+          "aligned": 195,
+          "lanes": [
+            48,
+            42,
+            49,
+            56
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 476,
+          "aligned": 476,
+          "lanes": [
+            117,
+            117,
+            119,
+            123
+          ],
+          "maxDensity": 6,
+          "holds": 99,
+          "chords": 59
+        },
+        {
+          "difficulty": "hard",
+          "count": 723,
+          "aligned": 723,
+          "lanes": [
+            172,
+            170,
+            190,
+            191
+          ],
+          "maxDensity": 9,
+          "holds": 239,
+          "chords": 44
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            23,
+            362
+          ],
+          [
+            182608,
+            187263
+          ]
+        ],
+        "meanRms": 0.2509912548702652,
+        "peakRms": 0.6639829672551755,
+        "meanFlux": 26.992410008491778,
+        "meanCentroidHz": 1085.8566941029082,
+        "onsetsPerSecond": 5.259970676830482
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "Dòng Sông Sao - Da LAB.mp3",
+    "id": "2f9223cc4cc78a4648bad94f619ca7a03cb650b51f367b6c029e4fcf2aaf7be7",
+    "title": "Dòng Sông Sao",
+    "artist": "Da LAB",
+    "album": "M∞N",
+    "cover": true,
+    "sampleRate": 44100,
+    "durationMs": 202371,
+    "bpm": 79,
+    "confidence": 0.9824561403508771,
+    "silentMs": 3552,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9824561403508771,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 187,
+          "aligned": 187,
+          "lanes": [
+            48,
+            52,
+            46,
+            41
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 471,
+          "aligned": 471,
+          "lanes": [
+            114,
+            128,
+            121,
+            108
+          ],
+          "maxDensity": 6,
+          "holds": 283,
+          "chords": 26
+        },
+        {
+          "difficulty": "hard",
+          "count": 588,
+          "aligned": 588,
+          "lanes": [
+            143,
+            146,
+            154,
+            145
+          ],
+          "maxDensity": 10,
+          "holds": 361,
+          "chords": 31
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            23,
+            2099
+          ],
+          [
+            200807,
+            202371
+          ]
+        ],
+        "meanRms": 0.2449297600938982,
+        "peakRms": 0.643747673955052,
+        "meanFlux": 26.425864016511746,
+        "meanCentroidHz": 1053.4887254858902,
+        "onsetsPerSecond": 5.50969573781954
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "Dưới Hiên Nhà_spotdown.org.mp3",
+    "id": "28d266a63ebe5cbad2b5dbc560331a0b7c0e0a0a5bc26e724b894f85a1ef6da9",
+    "title": "Dưới Hiên Nhà",
+    "artist": "Đen, Emcee L (Da LAB), JGKiD (Da LAB)",
+    "album": "Dưới Hiên Nhà",
+    "cover": true,
+    "sampleRate": 44100,
+    "durationMs": 277326,
+    "bpm": 67,
+    "confidence": 0.9673590504451038,
+    "silentMs": 1716,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9673590504451038,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 213,
+          "aligned": 213,
+          "lanes": [
+            54,
+            50,
+            53,
+            56
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 541,
+          "aligned": 541,
+          "lanes": [
+            134,
+            126,
+            138,
+            143
+          ],
+          "maxDensity": 6,
+          "holds": 265,
+          "chords": 24
+        },
+        {
+          "difficulty": "hard",
+          "count": 838,
+          "aligned": 838,
+          "lanes": [
+            212,
+            208,
+            205,
+            213
+          ],
+          "maxDensity": 9,
+          "holds": 345,
+          "chords": 103
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            275557,
+            277326
+          ]
+        ],
+        "meanRms": 0.19391099049119825,
+        "peakRms": 0.5210324148813303,
+        "meanFlux": 25.52419106797671,
+        "meanCentroidHz": 1429.3306959186498,
+        "onsetsPerSecond": 4.665987466966692
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "Đêm Qua_spotdown.org.mp3",
+    "id": "94637c403a21ce1b6ccf79d8874e78d8a406ac3e0d33eec84fa8088708e32a6d",
+    "title": "Đêm Qua",
+    "artist": "JGKiD (Da LAB), Đen",
+    "album": "Đêm Qua",
+    "cover": true,
+    "sampleRate": 44100,
+    "durationMs": 230909,
+    "bpm": 75,
+    "confidence": 0.9190140845070423,
+    "silentMs": 1776,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9190140845070423,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 176,
+          "aligned": 176,
+          "lanes": [
+            48,
+            45,
+            40,
+            43
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 439,
+          "aligned": 439,
+          "lanes": [
+            111,
+            105,
+            109,
+            114
+          ],
+          "maxDensity": 4,
+          "holds": 204,
+          "chords": 17
+        },
+        {
+          "difficulty": "hard",
+          "count": 624,
+          "aligned": 624,
+          "lanes": [
+            157,
+            157,
+            151,
+            159
+          ],
+          "maxDensity": 6,
+          "holds": 289,
+          "chords": 32
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            30753,
+            31232
+          ],
+          [
+            229681,
+            230909
+          ]
+        ],
+        "meanRms": 0.14613437815871685,
+        "peakRms": 0.36164345006492765,
+        "meanFlux": 21.5603056385818,
+        "meanCentroidHz": 1293.4033814425325,
+        "onsetsPerSecond": 4.179128485774082
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "Đường Về Ocean City - Da LAB.mp3",
+    "id": "a472667f742f0dbebe01d5b1eeb7a9ebd4ccfbd4acd77013592e4a5efcacc63d",
+    "title": "Đường Về Ocean City",
+    "artist": "Da LAB",
+    "album": "Đường Về Ocean City (Single)",
+    "cover": true,
+    "sampleRate": 48000,
+    "durationMs": 186705,
+    "bpm": 120,
+    "confidence": 0.9338842975206612,
+    "silentMs": 3432,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9338842975206612,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 143,
+          "aligned": 143,
+          "lanes": [
+            37,
+            33,
+            35,
+            38
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 356,
+          "aligned": 356,
+          "lanes": [
+            90,
+            94,
+            87,
+            85
+          ],
+          "maxDensity": 5,
+          "holds": 225,
+          "chords": 17
+        },
+        {
+          "difficulty": "hard",
+          "count": 559,
+          "aligned": 559,
+          "lanes": [
+            136,
+            150,
+            140,
+            133
+          ],
+          "maxDensity": 9,
+          "holds": 288,
+          "chords": 60
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            23,
+            1520
+          ],
+          [
+            184684,
+            186705
+          ]
+        ],
+        "meanRms": 0.24628126249506635,
+        "peakRms": 0.45163240219799655,
+        "meanFlux": 29.372721689548346,
+        "meanCentroidHz": 1199.6747513192963,
+        "onsetsPerSecond": 5.291759192820537
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "Em à em ơi…_spotdown.org.mp3",
+    "id": "d0be0c39156ced61e065a93bcc50b914dba20321a649fecf868e846200950566",
+    "title": "Em à em ơi…",
+    "artist": "MPaKK, JGKiD (Da LAB)",
+    "album": "Em à em ơi…",
+    "cover": true,
+    "sampleRate": 44100,
+    "durationMs": 184702,
+    "bpm": 116,
+    "confidence": 0.8720238095238095,
+    "silentMs": 4031,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.8720238095238095,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 172,
+          "aligned": 172,
+          "lanes": [
+            44,
+            47,
+            42,
+            39
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 330,
+          "aligned": 330,
+          "lanes": [
+            83,
+            77,
+            85,
+            85
+          ],
+          "maxDensity": 4,
+          "holds": 247,
+          "chords": 10
+        },
+        {
+          "difficulty": "hard",
+          "count": 431,
+          "aligned": 431,
+          "lanes": [
+            106,
+            102,
+            111,
+            112
+          ],
+          "maxDensity": 6,
+          "holds": 312,
+          "chords": 15
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            23,
+            1320
+          ],
+          [
+            181870,
+            184702
+          ]
+        ],
+        "meanRms": 0.1440958280528055,
+        "peakRms": 0.45773809910312896,
+        "meanFlux": 14.590724585699421,
+        "meanCentroidHz": 908.814409295575,
+        "onsetsPerSecond": 4.493732861374547
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "Em Tôi Đôi Mươi_spotdown.org (1).mp3",
+    "id": "902b1b00278dba9b51287aeeb5a71a7759ad67b10c2eba3bd8246d580d04d43c",
+    "title": "Em Tôi Đôi Mươi",
+    "artist": "JGKiD (Da LAB)",
+    "album": "Unknown Album",
+    "cover": true,
+    "sampleRate": 44100,
+    "durationMs": 212798,
+    "bpm": 63,
+    "confidence": 0.99581589958159,
+    "silentMs": 60,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.99581589958159,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 156,
+          "aligned": 156,
+          "lanes": [
+            41,
+            40,
+            37,
+            38
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 455,
+          "aligned": 455,
+          "lanes": [
+            120,
+            125,
+            102,
+            108
+          ],
+          "maxDensity": 5,
+          "holds": 237,
+          "chords": 23
+        },
+        {
+          "difficulty": "hard",
+          "count": 704,
+          "aligned": 704,
+          "lanes": [
+            173,
+            169,
+            179,
+            183
+          ],
+          "maxDensity": 10,
+          "holds": 277,
+          "chords": 95
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [],
+        "meanRms": 0.2932801200146005,
+        "peakRms": 0.7418481732714608,
+        "meanFlux": 33.744295589753364,
+        "meanCentroidHz": 1411.8123843819335,
+        "onsetsPerSecond": 5.070540591689343
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "Em Tôi Đôi Mươi_spotdown.org.mp3",
+    "id": "d68561c499355946fb835aa2b01db70981fec24595c9c48fc27e39b14011fb0f",
+    "title": "Em Tôi Đôi Mươi",
+    "artist": "Anh Trai Vượt Ngàn Chông Gai, JGKiD (Da LAB)",
+    "album": "NHỮNG KẺ LÃNG DU (Anh Trai Vượt Ngàn Chông Gai 2026)",
+    "cover": true,
+    "sampleRate": 44100,
+    "durationMs": 172674,
+    "bpm": 63,
+    "confidence": 0.968421052631579,
+    "silentMs": 8880,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.968421052631579,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 123,
+          "aligned": 123,
+          "lanes": [
+            34,
+            31,
+            27,
+            31
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 308,
+          "aligned": 308,
+          "lanes": [
+            70,
+            80,
+            81,
+            77
+          ],
+          "maxDensity": 5,
+          "holds": 188,
+          "chords": 12
+        },
+        {
+          "difficulty": "hard",
+          "count": 453,
+          "aligned": 453,
+          "lanes": [
+            108,
+            111,
+            118,
+            116
+          ],
+          "maxDensity": 10,
+          "holds": 242,
+          "chords": 31
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            23,
+            2079
+          ],
+          [
+            67490,
+            69904
+          ],
+          [
+            168161,
+            172674
+          ]
+        ],
+        "meanRms": 0.18891618811384187,
+        "peakRms": 0.49994257327671143,
+        "meanFlux": 23.256515103406976,
+        "meanCentroidHz": 1238.55771198585,
+        "onsetsPerSecond": 4.505606893421749
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "Ghé Thăm_spotdown.org.mp3",
+    "id": "2e637881cf8a7a48e40363476548dd4b5edfd26f4358f1ada8d169f237dca09a",
+    "title": "Ghé Thăm",
+    "artist": "Đen, JGKiD (Da LAB), Kimmese, Linh Cáo",
+    "album": "Kobukovu",
+    "cover": true,
+    "sampleRate": 44100,
+    "durationMs": 330732,
+    "bpm": 65,
+    "confidence": 0.9767441860465116,
+    "silentMs": 599,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9767441860465116,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 253,
+          "aligned": 253,
+          "lanes": [
+            61,
+            63,
+            65,
+            64
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 653,
+          "aligned": 653,
+          "lanes": [
+            174,
+            173,
+            148,
+            158
+          ],
+          "maxDensity": 5,
+          "holds": 525,
+          "chords": 5
+        },
+        {
+          "difficulty": "hard",
+          "count": 754,
+          "aligned": 754,
+          "lanes": [
+            184,
+            195,
+            193,
+            182
+          ],
+          "maxDensity": 7,
+          "holds": 615,
+          "chords": 11
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            330113,
+            330732
+          ]
+        ],
+        "meanRms": 0.25163206700650825,
+        "peakRms": 0.735382505160262,
+        "meanFlux": 18.821961142048004,
+        "meanCentroidHz": 731.0299914287849,
+        "onsetsPerSecond": 4.514229414862108
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "Giáng Sinh a.k.a Dáng Xinh_spotdown.org.mp3",
+    "id": "25d92535db07137cabadffda45ede526538400fbeae513df45fa506df596191b",
+    "title": "Giáng Sinh a.k.a Dáng Xinh",
+    "artist": "Emcee L (Da LAB)",
+    "album": "Unknown Album",
+    "cover": true,
+    "sampleRate": 44100,
+    "durationMs": 215700,
+    "bpm": 73,
+    "confidence": 0.9860627177700348,
+    "silentMs": 140,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9860627177700348,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 190,
+          "aligned": 190,
+          "lanes": [
+            52,
+            55,
+            43,
+            40
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 442,
+          "aligned": 442,
+          "lanes": [
+            120,
+            114,
+            103,
+            105
+          ],
+          "maxDensity": 5,
+          "holds": 153,
+          "chords": 21
+        },
+        {
+          "difficulty": "hard",
+          "count": 708,
+          "aligned": 708,
+          "lanes": [
+            176,
+            175,
+            175,
+            182
+          ],
+          "maxDensity": 7,
+          "holds": 243,
+          "chords": 66
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            215513,
+            215700
+          ]
+        ],
+        "meanRms": 0.22245932180347747,
+        "peakRms": 0.6205916394038586,
+        "meanFlux": 24.696181875338276,
+        "meanCentroidHz": 1134.2750400211246,
+        "onsetsPerSecond": 5.127484340413507
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "Hà Nội Của Bố_spotdown.org.mp3",
+    "id": "dfc6bd998c1b2b723efb339f44bcae1497ae47991f3ffdf69ca63fba2ac97377",
+    "title": "Hà Nội Của Bố",
+    "artist": "Emcee L (Da LAB)",
+    "album": "Unknown Album",
+    "cover": true,
+    "sampleRate": 44100,
+    "durationMs": 207122,
+    "bpm": 88,
+    "confidence": 0.9869281045751634,
+    "silentMs": 2754,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9869281045751634,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 198,
+          "aligned": 198,
+          "lanes": [
+            43,
+            50,
+            56,
+            49
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 477,
+          "aligned": 477,
+          "lanes": [
+            127,
+            119,
+            107,
+            124
+          ],
+          "maxDensity": 5,
+          "holds": 214,
+          "chords": 37
+        },
+        {
+          "difficulty": "hard",
+          "count": 632,
+          "aligned": 632,
+          "lanes": [
+            156,
+            148,
+            166,
+            162
+          ],
+          "maxDensity": 8,
+          "holds": 240,
+          "chords": 75
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            204439,
+            207122
+          ]
+        ],
+        "meanRms": 0.27396106445351986,
+        "peakRms": 0.6179173372923286,
+        "meanFlux": 27.374038109238878,
+        "meanCentroidHz": 1230.7287919990483,
+        "onsetsPerSecond": 4.456310870936099
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "Hạnh Phúc Là Gì__spotdown.org.mp3",
+    "id": "3a456e276a6e99445c3f8bef53048d3e0c344cbc811107c3099759bb8fcaf72d",
+    "title": "Hạnh Phúc Là Gì?",
+    "artist": "MPaKK",
+    "album": "Unknown Album",
+    "cover": true,
+    "sampleRate": 44100,
+    "durationMs": 204810,
+    "bpm": 75,
+    "confidence": 0.9768339768339769,
+    "silentMs": 3512,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9768339768339769,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 158,
+          "aligned": 158,
+          "lanes": [
+            41,
+            41,
+            38,
+            38
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 398,
+          "aligned": 398,
+          "lanes": [
+            97,
+            94,
+            103,
+            104
+          ],
+          "maxDensity": 5,
+          "holds": 314,
+          "chords": 13
+        },
+        {
+          "difficulty": "hard",
+          "count": 519,
+          "aligned": 519,
+          "lanes": [
+            136,
+            133,
+            124,
+            126
+          ],
+          "maxDensity": 8,
+          "holds": 384,
+          "chords": 29
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            23,
+            3196
+          ],
+          [
+            204239,
+            204499
+          ],
+          [
+            204698,
+            204810
+          ]
+        ],
+        "meanRms": 0.27534018366249147,
+        "peakRms": 0.6800307826282826,
+        "meanFlux": 25.35661959339428,
+        "meanCentroidHz": 1165.524151637409,
+        "onsetsPerSecond": 4.960691433956649
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "Hát cho đời và hát cho em_spotdown.org.mp3",
+    "id": "c2868ae4350886b040def97ab4a10e8ee7bacaca512565a268abd3232ddb8583",
+    "title": "Hát cho đời và hát cho em",
+    "artist": "JGKiD (Da LAB), Rabbit Run, Đen, Emcee L (Da LAB)",
+    "album": "Hát cho đời và hát cho em",
+    "cover": true,
+    "sampleRate": 44100,
+    "durationMs": 208758,
+    "bpm": 91,
+    "confidence": 0.9853801169590644,
+    "silentMs": 3811,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9853801169590644,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 206,
+          "aligned": 206,
+          "lanes": [
+            47,
+            52,
+            56,
+            51
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 498,
+          "aligned": 498,
+          "lanes": [
+            123,
+            123,
+            128,
+            124
+          ],
+          "maxDensity": 7,
+          "holds": 170,
+          "chords": 31
+        },
+        {
+          "difficulty": "hard",
+          "count": 653,
+          "aligned": 653,
+          "lanes": [
+            160,
+            162,
+            164,
+            167
+          ],
+          "maxDensity": 8,
+          "holds": 238,
+          "chords": 50
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            23,
+            921
+          ],
+          [
+            1919,
+            2178
+          ],
+          [
+            200308,
+            200547
+          ],
+          [
+            206614,
+            208758
+          ]
+        ],
+        "meanRms": 0.2622695867550182,
+        "peakRms": 0.6601272540442297,
+        "meanFlux": 27.855866059334193,
+        "meanCentroidHz": 1168.0623623446686,
+        "onsetsPerSecond": 5.872841456547582
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "Hẹn Gặp Em Ở Một Hành Tinh Khác - Da LAB, Juky San.mp3",
+    "id": "48136b176b7102561e90513f6529135e2f4987563ec5fee7406fe7bdc1084399",
+    "title": "Hẹn Gặp Em Ở Một Hành Tinh Khác",
+    "artist": "Da LAB, Juky San",
+    "album": "M∞N",
+    "cover": true,
+    "sampleRate": 44100,
+    "durationMs": 242286,
+    "bpm": 64,
+    "confidence": 0.9825174825174825,
+    "silentMs": 319,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9825174825174825,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 185,
+          "aligned": 185,
+          "lanes": [
+            45,
+            41,
+            47,
+            52
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 497,
+          "aligned": 497,
+          "lanes": [
+            128,
+            129,
+            119,
+            121
+          ],
+          "maxDensity": 5,
+          "holds": 281,
+          "chords": 15
+        },
+        {
+          "difficulty": "hard",
+          "count": 738,
+          "aligned": 738,
+          "lanes": [
+            184,
+            183,
+            185,
+            186
+          ],
+          "maxDensity": 9,
+          "holds": 362,
+          "chords": 66
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            241933,
+            242286
+          ]
+        ],
+        "meanRms": 0.2112599103030193,
+        "peakRms": 0.4565871276040561,
+        "meanFlux": 22.439058703640544,
+        "meanCentroidHz": 1096.8744342798775,
+        "onsetsPerSecond": 5.155070754716982
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "HOẢ TÂM - Live Stage_spotdown.org.mp3",
+    "id": "911952db48f64b41cf046820aba95f5a057e09f16cd8d3c03c2158769ba91337",
+    "title": "HOẢ TÂM - Live Stage",
+    "artist": "Anh Trai Vượt Ngàn Chông Gai",
+    "album": "Unknown Album",
+    "cover": true,
+    "sampleRate": 44100,
+    "durationMs": 288972,
+    "bpm": 81,
+    "confidence": 0.9675810473815462,
+    "silentMs": 17201,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9675810473815462,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 274,
+          "aligned": 274,
+          "lanes": [
+            63,
+            78,
+            74,
+            59
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 601,
+          "aligned": 601,
+          "lanes": [
+            153,
+            149,
+            140,
+            159
+          ],
+          "maxDensity": 6,
+          "holds": 367,
+          "chords": 36
+        },
+        {
+          "difficulty": "hard",
+          "count": 840,
+          "aligned": 840,
+          "lanes": [
+            198,
+            208,
+            225,
+            209
+          ],
+          "maxDensity": 11,
+          "holds": 437,
+          "chords": 86
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            3894,
+            5092
+          ],
+          [
+            273302,
+            288972
+          ]
+        ],
+        "meanRms": 0.18246161294130236,
+        "peakRms": 0.5064207346861183,
+        "meanFlux": 29.71817194133377,
+        "meanCentroidHz": 1369.6741083590302,
+        "onsetsPerSecond": 4.934728430092407
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "Hỏa Tâm_spotdown.org.mp3",
+    "id": "ea67c3b8c049a5388ae490bd63917856e91187c25611eb618403268cd2a00593",
+    "title": "Hỏa Tâm",
+    "artist": "Anh Trai Vượt Ngàn Chông Gai, Đại Nghĩa, Dũng DT, Nguyen Van Chung, Thai VG, Tùng Mint, Thanh Duy, THỎ (Da LAB), Trịnh Thăng Bình, Hoàng Tôn, JGKiD (Da LAB), Jun Phạm, Đinh Mạnh Ninh, Vương Anh Tú, Will, Mew Amazing, Neko Lê, BB Trần, Hoàng Rob, Thuận Nguyễn",
+    "album": "Hỏa Tâm",
+    "cover": true,
+    "sampleRate": 44100,
+    "durationMs": 263580,
+    "bpm": 81,
+    "confidence": 0.9795918367346939,
+    "silentMs": 80,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9795918367346939,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 264,
+          "aligned": 264,
+          "lanes": [
+            69,
+            60,
+            63,
+            72
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 611,
+          "aligned": 611,
+          "lanes": [
+            148,
+            148,
+            154,
+            161
+          ],
+          "maxDensity": 6,
+          "holds": 358,
+          "chords": 42
+        },
+        {
+          "difficulty": "hard",
+          "count": 874,
+          "aligned": 874,
+          "lanes": [
+            217,
+            222,
+            213,
+            222
+          ],
+          "maxDensity": 11,
+          "holds": 419,
+          "chords": 102
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [],
+        "meanRms": 0.22216941083222666,
+        "peakRms": 0.5845025174437817,
+        "meanFlux": 34.28006626311658,
+        "meanCentroidHz": 1484.7718545974587,
+        "onsetsPerSecond": 5.429094539237872
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "Hứa_spotdown.org.mp3",
+    "id": "50478627b5315abc9b5c50123368cb77e430e3d3ceaa3a840e87d1d301fc9cba",
+    "title": "Hứa",
+    "artist": "JGKiD (Da LAB)",
+    "album": "Unknown Album",
+    "cover": true,
+    "sampleRate": 44100,
+    "durationMs": 203905,
+    "bpm": 63,
+    "confidence": 1,
+    "silentMs": 7942,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 1,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 140,
+          "aligned": 140,
+          "lanes": [
+            38,
+            34,
+            32,
+            36
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 598,
+          "aligned": 598,
+          "lanes": [
+            152,
+            145,
+            145,
+            156
+          ],
+          "maxDensity": 5,
+          "holds": 127,
+          "chords": 46
+        },
+        {
+          "difficulty": "hard",
+          "count": 669,
+          "aligned": 669,
+          "lanes": [
+            157,
+            175,
+            173,
+            164
+          ],
+          "maxDensity": 8,
+          "holds": 184,
+          "chords": 61
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            195918,
+            203905
+          ]
+        ],
+        "meanRms": 0.2233486873302575,
+        "peakRms": 0.5136753693493671,
+        "meanFlux": 31.67224382994431,
+        "meanCentroidHz": 1343.9912796559981,
+        "onsetsPerSecond": 5.3995844394781605
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "I See My Daddy on the Tv - Bonus Track_spotdown.org.mp3",
+    "id": "58393280b6ebb93cf4b0bb26f81460fb0a75cf8181ca69bcc7542a8e01ff3adf",
+    "title": "I See My Daddy on the Tv - Bonus Track",
+    "artist": "MPaKK",
+    "album": "Unknown Album",
+    "cover": true,
+    "sampleRate": 44100,
+    "durationMs": 227370,
+    "bpm": 94,
+    "confidence": 0.9601063829787234,
+    "silentMs": 3692,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9601063829787234,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 210,
+          "aligned": 210,
+          "lanes": [
+            64,
+            54,
+            41,
+            51
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 463,
+          "aligned": 463,
+          "lanes": [
+            119,
+            107,
+            114,
+            123
+          ],
+          "maxDensity": 5,
+          "holds": 330,
+          "chords": 20
+        },
+        {
+          "difficulty": "hard",
+          "count": 575,
+          "aligned": 575,
+          "lanes": [
+            146,
+            147,
+            143,
+            139
+          ],
+          "maxDensity": 6,
+          "holds": 427,
+          "chords": 16
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            23,
+            2597
+          ],
+          [
+            226209,
+            227370
+          ]
+        ],
+        "meanRms": 0.23699650786071824,
+        "peakRms": 0.517826341310146,
+        "meanFlux": 26.895453662171136,
+        "meanCentroidHz": 1127.3042768769717,
+        "onsetsPerSecond": 5.374504538143382
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "I see my daddy on the TV (Bonus Track) - MPaKK, JGKiD (Da LAB).mp3",
+    "id": "ac6b3cbaf5272ee23d2d6b9b4f517fd1b8343944ea53a0516ea7e7bc9078c0a8",
+    "title": "I see my dad on the TV (Bonus Track)",
+    "artist": "Da LAB, MPaKK (Da LAB), JGKiD (Da LAB)",
+    "album": "RANDOM THOUGHTS (EP)",
+    "cover": true,
+    "sampleRate": 48000,
+    "durationMs": 232421,
+    "bpm": 94,
+    "confidence": 0.9463806970509383,
+    "silentMs": 8660,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9463806970509383,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 198,
+          "aligned": 198,
+          "lanes": [
+            48,
+            43,
+            51,
+            56
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 456,
+          "aligned": 456,
+          "lanes": [
+            113,
+            114,
+            115,
+            114
+          ],
+          "maxDensity": 5,
+          "holds": 364,
+          "chords": 15
+        },
+        {
+          "difficulty": "hard",
+          "count": 559,
+          "aligned": 559,
+          "lanes": [
+            134,
+            143,
+            142,
+            140
+          ],
+          "maxDensity": 6,
+          "holds": 443,
+          "chords": 17
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            23,
+            2518
+          ],
+          [
+            226209,
+            232421
+          ]
+        ],
+        "meanRms": 0.27873285295988875,
+        "peakRms": 0.5609959978756441,
+        "meanFlux": 27.80927175815742,
+        "meanCentroidHz": 1090.6040725330863,
+        "onsetsPerSecond": 5.300724855430874
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "Kết Thúc Bắt Đầu - Da LAB, Đức Phúc.mp3",
+    "id": "0e177c525007a4681124b97fadc831d1d363bc873e12ec793481a65ed2d11774",
+    "title": "Kết Thúc Bắt Đầu",
+    "artist": "Da LAB, Đức Phúc",
+    "album": "Kết Thúc Bắt Đầu (Single)",
+    "cover": true,
+    "sampleRate": 48000,
+    "durationMs": 260545,
+    "bpm": 60,
+    "confidence": 0.9818181818181818,
+    "silentMs": 6046,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9818181818181818,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 183,
+          "aligned": 183,
+          "lanes": [
+            38,
+            42,
+            53,
+            50
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 501,
+          "aligned": 501,
+          "lanes": [
+            128,
+            117,
+            122,
+            134
+          ],
+          "maxDensity": 6,
+          "holds": 346,
+          "chords": 17
+        },
+        {
+          "difficulty": "hard",
+          "count": 627,
+          "aligned": 627,
+          "lanes": [
+            161,
+            154,
+            150,
+            162
+          ],
+          "maxDensity": 8,
+          "holds": 422,
+          "chords": 33
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            23,
+            1979
+          ],
+          [
+            256361,
+            260545
+          ]
+        ],
+        "meanRms": 0.19734734261337236,
+        "peakRms": 0.46093037437814594,
+        "meanFlux": 21.655783681895905,
+        "meanCentroidHz": 1149.101833831756,
+        "onsetsPerSecond": 4.398471858573811
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "Monster - Da LAB.mp3",
+    "id": "e7fd78f5a49b6dde80e17e21bfc2857c0857ea7bf4cebae8b87ee9c2d5366654",
+    "title": "Monster",
+    "artist": "Da LAB",
+    "album": "M∞N",
+    "cover": true,
+    "sampleRate": 44100,
+    "durationMs": 243848,
+    "bpm": 88,
+    "confidence": 0.9279538904899135,
+    "silentMs": 0,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9279538904899135,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 224,
+          "aligned": 224,
+          "lanes": [
+            61,
+            60,
+            51,
+            52
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 491,
+          "aligned": 491,
+          "lanes": [
+            123,
+            124,
+            121,
+            123
+          ],
+          "maxDensity": 6,
+          "holds": 250,
+          "chords": 18
+        },
+        {
+          "difficulty": "hard",
+          "count": 585,
+          "aligned": 585,
+          "lanes": [
+            146,
+            150,
+            145,
+            144
+          ],
+          "maxDensity": 7,
+          "holds": 344,
+          "chords": 37
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [],
+        "meanRms": 0.1564001061813469,
+        "peakRms": 0.5451147254490807,
+        "meanFlux": 15.456427559533028,
+        "meanCentroidHz": 960.7976672573603,
+        "onsetsPerSecond": 3.9655927889216676
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "Một Mình - Live In Concert_spotdown.org.mp3",
+    "id": "2b3ce654db2f79baad3d572ebe622c026332a4e2f1429364b9cb846ee434812c",
+    "title": "Một Mình - Live In Concert",
+    "artist": "Kaang",
+    "album": "Unknown Album",
+    "cover": true,
+    "sampleRate": 44100,
+    "durationMs": 306875,
+    "bpm": 72,
+    "confidence": 0.9761273209549072,
+    "silentMs": 13968,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9761273209549072,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 250,
+          "aligned": 250,
+          "lanes": [
+            70,
+            53,
+            55,
+            72
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 588,
+          "aligned": 588,
+          "lanes": [
+            158,
+            148,
+            136,
+            146
+          ],
+          "maxDensity": 5,
+          "holds": 332,
+          "chords": 29
+        },
+        {
+          "difficulty": "hard",
+          "count": 776,
+          "aligned": 776,
+          "lanes": [
+            196,
+            198,
+            196,
+            186
+          ],
+          "maxDensity": 10,
+          "holds": 440,
+          "chords": 46
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            23,
+            6608
+          ],
+          [
+            6648,
+            6888
+          ],
+          [
+            299642,
+            306875
+          ]
+        ],
+        "meanRms": 0.06832633364883607,
+        "peakRms": 0.26350233358454717,
+        "meanFlux": 12.965315723158849,
+        "meanCentroidHz": 1211.6573202539948,
+        "onsetsPerSecond": 4.865174374337924
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "Mở Ngàn Lộc Vui - Da LAB.mp3",
+    "id": "d863c39930361dab8b283f0a90e0fcfea7635647a3779df35dd909745e756119",
+    "title": "Mở Ngàn Lộc Vui",
+    "artist": "Da LAB",
+    "album": "Mở Ngàn Lộc Vui (Single)",
+    "cover": true,
+    "sampleRate": 48000,
+    "durationMs": 182100,
+    "bpm": 64,
+    "confidence": 0.9905660377358491,
+    "silentMs": 3871,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9905660377358491,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 128,
+          "aligned": 128,
+          "lanes": [
+            30,
+            28,
+            34,
+            36
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 459,
+          "aligned": 459,
+          "lanes": [
+            110,
+            111,
+            122,
+            116
+          ],
+          "maxDensity": 7,
+          "holds": 189,
+          "chords": 45
+        },
+        {
+          "difficulty": "hard",
+          "count": 587,
+          "aligned": 587,
+          "lanes": [
+            148,
+            148,
+            146,
+            145
+          ],
+          "maxDensity": 14,
+          "holds": 240,
+          "chords": 67
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            23,
+            1879
+          ],
+          [
+            179994,
+            182100
+          ]
+        ],
+        "meanRms": 0.21260319445247325,
+        "peakRms": 0.5322295848348174,
+        "meanFlux": 29.252147248314625,
+        "meanCentroidHz": 1392.0146403584336,
+        "onsetsPerSecond": 5.140023988173273
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "Nguyệt Thực - Da LAB, Nhím Biển.mp3",
+    "id": "c023d979b26dd53cb8004e1eab200dab41e890a2bfc5d60178f02c8e751d9708",
+    "title": "Nguyệt Thực",
+    "artist": "Da LAB, Nhím Biển",
+    "album": "M∞N",
+    "cover": true,
+    "sampleRate": 44100,
+    "durationMs": 221607,
+    "bpm": 60,
+    "confidence": 0.9790794979079498,
+    "silentMs": 5507,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9790794979079498,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 162,
+          "aligned": 162,
+          "lanes": [
+            39,
+            43,
+            42,
+            38
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 394,
+          "aligned": 394,
+          "lanes": [
+            102,
+            95,
+            96,
+            101
+          ],
+          "maxDensity": 6,
+          "holds": 284,
+          "chords": 20
+        },
+        {
+          "difficulty": "hard",
+          "count": 543,
+          "aligned": 543,
+          "lanes": [
+            135,
+            144,
+            136,
+            128
+          ],
+          "maxDensity": 8,
+          "holds": 388,
+          "chords": 33
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            23,
+            1799
+          ],
+          [
+            217908,
+            221607
+          ]
+        ],
+        "meanRms": 0.21328709181573388,
+        "peakRms": 0.4468284685654831,
+        "meanFlux": 22.567712337172726,
+        "meanCentroidHz": 1142.642541704742,
+        "onsetsPerSecond": 4.381627271235203
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "NGƯỜI VỀ NƠI ĐÂU_spotdown.org.mp3",
+    "id": "4cffcdf2fa9587c2de4f70fdc2a0ce33f868f8584e826f81193bb147322f0025",
+    "title": "NGƯỜI VỀ NƠI ĐÂU",
+    "artist": "Anh Trai Vượt Ngàn Chông Gai",
+    "album": "Unknown Album",
+    "cover": true,
+    "sampleRate": 44100,
+    "durationMs": 275714,
+    "bpm": 63,
+    "confidence": 0.9554794520547946,
+    "silentMs": 20693,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9554794520547946,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 186,
+          "aligned": 186,
+          "lanes": [
+            42,
+            47,
+            51,
+            46
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 457,
+          "aligned": 457,
+          "lanes": [
+            110,
+            110,
+            119,
+            118
+          ],
+          "maxDensity": 5,
+          "holds": 238,
+          "chords": 25
+        },
+        {
+          "difficulty": "hard",
+          "count": 692,
+          "aligned": 692,
+          "lanes": [
+            168,
+            168,
+            179,
+            177
+          ],
+          "maxDensity": 8,
+          "holds": 348,
+          "chords": 63
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            3914,
+            5052
+          ],
+          [
+            9721,
+            10100
+          ],
+          [
+            10300,
+            12235
+          ],
+          [
+            258995,
+            275714
+          ]
+        ],
+        "meanRms": 0.17297041820664683,
+        "peakRms": 0.6109464051568803,
+        "meanFlux": 22.102172812913615,
+        "meanCentroidHz": 1244.3762074078948,
+        "onsetsPerSecond": 4.203635240336029
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "NHỎ XÍU NHỎ XIU_spotdown.org (1).mp3",
+    "id": "bd643748eeb7c4d99d31c5f438b5ad9f4c6e0ef0ad0b53824c90a16f813a8d19",
+    "title": "NHỎ XÍU NHỎ XIU",
+    "artist": "Anh Trai Vượt Ngàn Chông Gai",
+    "album": "Unknown Album",
+    "cover": true,
+    "sampleRate": 44100,
+    "durationMs": 343423,
+    "bpm": 73,
+    "confidence": 0.9388235294117647,
+    "silentMs": 17600,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9388235294117647,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 271,
+          "aligned": 271,
+          "lanes": [
+            69,
+            71,
+            67,
+            64
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 573,
+          "aligned": 573,
+          "lanes": [
+            140,
+            144,
+            148,
+            141
+          ],
+          "maxDensity": 5,
+          "holds": 243,
+          "chords": 30
+        },
+        {
+          "difficulty": "hard",
+          "count": 989,
+          "aligned": 989,
+          "lanes": [
+            250,
+            244,
+            247,
+            248
+          ],
+          "maxDensity": 9,
+          "holds": 371,
+          "chords": 129
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            9721,
+            10100
+          ],
+          [
+            10300,
+            11677
+          ],
+          [
+            327858,
+            343423
+          ]
+        ],
+        "meanRms": 0.15010756225250216,
+        "peakRms": 0.5919771369857457,
+        "meanFlux": 23.44413802883773,
+        "meanCentroidHz": 1341.1639553811494,
+        "onsetsPerSecond": 4.359054101166328
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "NHỎ XÍU NHỎ XIU_spotdown.org.mp3",
+    "id": "bd643748eeb7c4d99d31c5f438b5ad9f4c6e0ef0ad0b53824c90a16f813a8d19",
+    "duplicateOf": "NHỎ XÍU NHỎ XIU_spotdown.org (1).mp3"
+  },
+  {
+    "name": "NHƯ NGÀY ĐẦU_spotdown.org.mp3",
+    "id": "266f07e5d5a4feeef536fc20aa3cfeb503226f659cc9f2fb29da1de84a463094",
+    "title": "NHƯ NGÀY ĐẦU",
+    "artist": "Anh Trai Vượt Ngàn Chông Gai",
+    "album": "Unknown Album",
+    "cover": true,
+    "sampleRate": 44100,
+    "durationMs": 243936,
+    "bpm": 61,
+    "confidence": 0.9926470588235294,
+    "silentMs": 2335,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9926470588235294,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 178,
+          "aligned": 178,
+          "lanes": [
+            42,
+            51,
+            47,
+            38
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 584,
+          "aligned": 584,
+          "lanes": [
+            154,
+            137,
+            141,
+            152
+          ],
+          "maxDensity": 6,
+          "holds": 250,
+          "chords": 43
+        },
+        {
+          "difficulty": "hard",
+          "count": 755,
+          "aligned": 755,
+          "lanes": [
+            178,
+            190,
+            198,
+            189
+          ],
+          "maxDensity": 9,
+          "holds": 297,
+          "chords": 84
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            185581,
+            185821
+          ],
+          [
+            241834,
+            243936
+          ]
+        ],
+        "meanRms": 0.20283780007581548,
+        "peakRms": 0.5700051520532449,
+        "meanFlux": 26.099419116908372,
+        "meanCentroidHz": 1271.7623202912075,
+        "onsetsPerSecond": 4.570875127166289
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "Nước Mắt Em Lau Bằng Tình Yêu Mới - Da LAB, Tóc Tiên.mp3",
+    "id": "3c03c9fa758f1769073dce76d80492c7411074132030642150c9dc09a8eb4ba9",
+    "title": "Nước Mắt Em Lau Bằng Tình Yêu Mới",
+    "artist": "Da LAB, Tóc Tiên",
+    "album": "Nước Mắt Em Lau Bằng Tình Yêu Mới (Single)",
+    "cover": true,
+    "sampleRate": 48000,
+    "durationMs": 285741,
+    "bpm": 64,
+    "confidence": 0.956386292834891,
+    "silentMs": 2574,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.956386292834891,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 194,
+          "aligned": 194,
+          "lanes": [
+            45,
+            49,
+            52,
+            48
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 545,
+          "aligned": 545,
+          "lanes": [
+            127,
+            137,
+            144,
+            137
+          ],
+          "maxDensity": 6,
+          "holds": 338,
+          "chords": 33
+        },
+        {
+          "difficulty": "hard",
+          "count": 716,
+          "aligned": 716,
+          "lanes": [
+            187,
+            181,
+            173,
+            175
+          ],
+          "maxDensity": 9,
+          "holds": 439,
+          "chords": 50
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            283080,
+            283260
+          ],
+          [
+            283379,
+            285741
+          ]
+        ],
+        "meanRms": 0.20771390765833028,
+        "peakRms": 0.48700023757041067,
+        "meanFlux": 23.404555688443125,
+        "meanCentroidHz": 1127.945724397304,
+        "onsetsPerSecond": 4.486572707361204
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "Nước Mắt Em Lau Bằng Tình Yêu Mới (Piano Version) - Da LAB, Vinh Nguyễn.mp3",
+    "id": "8fe68378d9da8c6ecaced77897b58d8e311697acc156f59556ab31a949dffa60",
+    "title": "Nước Mắt Em Lau Bằng Tình Yêu Mới (Piano Version)",
+    "artist": "Da LAB, Vinh Nguyễn",
+    "album": "",
+    "cover": true,
+    "sampleRate": 48000,
+    "durationMs": 293405,
+    "bpm": 64,
+    "confidence": 0.9850299401197605,
+    "silentMs": 6445,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9850299401197605,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 210,
+          "aligned": 210,
+          "lanes": [
+            50,
+            51,
+            55,
+            54
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 590,
+          "aligned": 590,
+          "lanes": [
+            150,
+            148,
+            144,
+            148
+          ],
+          "maxDensity": 6,
+          "holds": 341,
+          "chords": 31
+        },
+        {
+          "difficulty": "hard",
+          "count": 784,
+          "aligned": 784,
+          "lanes": [
+            195,
+            196,
+            198,
+            195
+          ],
+          "maxDensity": 9,
+          "holds": 434,
+          "chords": 57
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            23,
+            1879
+          ],
+          [
+            65415,
+            65674
+          ],
+          [
+            146211,
+            146470
+          ],
+          [
+            289286,
+            293405
+          ]
+        ],
+        "meanRms": 0.1423803659317633,
+        "peakRms": 0.3825265347546635,
+        "meanFlux": 14.02743125196415,
+        "meanCentroidHz": 941.5391997085319,
+        "onsetsPerSecond": 4.771560202807539
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "Phù Du - Da LAB.mp3",
+    "id": "e8eadba77900108297953fd6c44e4985c78269ef0e6927c5cde8d896c0af3df6",
+    "title": "Phù Du",
+    "artist": "Da LAB",
+    "album": "M∞N",
+    "cover": true,
+    "sampleRate": 44100,
+    "durationMs": 244268,
+    "bpm": 70,
+    "confidence": 0.9627118644067797,
+    "silentMs": 0,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9627118644067797,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 181,
+          "aligned": 181,
+          "lanes": [
+            51,
+            44,
+            40,
+            46
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 451,
+          "aligned": 451,
+          "lanes": [
+            116,
+            110,
+            113,
+            112
+          ],
+          "maxDensity": 4,
+          "holds": 311,
+          "chords": 22
+        },
+        {
+          "difficulty": "hard",
+          "count": 611,
+          "aligned": 611,
+          "lanes": [
+            155,
+            152,
+            153,
+            151
+          ],
+          "maxDensity": 8,
+          "holds": 408,
+          "chords": 40
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [],
+        "meanRms": 0.202910305981513,
+        "peakRms": 0.5233217322289753,
+        "meanFlux": 22.576641410171735,
+        "meanCentroidHz": 1158.177939736038,
+        "onsetsPerSecond": 4.552379771211335
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "Qua Những Lăng Kính - Da LAB.mp3",
+    "id": "7a817a1cc608ed20ac2dc676df705dc84ed636bb4b5933b6429a1a00a7984953",
+    "title": "Qua Những Lăng Kính",
+    "artist": "Da LAB",
+    "album": "Qua Những Lăng Kính (Single)",
+    "cover": true,
+    "sampleRate": 48000,
+    "durationMs": 210002,
+    "bpm": 72,
+    "confidence": 0.9863945578231292,
+    "silentMs": 0,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9863945578231292,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 232,
+          "aligned": 232,
+          "lanes": [
+            51,
+            59,
+            65,
+            57
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 448,
+          "aligned": 448,
+          "lanes": [
+            117,
+            112,
+            107,
+            112
+          ],
+          "maxDensity": 5,
+          "holds": 238,
+          "chords": 27
+        },
+        {
+          "difficulty": "hard",
+          "count": 597,
+          "aligned": 597,
+          "lanes": [
+            143,
+            143,
+            154,
+            157
+          ],
+          "maxDensity": 11,
+          "holds": 317,
+          "chords": 43
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [],
+        "meanRms": 0.20778058472483893,
+        "peakRms": 0.48644718565003836,
+        "meanFlux": 26.59545865042091,
+        "meanCentroidHz": 1234.8466540677623,
+        "onsetsPerSecond": 4.895187351475463
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "Rơi Khỏi Quỹ Đạo - Da LAB, Miu Lê.mp3",
+    "id": "7c2d42d3a0752d6e828dd90dc7ad3938d37443441a13b10527ee094c6d25d1db",
+    "title": "Rơi Khỏi Quỹ Đạo",
+    "artist": "Da LAB, Miu Lê",
+    "album": "M∞N",
+    "cover": true,
+    "sampleRate": 44100,
+    "durationMs": 221567,
+    "bpm": 67,
+    "confidence": 0.9962546816479401,
+    "silentMs": 4669,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9962546816479401,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 179,
+          "aligned": 179,
+          "lanes": [
+            48,
+            46,
+            41,
+            44
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 432,
+          "aligned": 432,
+          "lanes": [
+            104,
+            103,
+            113,
+            112
+          ],
+          "maxDensity": 5,
+          "holds": 216,
+          "chords": 18
+        },
+        {
+          "difficulty": "hard",
+          "count": 645,
+          "aligned": 645,
+          "lanes": [
+            158,
+            153,
+            158,
+            176
+          ],
+          "maxDensity": 9,
+          "holds": 317,
+          "chords": 57
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            23,
+            1779
+          ],
+          [
+            218447,
+            218806
+          ],
+          [
+            218926,
+            221567
+          ]
+        ],
+        "meanRms": 0.21933822190340863,
+        "peakRms": 0.6767034946818363,
+        "meanFlux": 22.60781369306478,
+        "meanCentroidHz": 1010.3004176953108,
+        "onsetsPerSecond": 5.02331159304005
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "SKYLINE - Da LAB, Rhymastic.mp3",
+    "id": "62d53fa30e0284da56bc7d3cfbc6b761d644cf2225937f69716cc838edf7019f",
+    "title": "SKYLINE",
+    "artist": "Da LAB, Rhymastic",
+    "album": "",
+    "cover": false,
+    "sampleRate": 48000,
+    "durationMs": 308992,
+    "bpm": 60,
+    "confidence": 0.9912536443148688,
+    "silentMs": 8401,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9912536443148688,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 225,
+          "aligned": 225,
+          "lanes": [
+            57,
+            49,
+            55,
+            64
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 618,
+          "aligned": 618,
+          "lanes": [
+            150,
+            161,
+            158,
+            149
+          ],
+          "maxDensity": 6,
+          "holds": 304,
+          "chords": 25
+        },
+        {
+          "difficulty": "hard",
+          "count": 974,
+          "aligned": 974,
+          "lanes": [
+            243,
+            234,
+            249,
+            248
+          ],
+          "maxDensity": 10,
+          "holds": 423,
+          "chords": 102
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            301219,
+            301438
+          ],
+          [
+            301897,
+            308992
+          ]
+        ],
+        "meanRms": 0.1599493260276582,
+        "peakRms": 0.4724610707770542,
+        "meanFlux": 21.936296662434287,
+        "meanCentroidHz": 1293.2630397255984,
+        "onsetsPerSecond": 5.239620622696591
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "SKYLINE (M∞N Version) - Da LAB.mp3",
+    "id": "0dbfe2c77bb4aa477ed4775639ffb6a8e77cf34b8b002892e450e5d5381d5233",
+    "title": "SKYLINE (M∞N Version)",
+    "artist": "Da LAB",
+    "album": "M∞N",
+    "cover": true,
+    "sampleRate": 44100,
+    "durationMs": 278062,
+    "bpm": 120,
+    "confidence": 0.9558303886925795,
+    "silentMs": 2694,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9558303886925795,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 229,
+          "aligned": 229,
+          "lanes": [
+            57,
+            60,
+            57,
+            55
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 576,
+          "aligned": 576,
+          "lanes": [
+            140,
+            140,
+            144,
+            152
+          ],
+          "maxDensity": 5,
+          "holds": 294,
+          "chords": 29
+        },
+        {
+          "difficulty": "hard",
+          "count": 946,
+          "aligned": 946,
+          "lanes": [
+            240,
+            222,
+            231,
+            253
+          ],
+          "maxDensity": 10,
+          "holds": 395,
+          "chords": 126
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            23,
+            243
+          ],
+          [
+            275876,
+            278062
+          ]
+        ],
+        "meanRms": 0.26194871937886033,
+        "peakRms": 0.5625733043947844,
+        "meanFlux": 25.82070195603563,
+        "meanCentroidHz": 1124.8873844875247,
+        "onsetsPerSecond": 5.811643184341014
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "THĂNG HOA_spotdown.org.mp3",
+    "id": "59df630ee5e1fe99e6fd6f583b5719df93266ddc36b1be6dc368cb8a49791827",
+    "title": "THĂNG HOA",
+    "artist": "Anh Trai Vượt Ngàn Chông Gai",
+    "album": "Unknown Album",
+    "cover": true,
+    "sampleRate": 44100,
+    "durationMs": 391976,
+    "bpm": 73,
+    "confidence": 0.9364406779661016,
+    "silentMs": 25602,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9364406779661016,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 306,
+          "aligned": 306,
+          "lanes": [
+            80,
+            74,
+            73,
+            79
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 696,
+          "aligned": 696,
+          "lanes": [
+            181,
+            178,
+            165,
+            172
+          ],
+          "maxDensity": 5,
+          "holds": 390,
+          "chords": 43
+        },
+        {
+          "difficulty": "hard",
+          "count": 1033,
+          "aligned": 1033,
+          "lanes": [
+            261,
+            249,
+            254,
+            269
+          ],
+          "maxDensity": 12,
+          "holds": 483,
+          "chords": 112
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            4752,
+            5092
+          ],
+          [
+            9681,
+            12016
+          ],
+          [
+            369883,
+            391976
+          ]
+        ],
+        "meanRms": 0.13286440250941575,
+        "peakRms": 0.47883542094489384,
+        "meanFlux": 16.12927634081217,
+        "meanCentroidHz": 1176.7982436085035,
+        "onsetsPerSecond": 4.263015511151591
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "Thở - Da LAB, Juky San.mp3",
+    "id": "441223996afbc7eadcf50a19f18f926307b507aeedc6ff8603794ad278bf6ae7",
+    "title": "Thở",
+    "artist": "Da LAB, Juky San",
+    "album": "Thở (Single)",
+    "cover": true,
+    "sampleRate": 48000,
+    "durationMs": 228050,
+    "bpm": 64,
+    "confidence": 0.978494623655914,
+    "silentMs": 2933,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.978494623655914,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 194,
+          "aligned": 194,
+          "lanes": [
+            43,
+            48,
+            54,
+            49
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 490,
+          "aligned": 490,
+          "lanes": [
+            132,
+            125,
+            113,
+            120
+          ],
+          "maxDensity": 6,
+          "holds": 304,
+          "chords": 32
+        },
+        {
+          "difficulty": "hard",
+          "count": 659,
+          "aligned": 659,
+          "lanes": [
+            165,
+            167,
+            163,
+            164
+          ],
+          "maxDensity": 10,
+          "holds": 372,
+          "chords": 64
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            23,
+            323
+          ],
+          [
+            225331,
+            228050
+          ]
+        ],
+        "meanRms": 0.22309573409644892,
+        "peakRms": 0.5312254525329527,
+        "meanFlux": 26.93742657030697,
+        "meanCentroidHz": 1300.6528454853787,
+        "onsetsPerSecond": 4.748957145107172
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "Thức Giấc - Da LAB.mp3",
+    "id": "a98744cf783e11e1a4011631c090f7b937452ecacc6d9d8c2d93364e77240f8c",
+    "title": "Thức Giấc",
+    "artist": "Da LAB",
+    "album": "",
+    "cover": true,
+    "sampleRate": 44100,
+    "durationMs": 269021,
+    "bpm": 64,
+    "confidence": 0.9635761589403974,
+    "silentMs": 5986,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9635761589403974,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 193,
+          "aligned": 193,
+          "lanes": [
+            50,
+            47,
+            46,
+            50
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 487,
+          "aligned": 487,
+          "lanes": [
+            121,
+            122,
+            120,
+            124
+          ],
+          "maxDensity": 5,
+          "holds": 362,
+          "chords": 12
+        },
+        {
+          "difficulty": "hard",
+          "count": 644,
+          "aligned": 644,
+          "lanes": [
+            160,
+            163,
+            162,
+            159
+          ],
+          "maxDensity": 8,
+          "holds": 437,
+          "chords": 30
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            23,
+            981
+          ],
+          [
+            264043,
+            269021
+          ]
+        ],
+        "meanRms": 0.23384913285491962,
+        "peakRms": 0.5581879723629652,
+        "meanFlux": 21.206291109759636,
+        "meanCentroidHz": 946.743241017282,
+        "onsetsPerSecond": 4.538670758425091
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "Thường Thường Vậy Thôi - Da LAB.mp3",
+    "id": "865c8847352d744c57c650f44c7264af4cb933e039a5b23ffd21a3af98f2588c",
+    "title": "Thường Thường Vậy Thôi",
+    "artist": "Da LAB",
+    "album": "Thường Thường Vậy Thôi (Single)",
+    "cover": true,
+    "sampleRate": 44100,
+    "durationMs": 243529,
+    "bpm": 167,
+    "confidence": 0.8406040268456376,
+    "silentMs": 13350,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.8406040268456376,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 243,
+          "aligned": 243,
+          "lanes": [
+            60,
+            63,
+            62,
+            58
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 509,
+          "aligned": 509,
+          "lanes": [
+            129,
+            131,
+            125,
+            124
+          ],
+          "maxDensity": 6,
+          "holds": 194,
+          "chords": 27
+        },
+        {
+          "difficulty": "hard",
+          "count": 659,
+          "aligned": 659,
+          "lanes": [
+            165,
+            168,
+            168,
+            158
+          ],
+          "maxDensity": 8,
+          "holds": 258,
+          "chords": 55
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            362,
+            742
+          ],
+          [
+            781,
+            1320
+          ],
+          [
+            1859,
+            2158
+          ],
+          [
+            2218,
+            2538
+          ],
+          [
+            3096,
+            3595
+          ],
+          [
+            3675,
+            4194
+          ],
+          [
+            6149,
+            6349
+          ],
+          [
+            6548,
+            6828
+          ],
+          [
+            7586,
+            7766
+          ],
+          [
+            78126,
+            79044
+          ],
+          [
+            235807,
+            243529
+          ]
+        ],
+        "meanRms": 0.14343222728862964,
+        "peakRms": 0.45320339423505923,
+        "meanFlux": 21.057213878365552,
+        "meanCentroidHz": 1357.212607345969,
+        "onsetsPerSecond": 4.9316420798893965
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "Trên Cao Nhìn Xuống_spotdown.org.mp3",
+    "id": "0afd6e9ffcb219ba03a661f5d6dffc313b875df93c09c36a4248c328ab8f7623",
+    "title": "Trên Cao Nhìn Xuống",
+    "artist": "Kimmese, JGKiD (Da LAB), Emcee L (Da LAB), KraziNoyze, Suboi, Đen, Max Benderz",
+    "album": "Trên Cao Nhìn Xuống",
+    "cover": true,
+    "sampleRate": 44100,
+    "durationMs": 322303,
+    "bpm": 70,
+    "confidence": 0.9751243781094527,
+    "silentMs": 4390,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9751243781094527,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 271,
+          "aligned": 271,
+          "lanes": [
+            70,
+            71,
+            65,
+            65
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 725,
+          "aligned": 725,
+          "lanes": [
+            177,
+            182,
+            186,
+            180
+          ],
+          "maxDensity": 5,
+          "holds": 264,
+          "chords": 48
+        },
+        {
+          "difficulty": "hard",
+          "count": 1139,
+          "aligned": 1139,
+          "lanes": [
+            287,
+            283,
+            286,
+            283
+          ],
+          "maxDensity": 10,
+          "holds": 348,
+          "chords": 155
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            317921,
+            322303
+          ]
+        ],
+        "meanRms": 0.2527757453092478,
+        "peakRms": 0.6003349324695064,
+        "meanFlux": 31.97623801254701,
+        "meanCentroidHz": 1423.8376068228606,
+        "onsetsPerSecond": 5.637549980413081
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "TRÊN ĐẤT MÌNH_spotdown.org.mp3",
+    "id": "92bb9f784e16ffe4abbf1d37aab874ad37e10aabbcf9cd578c0ea1f179f9f441",
+    "title": "TRÊN ĐẤT MÌNH",
+    "artist": "Anh Trai Vượt Ngàn Chông Gai",
+    "album": "Unknown Album",
+    "cover": true,
+    "sampleRate": 44100,
+    "durationMs": 284491,
+    "bpm": 77,
+    "confidence": 0.9504132231404959,
+    "silentMs": 17979,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9504132231404959,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 228,
+          "aligned": 228,
+          "lanes": [
+            56,
+            53,
+            58,
+            61
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 480,
+          "aligned": 480,
+          "lanes": [
+            117,
+            121,
+            125,
+            117
+          ],
+          "maxDensity": 6,
+          "holds": 252,
+          "chords": 21
+        },
+        {
+          "difficulty": "hard",
+          "count": 769,
+          "aligned": 769,
+          "lanes": [
+            197,
+            179,
+            191,
+            202
+          ],
+          "maxDensity": 9,
+          "holds": 352,
+          "chords": 69
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            9861,
+            10100
+          ],
+          [
+            10300,
+            12475
+          ],
+          [
+            269231,
+            284491
+          ]
+        ],
+        "meanRms": 0.19559659059158938,
+        "peakRms": 0.5493775397578783,
+        "meanFlux": 25.97220442234153,
+        "meanCentroidHz": 1333.4257842366594,
+        "onsetsPerSecond": 4.428964403770813
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "Trò Chơi Thua Cuộc_spotdown.org.mp3",
+    "id": "e7cf5770a8ab0da211c775d8d8772f801942c6163ebf39f7d6614c7d424ca498",
+    "title": "Trò Chơi Thua Cuộc",
+    "artist": "Da LAB",
+    "album": "Unknown Album",
+    "cover": true,
+    "sampleRate": 44100,
+    "durationMs": 238028,
+    "bpm": 75,
+    "confidence": 0.9828178694158075,
+    "silentMs": 10317,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9828178694158075,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 177,
+          "aligned": 177,
+          "lanes": [
+            43,
+            40,
+            45,
+            49
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 468,
+          "aligned": 468,
+          "lanes": [
+            123,
+            129,
+            111,
+            105
+          ],
+          "maxDensity": 5,
+          "holds": 270,
+          "chords": 15
+        },
+        {
+          "difficulty": "hard",
+          "count": 675,
+          "aligned": 675,
+          "lanes": [
+            169,
+            163,
+            167,
+            176
+          ],
+          "maxDensity": 8,
+          "holds": 314,
+          "chords": 44
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            23,
+            5950
+          ],
+          [
+            233552,
+            238028
+          ]
+        ],
+        "meanRms": 0.20379616562288477,
+        "peakRms": 0.5871524140154739,
+        "meanFlux": 22.35934048152114,
+        "meanCentroidHz": 1330.0235980699088,
+        "onsetsPerSecond": 4.4994752798507465
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "Trò Chơi Thua Cuộc… - JGKiD (Da LAB).mp3",
+    "id": "5065336c0da1860c55599b12788f44e8e07fda8b193af02167a6b36bbc9cddae",
+    "title": "Trò Chơi Thua Cuộc",
+    "artist": "JGKiD",
+    "album": "Trò Chơi Thua Cuộc (Single)",
+    "cover": true,
+    "sampleRate": 44100,
+    "durationMs": 184748,
+    "bpm": 75,
+    "confidence": 0.9823788546255506,
+    "silentMs": 5408,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9823788546255506,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 112,
+          "aligned": 112,
+          "lanes": [
+            26,
+            29,
+            30,
+            27
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 378,
+          "aligned": 378,
+          "lanes": [
+            100,
+            91,
+            88,
+            99
+          ],
+          "maxDensity": 5,
+          "holds": 213,
+          "chords": 13
+        },
+        {
+          "difficulty": "hard",
+          "count": 535,
+          "aligned": 535,
+          "lanes": [
+            140,
+            152,
+            127,
+            116
+          ],
+          "maxDensity": 8,
+          "holds": 271,
+          "chords": 44
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            23,
+            3296
+          ],
+          [
+            182528,
+            184748
+          ]
+        ],
+        "meanRms": 0.2435810781434946,
+        "peakRms": 0.5481859878431694,
+        "meanFlux": 26.59020874571072,
+        "meanCentroidHz": 1453.9070916190815,
+        "onsetsPerSecond": 4.330213648421018
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "Từ Ngày Em Đến - Da LAB.mp3",
+    "id": "67daa3f886b9ee6a9565b84a1784b7bf209441ce2a3042886cfbf3b1e419e1d8",
+    "title": "Từ Ngày Em Đến",
+    "artist": "Da LAB",
+    "album": "Từ Ngày Em Đến (Single)",
+    "cover": true,
+    "sampleRate": 44100,
+    "durationMs": 236786,
+    "bpm": 70,
+    "confidence": 0.9712230215827338,
+    "silentMs": 3692,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9712230215827338,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 156,
+          "aligned": 156,
+          "lanes": [
+            37,
+            41,
+            41,
+            37
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 469,
+          "aligned": 469,
+          "lanes": [
+            125,
+            120,
+            109,
+            115
+          ],
+          "maxDensity": 4,
+          "holds": 239,
+          "chords": 13
+        },
+        {
+          "difficulty": "hard",
+          "count": 650,
+          "aligned": 650,
+          "lanes": [
+            162,
+            161,
+            162,
+            165
+          ],
+          "maxDensity": 8,
+          "holds": 304,
+          "chords": 41
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            74195,
+            74733
+          ],
+          [
+            233572,
+            236786
+          ]
+        ],
+        "meanRms": 0.21954808905330148,
+        "peakRms": 0.5441153502355993,
+        "meanFlux": 22.575319849342044,
+        "meanCentroidHz": 1089.3939917173634,
+        "onsetsPerSecond": 4.759576765624886
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "Vào Hạ_spotdown.org.mp3",
+    "id": "6083db9d4834954490b26a79600a28c0f5aa5612af70cf1465fbdd0b96abc647",
+    "title": "Vào Hạ",
+    "artist": "Anh Trai Vượt Ngàn Chông Gai, Dũng DT, JGKiD (Da LAB), Đinh Mạnh Ninh",
+    "album": "NHỮNG KẺ LÃNG DU (Anh Trai Vượt Ngàn Chông Gai 2026)",
+    "cover": true,
+    "sampleRate": 48000,
+    "durationMs": 208429,
+    "bpm": 70,
+    "confidence": 0.9810606060606061,
+    "silentMs": 2694,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9810606060606061,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 171,
+          "aligned": 171,
+          "lanes": [
+            40,
+            36,
+            45,
+            50
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 403,
+          "aligned": 403,
+          "lanes": [
+            104,
+            94,
+            95,
+            110
+          ],
+          "maxDensity": 5,
+          "holds": 189,
+          "chords": 16
+        },
+        {
+          "difficulty": "hard",
+          "count": 588,
+          "aligned": 588,
+          "lanes": [
+            130,
+            152,
+            161,
+            145
+          ],
+          "maxDensity": 7,
+          "holds": 289,
+          "chords": 42
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            23,
+            622
+          ],
+          [
+            206235,
+            208429
+          ]
+        ],
+        "meanRms": 0.2022893460107206,
+        "peakRms": 0.5227975409923864,
+        "meanFlux": 24.682718666763265,
+        "meanCentroidHz": 1233.7841967852314,
+        "onsetsPerSecond": 5.27758509194813
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "VÙNG XÁM_spotdown.org.mp3",
+    "id": "ea0f831c98217ade485b80ae205befca88af78cfd99cb706f5f5df9de2b174de",
+    "title": "VÙNG XÁM",
+    "artist": "Anh Trai Vượt Ngàn Chông Gai",
+    "album": "Unknown Album",
+    "cover": true,
+    "sampleRate": 44100,
+    "durationMs": 284491,
+    "bpm": 77,
+    "confidence": 0.9504132231404959,
+    "silentMs": 17979,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9504132231404959,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 228,
+          "aligned": 228,
+          "lanes": [
+            56,
+            53,
+            58,
+            61
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 480,
+          "aligned": 480,
+          "lanes": [
+            117,
+            121,
+            125,
+            117
+          ],
+          "maxDensity": 6,
+          "holds": 252,
+          "chords": 21
+        },
+        {
+          "difficulty": "hard",
+          "count": 769,
+          "aligned": 769,
+          "lanes": [
+            197,
+            179,
+            191,
+            202
+          ],
+          "maxDensity": 9,
+          "holds": 352,
+          "chords": 69
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            9861,
+            10100
+          ],
+          [
+            10300,
+            12475
+          ],
+          [
+            269231,
+            284491
+          ]
+        ],
+        "meanRms": 0.19559659059158938,
+        "peakRms": 0.5493775397578783,
+        "meanFlux": 25.97220442234153,
+        "meanCentroidHz": 1333.4257842366594,
+        "onsetsPerSecond": 4.428964403770813
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "Xin đừng ôm anh - MPaKK, JGKiD (Da LAB).mp3",
+    "id": "dae8000c22049843142cd917596419acd19b474f580aebdec7c00119e068306d",
+    "title": "Xin Đừng Ôm Anh",
+    "artist": "Da LAB, MPaKK (Da LAB), JGKiD (Da LAB)",
+    "album": "RANDOM THOUGHTS (EP)",
+    "cover": true,
+    "sampleRate": 48000,
+    "durationMs": 257349,
+    "bpm": 84,
+    "confidence": 0.9852941176470589,
+    "silentMs": 6266,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9852941176470589,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 301,
+          "aligned": 301,
+          "lanes": [
+            73,
+            79,
+            78,
+            71
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 599,
+          "aligned": 599,
+          "lanes": [
+            139,
+            145,
+            167,
+            148
+          ],
+          "maxDensity": 6,
+          "holds": 233,
+          "chords": 41
+        },
+        {
+          "difficulty": "hard",
+          "count": 960,
+          "aligned": 960,
+          "lanes": [
+            240,
+            234,
+            244,
+            242
+          ],
+          "maxDensity": 10,
+          "holds": 312,
+          "chords": 121
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            1081,
+            1440
+          ],
+          [
+            2458,
+            2877
+          ],
+          [
+            251192,
+            251572
+          ],
+          [
+            252589,
+            257349
+          ]
+        ],
+        "meanRms": 0.15581299157931924,
+        "peakRms": 0.39558275807444243,
+        "meanFlux": 25.273743912001358,
+        "meanCentroidHz": 1412.0606857465486,
+        "onsetsPerSecond": 5.556646193992975
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "Xin đừng ôm anh_spotdown.org.mp3",
+    "id": "699d0faa710d59d4f63137ad0e4c951c15f01fa4cc5760d52d8f60aaa846b48d",
+    "title": "Xin đừng ôm anh",
+    "artist": "MPaKK",
+    "album": "Unknown Album",
+    "cover": true,
+    "sampleRate": 44100,
+    "durationMs": 252726,
+    "bpm": 84,
+    "confidence": 0.9828009828009828,
+    "silentMs": 1636,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9828009828009828,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 291,
+          "aligned": 291,
+          "lanes": [
+            80,
+            76,
+            65,
+            70
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 604,
+          "aligned": 604,
+          "lanes": [
+            153,
+            157,
+            142,
+            152
+          ],
+          "maxDensity": 5,
+          "holds": 246,
+          "chords": 41
+        },
+        {
+          "difficulty": "hard",
+          "count": 969,
+          "aligned": 969,
+          "lanes": [
+            251,
+            238,
+            245,
+            235
+          ],
+          "maxDensity": 10,
+          "holds": 310,
+          "chords": 126
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            1121,
+            1480
+          ],
+          [
+            2498,
+            2917
+          ],
+          [
+            251232,
+            251591
+          ],
+          [
+            252629,
+            252726
+          ]
+        ],
+        "meanRms": 0.1664751951548685,
+        "peakRms": 0.4164384355166256,
+        "meanFlux": 26.29728091461346,
+        "meanCentroidHz": 1383.195244213966,
+        "onsetsPerSecond": 5.63456105292172
+      }
+    },
+    "status": "validated"
+  },
+  {
+    "name": "XINH_spotdown.org.mp3",
+    "id": "67a546e59a861642927ce2e51e5e073144b3d98e4e132a20b7701968e9e8d032",
+    "title": "XINH",
+    "artist": "Anh Trai Vượt Ngàn Chông Gai",
+    "album": "Unknown Album",
+    "cover": true,
+    "sampleRate": 44100,
+    "durationMs": 271418,
+    "bpm": 64,
+    "confidence": 0.9656357388316151,
+    "silentMs": 19895,
+    "quality": {
+      "passed": true,
+      "errors": [],
+      "confidence": 0.9656357388316151,
+      "statistics": [
+        {
+          "difficulty": "easy",
+          "count": 181,
+          "aligned": 181,
+          "lanes": [
+            48,
+            42,
+            42,
+            49
+          ],
+          "maxDensity": 2,
+          "holds": 0,
+          "chords": 0
+        },
+        {
+          "difficulty": "normal",
+          "count": 501,
+          "aligned": 501,
+          "lanes": [
+            114,
+            119,
+            134,
+            134
+          ],
+          "maxDensity": 5,
+          "holds": 186,
+          "chords": 34
+        },
+        {
+          "difficulty": "hard",
+          "count": 802,
+          "aligned": 802,
+          "lanes": [
+            201,
+            195,
+            200,
+            206
+          ],
+          "maxDensity": 10,
+          "holds": 295,
+          "chords": 99
+        }
+      ],
+      "audioFeatures": {
+        "silentSections": [
+          [
+            4872,
+            5112
+          ],
+          [
+            5311,
+            8065
+          ],
+          [
+            241315,
+            241514
+          ],
+          [
+            245326,
+            246443
+          ],
+          [
+            256460,
+            271418
+          ]
+        ],
+        "meanRms": 0.1751005125649483,
+        "peakRms": 0.5201783183049601,
+        "meanFlux": 26.575982377112275,
+        "meanCentroidHz": 1235.8956866013364,
+        "onsetsPerSecond": 4.95913960240397
+      }
+    },
+    "status": "validated"
+  }
+]

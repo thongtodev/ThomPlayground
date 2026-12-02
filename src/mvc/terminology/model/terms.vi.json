@@ -1,0 +1,223 @@
+{
+  "version": 1,
+  "units": {
+    "dep": "dép",
+    "stage": "màn",
+    "level": "mức",
+    "mode": "chế độ",
+    "challenge": "thử thách",
+    "step": "bước",
+    "action": "thao tác",
+    "time": "giây",
+    "reaction": "ms",
+    "win": "trận thắng",
+    "round": "vòng"
+  },
+  "labels": {
+    "ranking": "Bảng xếp hạng",
+    "rankingSummary": "Top 9 và hạng của bạn",
+    "rank": "Hạng",
+    "player": "Người chơi",
+    "achievement": "Thành tích",
+    "rankTotal": "Tổng",
+    "rankDetails": "Chi tiết",
+    "collection": "Bộ sưu tập",
+    "achievements": "Thành tựu",
+    "personalRecord": "Kỷ lục cá nhân",
+    "stage": "Màn",
+    "defaultStage": "Màn mặc định",
+    "levelEasy": "Dễ",
+    "levelHard": "Khó",
+    "gameAlbum": "Bộ ảnh trò chơi",
+    "secondaryTime": "tổng",
+    "secondaryReaction": "trung bình",
+    "winningStreak": "Chuỗi",
+    "winningStreakSuffix": "ván thắng",
+    "noWinningStreak": "Chưa ghi nhận chuỗi thắng",
+    "won": "Đã thắng",
+    "boardLayout": "Một bàn",
+    "trayLayout": "Có khay"
+  },
+  "difficulties": {
+    "easy": "Dễ",
+    "medium": "Trung bình",
+    "hard": "Khó",
+    "impossible": "Không thể đánh bại",
+    "expert": "Chuyên gia"
+  },
+  "modes": {
+    "ai": "Chú Thơm",
+    "classic": "Cổ điển",
+    "speed": "Tăng tốc",
+    "traps": "Thử thách bom",
+    "bomb": "Thử thách Bom"
+  },
+  "metricUnits": {
+    "score": "dep",
+    "steps": "action",
+    "reaction": "reaction",
+    "time": "time",
+    "wins": "win"
+  },
+  "rankingRules": {
+    "thom-diamond": "Cộng số dép cao nhất của từng màn đã thắng và gửi kỷ lục.",
+    "miner": "Cộng kỷ lục dép của từng màn đã thắng.",
+    "onet": "Cộng kỷ lục dép của từng màn.",
+    "mole": "Cộng kỷ lục dép của từng thử thách.",
+    "puzzle": "Mỗi ảnh trong album: Dễ 100 dép, Khó 250 dép.",
+    "jigsaw": "Mỗi ảnh trong album: Dễ 100 dép, Khó 250 dép.",
+    "simon": "Dép từ số vòng tốt nhất: Dễ ×1, Trung bình ×2, Khó ×3.",
+    "tic": "Số thử thách thắng chú Thơm, sau đó xét chuỗi thắng dài nhất.",
+    "connect4": "Số thử thách thắng chú Thơm, sau đó xét chuỗi thắng dài nhất.",
+    "mines": "Số mức đã thắng, sau đó xét tổng thời gian kỷ lục ngắn nhất.",
+    "reaction": "Số chế độ hợp lệ, sau đó xét trung bình các kỷ lục nhanh nhất.",
+    "piano": "Cộng kỷ lục dép của từng bài và từng màn đã chơi xong."
+  },
+  "games": {
+    "mines": {
+      "rankingUnit": "level",
+      "resultUnits": {
+        "time": "time"
+      }
+    },
+    "mole": {
+      "rankingUnit": "dep",
+      "resultUnits": {
+        "score": "dep"
+      },
+      "hasScores": true
+    },
+    "tic": {
+      "rankingUnit": "challenge",
+      "resultUnits": {
+        "wins": "win"
+      }
+    },
+    "reaction": {
+      "rankingUnit": "mode",
+      "resultUnits": {
+        "reaction": "reaction"
+      }
+    },
+    "puzzle": {
+      "rankingUnit": "dep",
+      "resultUnits": {
+        "steps": "step"
+      },
+      "hasStages": true,
+      "hasScores": true
+    },
+    "onet": {
+      "rankingUnit": "dep",
+      "resultUnits": {
+        "score": "dep"
+      },
+      "hasStages": true,
+      "hasScores": true
+    },
+    "connect4": {
+      "rankingUnit": "challenge",
+      "resultUnits": {
+        "wins": "win",
+        "score": "win"
+      }
+    },
+    "simon": {
+      "rankingUnit": "dep",
+      "resultUnits": {
+        "score": "round"
+      },
+      "hasScores": true
+    },
+    "jigsaw": {
+      "rankingUnit": "dep",
+      "resultUnits": {
+        "steps": "action"
+      },
+      "hasStages": true,
+      "hasScores": true
+    },
+    "miner": {
+      "rankingUnit": "dep",
+      "resultUnits": {
+        "score": "dep"
+      },
+      "hasStages": true,
+      "hasScores": true
+    },
+    "uno": {
+      "rankingUnit": "dep",
+      "resultUnits": {}
+    },
+    "thom-diamond": {
+      "rankingUnit": "dep",
+      "resultUnits": {
+        "score": "dep"
+      },
+      "hasScores": true
+    },
+    "piano": {
+      "rankingUnit": "dep",
+      "resultUnits": {
+        "score": "dep"
+      },
+      "hasScores": true
+    }
+  },
+  "legacy": {
+    "scoreWord": "điểm",
+    "stageWord": "Level",
+    "modeAliases": {
+      "Classic": "classic",
+      "Speed Up": "speed",
+      "Bomb Challenge": "traps"
+    },
+    "aliases": {
+      "Thắng AI": "Thắng chú Thơm",
+      "Máy chiến thắng": "Chú Thơm chiến thắng",
+      "Máy thắng": "Chú Thơm thắng",
+      "Lượt của Máy": "Lượt của chú Thơm",
+      "Đấu máy": "Đấu với chú Thơm",
+      "Máy đang suy nghĩ": "Chú Thơm đang suy nghĩ",
+      "Máy đã nối đủ bốn quân": "Chú Thơm đã nối đủ bốn quân",
+      "AI ": "Đấu với chú Thơm · "
+    }
+  },
+  "editor": {
+    "sections": {
+      "units": {
+        "title": "Đơn vị đo",
+        "description": "Đổi tên một đơn vị sẽ được áp dụng cho các game cùng sử dụng đơn vị đó."
+      },
+      "labels": {
+        "title": "Nhãn giao diện",
+        "description": "Tên các khu vực, màn chơi và chỉ số chung trên giao diện."
+      },
+      "difficulties": {
+        "title": "Độ khó",
+        "description": "Tên các mức độ; giữ nguyên giá trị kỹ thuật easy/medium/hard."
+      },
+      "modes": {
+        "title": "Chế độ chơi",
+        "description": "Tên hiển thị; giữ nguyên ID classic/speed/traps."
+      },
+      "rankingRules": {
+        "title": "Giải thích xếp hạng",
+        "description": "Mô tả cho người chơi; không điều chỉnh cách cộng điểm thực tế."
+      }
+    },
+    "hints": {
+      "dep": "Dùng chung cho điểm thương hiệu",
+      "stage": "Đơn vị màn chơi",
+      "level": "Số mức Dò mìn",
+      "mode": "Số chế độ Nhanh Tay",
+      "challenge": "Số thử thách thắng",
+      "step": "Ghép Thơm",
+      "action": "Mảnh Ghép",
+      "time": "Đơn vị thời gian",
+      "reaction": "Đơn vị phản xạ",
+      "win": "Kết quả đối kháng",
+      "round": "Nhớ Lời Thơm"
+    }
+  }
+}

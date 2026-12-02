@@ -1,0 +1,42 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> thom-mini-game-hub@1.70.24 build
+> vite build
+
+vite v5.4.14 building for production...
+transforming...
+✓ 511 modules transformed.
+rendering chunks...
+[plugin:vite:reporter] [plugin vite:reporter] 
+(!) /workspace/scratch/8cd236151a85/audit/src/gameFeatures.js is dynamically imported by /workspace/scratch/8cd236151a85/audit/src/assetStore.js but also statically imported by /workspace/scratch/8cd236151a85/audit/src/Admin.jsx, /workspace/scratch/8cd236151a85/audit/src/App.jsx, /workspace/scratch/8cd236151a85/audit/src/app/state/useGameEvents.js, /workspace/scratch/8cd236151a85/audit/src/app/state/usePlaygroundData.js, dynamic import will not move module into another chunk.
+
+computing gzip size...
+dist/index.html                              0.63 kB │ gzip:   0.38 kB
+dist/assets/PianoTilesGame-VIRxl5lO.css      2.13 kB │ gzip:   0.85 kB
+dist/assets/index-zxbcqy6F.css             248.19 kB │ gzip:  50.30 kB
+dist/assets/gameFormatting-DzxIVaqH.js       0.11 kB │ gzip:   0.10 kB
+dist/assets/minerCollection-D0P71Ufz.js      0.25 kB │ gzip:   0.21 kB
+dist/assets/albumProgress-ByyptVVi.js        0.50 kB │ gzip:   0.30 kB
+dist/assets/gameSessions-CDGToOLC.js         0.91 kB │ gzip:   0.53 kB
+dist/assets/NewGameUI-7XNJf9Nv.js            1.99 kB │ gzip:   0.85 kB
+dist/assets/ProgressEffects-BJZf21xN.js      2.98 kB │ gzip:   1.49 kB
+dist/assets/AlbumsPage-DR_dak4M.js           3.14 kB │ gzip:   1.46 kB
+dist/assets/SimonSaysGame-CEKw9k-0.js        7.18 kB │ gzip:   3.12 kB
+dist/assets/MinesGame-D7qUUtMI.js            7.41 kB │ gzip:   3.20 kB
+dist/assets/ReactionGame-C3xzDXNy.js         8.48 kB │ gzip:   3.19 kB
+dist/assets/ConnectFourGame-AAGdcZg-.js      9.60 kB │ gzip:   3.99 kB
+dist/assets/MoleGame-CVk2S4-G.js            11.15 kB │ gzip:   4.34 kB
+dist/assets/GameAlbumEditor-CmlvRyEa.js     11.70 kB │ gzip:   4.76 kB
+dist/assets/Card-BXBSnQ-m.js                13.09 kB │ gzip:   1.90 kB
+dist/assets/PuzzleGame-DBHPD5wg.js          13.71 kB │ gzip:   5.11 kB
+dist/assets/TicGame-Buefa3tR.js             14.21 kB │ gzip:   5.71 kB
+dist/assets/PianoTilesGame-20pU7BHM.js      17.02 kB │ gzip:   7.03 kB
+dist/assets/MinerGame-DtIlbh_E.js           18.55 kB │ gzip:   7.74 kB
+dist/assets/OnetGame-B89WRz2-.js            18.86 kB │ gzip:   6.74 kB
+dist/assets/JigsawGame-BJV0VuZE.js          22.68 kB │ gzip:   8.08 kB
+dist/assets/ThomDiamondGame-DsFI71UM.js     32.01 kB │ gzip:  11.19 kB
+dist/assets/UnoGame-s8dnQL-h.js             33.92 kB │ gzip:  11.86 kB
+dist/assets/Admin-BgybuNju.js               46.39 kB │ gzip:  15.88 kB
+dist/assets/thomDiamondEngine-CioQYB8z.js  122.09 kB │ gzip:  15.64 kB
+dist/assets/index-C8Q-n-Z4.js              381.78 kB │ gzip: 128.14 kB
+✓ built in 6.57s

@@ -11,7 +11,7 @@ export function NewPhotoBadge({game,id}){
 export function UnlockMarker({game,id}){
  const [fresh,setFresh]=useState(()=>hasNews('level',game,id));
  useEffect(()=>{if(!fresh)return;const t=setTimeout(()=>{clearNews('level',game,id);setFresh(false);},2000);return()=>clearTimeout(t);},[game,id,fresh]);
- return fresh?<span className="fx-unlock-marker" aria-label="Level vừa mở khóa">🔓</span>:null;
+ return fresh?<span className="fx-unlock-marker" aria-label="Màn vừa mở khóa">🔓</span>:null;
 }
 export function useRoundFeedback(phase,seconds,selector='.game-heading',roundKey=''){
  const previous=useRef(null),lastCue=useRef(new Set());

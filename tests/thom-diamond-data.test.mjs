@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 import {resolve} from 'node:path';
-const root=resolve(new URL('..',import.meta.url).pathname);
+import {fileURLToPath} from 'node:url';
+const root=fileURLToPath(new URL('..',import.meta.url));
 const data=JSON.parse(readFileSync(resolve(root,'src/data/thomDiamondLevels.json'),'utf8'));
 const manifest=JSON.parse(readFileSync(resolve(root,'src/data/thomDiamondManifest.json'),'utf8'));
 
@@ -36,7 +37,7 @@ test('all 24 original images are included and the gameplay thumbnails are full-f
 
 test('Admin crop settings are wired separately from immutable source files',()=>{
  const admin=readFileSync(resolve(root,'src/ThomDiamondAdmin.jsx'),'utf8');
- const features=readFileSync(resolve(root,'src/gameFeatures.js'),'utf8');
+ const features=readFileSync(resolve(root,'src/models/defaultGameConfig.js'),'utf8');
  assert.match(admin,/sourceFile:item\.original_file/);
  assert.match(admin,/Đặt lại ảnh gốc/);
  assert.match(features,/thomDiamondCrops/);

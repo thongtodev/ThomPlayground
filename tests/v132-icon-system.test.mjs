@@ -12,12 +12,13 @@ test('all visible navigation arrow glyphs are removed from the app UI',async()=>
 test('game and achievement icons use semantic SVG icon names',async()=>{
   const app=await read('../src/App.jsx');
   const admin=await read('../src/Admin.jsx');
-  const features=await read('../src/gameFeatures.js');
+  const features=await read('../src/models/achievementCatalog.js');
   const icon=await read('../src/Icon.jsx');
+  const availability=await read('../src/admin/views/GameAvailabilityEditor.jsx');
   assert.match(app,/import Icon from '\.\/Icon'/);
   assert.match(app,/function SiteIcon\([\s\S]*?<Icon name=\{aliases\[slot\]\|\|fallback\}/);
   assert.match(admin,/<Icon name=\{t\.icon\} size=\{19\}\/>/);
-  assert.match(admin,/<Icon name=\{game\.icon\} size=\{25\}\/>/);
+  assert.match(availability,/<Icon name=\{game\.icon\} size=\{25\}\/>/);
   assert.match(features,/icon:'medal'|icon:'flag'/);
   assert.match(icon,/case 'slipper'/);
   assert.match(icon,/case 'trophy'/);
@@ -25,7 +26,8 @@ test('game and achievement icons use semantic SVG icon names',async()=>{
 });
 
 test('achievement icon editor uses a semantic icon selector',async()=>{
-  const admin=await read('../src/Admin.jsx');
-  assert.match(admin,/<label>Biểu tượng<select value=\{normalizeIconName\(r\.icon\|\|'medal'\)\}/);
-  assert.match(admin,/\['medal','Huy chương'\]/);
+  const editor=await read('../src/admin/views/AchievementEditor.jsx');
+  const schema=await read('../src/admin/schema/settingsSchema.js');
+  assert.match(editor,/ACHIEVEMENT_FIELDS\.map\(field=><SchemaField/);
+  assert.match(schema,/\['medal','Huy chương'\]/);
 });

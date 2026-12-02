@@ -1,10 +1,14 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {Suspense, lazy, useEffect, useRef, useState} from 'react';
 import {resolveAlbum} from './albumUtils';
 import {DEFAULT_IMAGE} from './assetStore';
-import {PuzzleAlbum} from './games/PuzzleGame';
-import {JigsawAlbum} from './games/JigsawGame';
-import {OnetAlbum,getSaved} from './games/OnetGame';
-import {MinerAlbum,readProgress} from './games/MinerGame';
+import {readOnetProgress, readMinerProgress} from './features/albums/albumProgress.js';
+
+// These imports must remain dynamic: static game imports defeat GameHost code-splitting.
+const PuzzleAlbum = lazy(() => import('./games/PuzzleGame.jsx').then(module => ({default:module.PuzzleAlbum})));
+const JigsawAlbum = lazy(() => import('./games/JigsawGame.jsx').then(module => ({default:module.JigsawAlbum})));
+const OnetAlbum = lazy(() => import('./games/OnetGame.jsx').then(module => ({default:module.OnetAlbum})));
+const MinerAlbum = lazy(() => import('./games/MinerGame.jsx').then(module => ({default:module.MinerAlbum})));
+
 import {reconcileMinerRewards} from './minerCollection';
 
 export default function AlbumsPage({games,config,gallery,progress,target,onHome}) {
@@ -31,11 +35,11 @@ export default function AlbumsPage({games,config,gallery,progress,target,onHome}
       let content,unlocked;
       if(id==='onet'){
         album=album.filter(photo=>photo.url&&photo.id!=='default-thom');
-        const ids=getSaved().collection;
+        const ids=readOnetProgress().collection;
         unlocked=new Set(ids);
         content=<OnetAlbum album={album} unlockedIds={ids}/>;
       }else if(id==='miner'){
-        const saved=reconcileMinerRewards(readProgress(),album);
+        const saved=reconcileMinerRewards(readMinerProgress(),album);
         unlocked=new Set(Object.values(saved.rewards));
         content=<MinerAlbum album={album} unlockedIds={unlocked}/>;
       }else{
@@ -52,7 +56,7 @@ export default function AlbumsPage({games,config,gallery,progress,target,onHome}
           <span>{name}</span><small>{album.filter(photo=>unlocked.has(photo.id)).length}/{album.length} hình</small>
           <span aria-hidden="true">{open?'▴':'▾'}</span>
         </button></h2>
-        <div id={'album-'+id} hidden={!open}>{open&&(album.length?content:<p>Chưa có hình trong bộ sưu tập.</p>)}</div>
+        <div id={'album-'+id} hidden={!open}>{open&&(album.length?<Suspense fallback={<p role="status">Đang tải bộ sưu tập…</p>}>{content}</Suspense>:<p>Chưa có hình trong bộ sưu tập.</p>)}</div>
       </section>;
     })}
     {!games.some(game=>['puzzle','jigsaw','onet','miner'].includes(game.id))&&<p>Chưa có bộ sưu tập đang mở.</p>}

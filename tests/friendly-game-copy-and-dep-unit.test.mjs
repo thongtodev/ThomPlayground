@@ -6,7 +6,8 @@ const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const app = read('../src/App.jsx');
 const onet = read('../src/OnetGame.jsx');
 const extra = read('../src/NewGames.jsx');
-const features = read('../src/gameFeatures.js');
+const features = read('../src/models/achievementCatalog.js');
+const configService=read('../src/services/gameConfigService.js');
 const leaderboard = read('../src/Leaderboard.jsx');
 
 test('all nine game cards use the friendlier Thơm Playground descriptions', () => {
@@ -21,8 +22,8 @@ test('all nine game cards use the friendlier Thơm Playground descriptions', () 
     'thứ tự bí mật',
     'nhiều mảnh lộn xộn',
   ]) assert.ok(app.includes(phrase), `missing home copy: ${phrase}`);
-  for (const phrase of ['Một cuộc đấu trí bắt đầu!', 'một thứ tự bí mật', 'xoay và ghép lại']) {
-    assert.ok(extra.includes(phrase), `missing new-game copy: ${phrase}`);
+  for (const phrase of ['Một cuộc đấu trí bắt đầu!', 'một thứ tự bí mật', 'nhiều mảnh lộn xộn']) {
+    assert.ok(app.includes(phrase), `missing registered game copy: ${phrase}`);
   }
 });
 
@@ -35,19 +36,20 @@ test('each game introduction explains its core interaction in friendly language'
   }
 });
 
-test('player-facing point labels and achievement descriptions use dép', () => {
-  assert.ok(app.includes("label:'Dép',value:score"));
-  assert.ok(onet.includes("<small>Dép</small>"));
+test('player-facing units and achievement descriptions resolve from MVC model', () => {
+  const terms = read('../src/mvc/terminology/model/terms.vi.json');
+  assert.ok(terms.includes('"dep": "dép"'));
+  assert.ok(app.includes("unit('dep',terminology)"));
+  assert.ok(onet.includes('useTerminology()'));
   assert.ok(features.includes('Đạt 300 dép trong Tặng dép'));
-  assert.ok(features.includes('Đạt 3.000 dép trong một Level'));
-  assert.ok(features.includes("['mole_best','Dép Tặng dép cao nhất']"));
-  assert.ok(read('../src/gameRankings.js').includes("?'thử thách':'dép'"));
-  assert.ok(read('../src/RankedBoard.jsx').includes('rankUnit(game)'));
-  assert.ok(leaderboard.includes('asDepText(run.metricLabel)'));
+  assert.ok(features.includes("['mole_best','Kỷ lục Tặng dép (dép)']"));
+  assert.ok(read('../src/gameRankings.js').includes('export const rankUnit=rankingUnit'));
+  assert.ok(read('../src/RankedBoard.jsx').includes('rankingUnit(game,terminology)'));
+  assert.ok(leaderboard.includes('asDepText(run.metricLabel,run.gameId,terminology)'));
 });
 
-test('legacy Supabase achievement text and saved leaderboard labels are normalized to dép', () => {
-  assert.ok(features.includes("replace(/điểm/gi,'dép')"));
-  assert.ok(app.includes('asDepText(records?.[g.id]?.label)'));
-  assert.ok(leaderboard.includes("value.replace(/điểm/gi,'dép')"));
+test('legacy score labels use the centralized controller, not blanket string replacements', () => {
+  assert.ok(configService.includes('normalizeLegacyScoreText('));
+  assert.ok(app.includes('displayGameText(records?.[g.id]?.label,g.id,{model:terminology})'));
+  assert.ok(leaderboard.includes('displayGameText(value,gameId,{model})'));
 });

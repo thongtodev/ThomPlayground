@@ -2,3 +2,11 @@ node_modules/
 dist/
 .env
 .DS_Store
+
+# Local piano music library (large, copyrighted audio)
+public/piano/
+audio-worker/.cache/
+audio-worker/model/spleeter/
+
+# Local archive (too large for GitHub)
+thom-mini-game-hub.zip

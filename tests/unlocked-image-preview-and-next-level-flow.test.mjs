@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFeatureSource as readFileSync } from './sourceHelpers.mjs';
 
 const app = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
+const session=readFileSync(new URL('../src/app/state/useGameSessionController.js',import.meta.url),'utf8');
 const onet = readFileSync(new URL('../src/OnetGame.jsx', import.meta.url), 'utf8');
 const extra = readFileSync(new URL('../src/NewGames.jsx', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
@@ -28,15 +29,15 @@ test('newly unlocked Jigsaw image opens a full-size preview and returns to the w
 });
 
 test('closing the leaderboard asks whether to play the next level or choose another', () => {
-  assert.match(app, /const closeLeaderboardResult=\(\)=>\{const result=gameResult;setGameResult\(null\);if\(result&&\['onet','puzzle','jigsaw','miner'\]\.includes\(result\.gameId\)\)\{setPostResultPrompt/);
-  assert.match(app, /Bạn muốn thử thách ở level tiếp theo hay chọn một level khác/);
-  assert.match(app, /choosePostResultAction\('next'\)/);
-  assert.match(app, /choosePostResultAction\('choose'\)/);
-  assert.match(app, /postResultActionsRef=\{postResultActionsRef\}/);
+  assert.match(session, /const closeLeaderboardResult=useCallback\(\(\)=>\{[\s\S]*?const result=gameResult;setGameResult\(null\);[\s\S]*?if\(result&&supportsNextLevel\(result\.gameId\)\)\{[\s\S]*?setPostResultPrompt/);
+  assert.match(app, /Bạn muốn thử thách ở màn tiếp theo hay chọn một màn khác/);
+  assert.match(app, /choosePostResultAction\('next',onHome\)/);
+  assert.match(app, /choosePostResultAction\('choose',onHome\)/);
+  assert.match(app, /onResultReady:showPendingGameResult,postResultActionsRef/);
 });
 
 test('Onet next-level action advances to the next level and wraps after Level 20', () => {
-  assert.match(onet, /nextLabel:level<20\?`Chơi Level \$\{level\+1\}`:'Chơi lại từ Level 1'/);
+  assert.match(onet, /nextLabel:level<20\?`Chơi màn \$\{level\+1\}`:'Chơi lại từ màn 1'/);
   assert.match(onet, /next:\(\)=>start\(level<20\?level\+1:1\)/);
   assert.match(onet, /choose:chooseLevels/);
 });

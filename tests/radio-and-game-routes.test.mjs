@@ -4,7 +4,8 @@ import { readFeatureSource as readFileSync } from './sourceHelpers.mjs';
 
 const app = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
 const redirects = readFileSync(new URL('../public/_redirects', import.meta.url), 'utf8');
-const features = readFileSync(new URL('../src/gameFeatures.js', import.meta.url), 'utf8');
+const youtube = readFileSync(new URL('../src/core/validation/youtube.js', import.meta.url), 'utf8');
+import {youtubeEmbed} from '../src/core/validation/youtube.js';
 
 test('YouTube playlist iframe mounts immediately and requests muted autoplay', () => {
   const start = app.indexOf('function RadioPlayer');
@@ -20,9 +21,10 @@ test('YouTube playlist iframe mounts immediately and requests muted autoplay', (
 });
 
 test('YouTube playlist parser accepts playlist links including short-domain URLs', () => {
-  assert.match(features, /const list=u\.searchParams\.get\('list'\)/);
-  assert.match(features, /if\(host==='youtu\.be'\)\{const list=u\.searchParams\.get\('list'\)/);
-  assert.match(features, /embed\/videoseries\?list=/);
+  assert.match(youtube, /const list=u\.searchParams\.get\('list'\)/);
+  assert.match(youtube, /if\(host==='youtu\.be'\)\{const list=u\.searchParams\.get\('list'\)/);
+  assert.match(youtube, /embed\/videoseries\?list=/);
+  assert.equal(youtubeEmbed('https://youtu.be/dQw4w9WgXcQ?list=PLabcdefghij1234'),'https://www.youtube-nocookie.com/embed/videoseries?list=PLabcdefghij1234');
 });
 
 test('Radio enables sound on first user interaction and has a manual volume control', () => {
@@ -37,13 +39,17 @@ test('Radio enables sound on first user interaction and has a manual volume cont
 });
 
 test('each mini-game has a direct URL and survives a page reload', () => {
-  assert.match(app, /const getGameIdFromPath=\(\)=>\{const match=window\.location\.pathname\.match/);
-  assert.match(app, /decodeURIComponent\(match\[1\]\)/);
-  assert.match(app, /useState\(getGameIdFromPath\)/);
-  assert.match(app, /window\.history\.pushState\(\{\},'',`\/games\/\$\{encodeURIComponent\(id\)\}`\)/);
-  assert.match(app, /setSelected\(getGameIdFromPath\(\)\)/);
-  assert.match(app, /const chooseGame=id=>\{if\(configReady&&config\.gameAvailability\?\.\[id\]!==false\)/);
-  assert.match(app, /window\.addEventListener\('popstate',onPop\)/);
+  const model=readFileSync(new URL('../src/app/router/routeModel.js',import.meta.url),'utf8');
+  const router=readFileSync(new URL('../src/app/router/useAppRouter.js',import.meta.url),'utf8');
+  assert.match(model,/decodeURIComponent\(value\)/);
+  assert.match(model,/allowedGameIds\.has\(gameId\)/);
+  assert.match(model,/\/games\/\$\{encodeURIComponent\(gameId\)\}/);
+  assert.match(router,/useState\(\(\)=>parseLocation\(window\.location\)\)/);
+  assert.match(router,/commitNavigation\(window,path,\{replace\}\)/);
+  assert.match(router,/window\.addEventListener\('popstate',sync\)/);
+  assert.match(router,/window\.removeEventListener\('popstate',sync\)/);
+  assert.match(app,/if\(configReady&&config\.gameAvailability\?\.\[id\]!==false/);
+  assert.match(app,/router\.goGame\(id\)/);
 });
 
 test('Netlify serves the SPA entry point for direct game URLs', () => {

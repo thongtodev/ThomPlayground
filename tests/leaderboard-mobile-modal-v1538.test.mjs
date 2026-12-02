@@ -20,7 +20,7 @@ test('result leaderboard locks background scroll and makes the game shell inert'
 
 test('result leaderboard can be dismissed with Escape and its close controls', () => {
   assert.match(modal, /event\.key === 'Escape'\) onClose\?\.\(\)/);
-  assert.match(modal, /aria-label="Đóng bảng thành tích"/);
+  assert.match(modal, /aria-label="Đóng kết quả"/);
   assert.match(modal, /onClick=\{onClose\}>Xem bàn/);
 });
 

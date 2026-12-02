@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
-const root=resolve(new URL('..',import.meta.url).pathname);
+import {fileURLToPath} from 'node:url';
+const root=fileURLToPath(new URL('..',import.meta.url));
 const read=p=>readFileSync(resolve(root,p),'utf8');
 
 test('admin reopens saved crop, previews same pixel renderer as game, and never modifies originals',()=>{

@@ -1,0 +1,18 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> thom-mini-game-hub@1.70.24 check:design
+> node --test tests/design-system-and-loading.test.mjs
+
+✔ legacy album progress keys and values remain compatible (1.874589ms)
+✔ album screen loads game UI only on expansion, not in the main chunk (0.727863ms)
+✔ admin and albums route screens are dynamically imported and preserve their routes (0.294458ms)
+✔ design token source precedes and preserves all feature CSS files (0.486469ms)
+✔ card fallback images come from game metadata, not per-game App conditionals (1.122126ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 142.775096

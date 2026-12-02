@@ -6,7 +6,8 @@ const app = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
 const start = app.indexOf('function TicGame');
 const end = app.indexOf('function ReactionGame', start);
 const tic = app.slice(start, end);
-const features = readFileSync(new URL('../src/gameFeatures.js', import.meta.url), 'utf8');
+const features = readFileSync(new URL('../src/models/achievementCatalog.js', import.meta.url), 'utf8');
+const terminology = readFileSync(new URL('../src/mvc/terminology/model/terms.vi.json', import.meta.url), 'utf8');
 
 test('Thơm X Thơm O names its computer opponent as chú Thơm everywhere in the player UI', () => {
   assert.match(tic, /<option value="ai">Bạn đấu với chú Thơm<\/option>/);
@@ -27,10 +28,10 @@ test('Tic achievements use chú Thơm terminology while preserving their metric 
 });
 
 test('older personal records and leaderboard summaries are normalized to chú Thơm', () => {
-  assert.match(app, /replace\(\/Thắng AI\/gi,'Thắng chú Thơm'\)/);
-  assert.match(app, /replace\(\/Máy thắng/);
+  assert.match(terminology, /"Thắng AI": "Thắng chú Thơm"/);
+  assert.match(terminology, /"Máy thắng": "Chú Thơm thắng"/);
   const leaderboard = readFileSync(new URL('../src/Leaderboard.jsx', import.meta.url), 'utf8');
-  assert.match(leaderboard, /replace\(\/Thắng AI\/gi,'Thắng chú Thơm'\)/);
+  assert.match(leaderboard, /displayGameText\(value,gameId,\{model\}\)/);
 });
 
 test('Bốn Quân Nhà Thơm also uses chú Thơm terminology instead of machine/AI labels', () => {

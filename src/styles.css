@@ -1,4 +1,6 @@
-/* Ordered imports preserve the existing cascade. See ARCHITECTURE.md. */
+/* External font import first; tokens then feature CSS in their original cascade order. */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+@import './styles/00-design-tokens.css';
 @import './styles/01-base.css';
 @import './styles/02-assets-and-admin.css';
 @import './styles/03-shared-components.css';

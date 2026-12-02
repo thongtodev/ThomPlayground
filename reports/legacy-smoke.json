@@ -1,0 +1,50 @@
+[
+  {
+    "id": "mines",
+    "opened": true
+  },
+  {
+    "id": "mole",
+    "opened": true
+  },
+  {
+    "id": "tic",
+    "opened": true
+  },
+  {
+    "id": "reaction",
+    "opened": true
+  },
+  {
+    "id": "puzzle",
+    "opened": true
+  },
+  {
+    "id": "onet",
+    "opened": true
+  },
+  {
+    "id": "connect4",
+    "opened": true
+  },
+  {
+    "id": "simon",
+    "opened": true
+  },
+  {
+    "id": "jigsaw",
+    "opened": true
+  },
+  {
+    "id": "miner",
+    "opened": true
+  },
+  {
+    "id": "uno",
+    "opened": true
+  },
+  {
+    "id": "thom-diamond",
+    "opened": true
+  }
+]

@@ -1,3 +1,5 @@
+import {useTerminology} from '../mvc/terminology/views/TerminologyProvider.jsx';
+import {unit} from '../mvc/terminology/controller/terminologyController.js';
 import {diamondLoot,diamondStars,finalizeDiamondWin} from '../diamondScoring';
 import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import Icon from '../Icon';
@@ -6,6 +8,7 @@ import {loadDiamondImage,diamondTileData} from '../diamondCrop';
 import {gameEffect} from '../effects/GameEffects';
 import {DIAMOND_GAMEPLAY_ASSETS,DIAMOND_SPECIAL_ASSETS} from '../diamondAssets';
 import {THOM_DIAMOND_LEVELS,THOM_DIAMOND_WORLDS,SPECIAL_LABELS,createLevelState,swapAndResolve,applyBooster,applySwapBooster,loadThomDiamondProgress,saveThomDiamondProgress} from '../thomDiamondEngine';
+import StarRail from '../components/StarRail.jsx';
 
 const TILE_SRC=id=>`/thom-kim-cuong/tiles/${id}.webp`;
 const SPECIAL_OBJECTIVE_NAMES={ROCKET:'Thơm Tên Lửa',BOMB:'Thơm Bom',RAINBOW:'Thơm Cầu Vồng',PLANE:'Thơm Phi Cơ'};
@@ -131,10 +134,14 @@ function BoosterVisual({view}){
 
 const boosterNames={hammer:"Búa Thơm",swap:"Đổi chỗ",shuffle:"Xáo trộn",extra:"Thêm 5 lượt"};
 function ResultOverlay({onShowRanking,won,level,state,stars,onRetry,onMap,onNext}){
- return <div className="tkc-overlay"><section className={`tkc-result-card ${won?'won':'lost'}`}><span className="tkc-result-emoji">{won?'💎':'🫣'}</span><span className="eyebrow">Màn {level.id} · {won?'Hoàn thành':'Hết lượt'}</span><h2>{won?'Qua màn rồi, chim cá ơi!':'Hết lượt mất rồi, chim cá ơi!'}</h2><p>{won?(level.id===100?'Chặng Dưới Ánh Đèn đã hoàn thành! Cùng xem lại hành trình 100 màn nha.':'Ghép ngon lành luôn! Mình sang màn tiếp theo nha?'):'Còn chút nữa thôi! Mình thử lại màn này nha.'}</p>{won&&<div className="tkc-result-stars">{[1,2,3].map(n=><span key={n} className={n<=stars?'earned':''}>★</span>)}</div>}{won&&<div className="tkc-bonus-breakdown"><span>Điểm ghép <b>{fmt(state.baseScore??state.score)}</b></span><span>Thưởng {state.bonusMoves||0} lượt × {fmt(state.moveBonusRate||0)} <b>+{fmt(state.moveBonus||0)}</b></span><small>Lượt được cộng từ đạo cụ không tính thưởng.</small></div>}<div className="tkc-result-stats"><span><small>Tổng điểm</small><b>{fmt(state.score)}</b></span><span><small>Lượt đã dùng</small><b>{Math.max(0,level.moveLimit+(state.extraMovesGranted||0)-state.movesLeft)}</b></span></div>{state.loot?.length>0&&<p><b>Đạo cụ vừa nhận</b> · {state.loot.map(key=>boosterNames[key]).join(" + ")}</p>}<div className="tkc-result-actions">{won&&onShowRanking&&<button className="secondary-button" onClick={onShowRanking}><Icon name="trophy" size={16}/> Gửi kỷ lục</button>}{won&&<button className="primary-button" onClick={onNext}>{level.id===100?'Về bản đồ 100 màn':'Sang màn tiếp!'} <Icon name="play" size={16}/></button>}<button className={won?'secondary-button':'primary-button'} onClick={onRetry}><Icon name="rotate" size={16}/> Thử lại nha!</button><button className="text-button" onClick={onMap}>Về bản đồ</button></div></section></div>;
+ const terminology=useTerminology();
+ const dep=unit('dep',terminology);
+ return <div className="tkc-overlay"><section className={`tkc-result-card ${won?'won':'lost'}`}><span className="tkc-result-emoji">{won?'💎':'🫣'}</span><span className="eyebrow">Màn {level.id} · {won?'Hoàn thành':'Hết lượt'}</span><h2>{won?'Qua màn rồi, chim cá ơi!':'Hết lượt mất rồi, chim cá ơi!'}</h2><p>{won?(level.id===100?'Chặng Dưới Ánh Đèn đã hoàn thành! Cùng xem lại hành trình 100 màn nha.':'Ghép ngon lành luôn! Mình sang màn tiếp theo nha?'):'Còn chút nữa thôi! Mình thử lại màn này nha.'}</p>{won&&<div className="tkc-result-stars">{[1,2,3].map(n=><span key={n} className={n<=stars?'earned':''}>★</span>)}</div>}{won&&<div className="tkc-bonus-breakdown"><span>{dep.charAt(0).toLocaleUpperCase('vi-VN')+dep.slice(1)} ghép <b>{fmt(state.baseScore??state.score)}</b></span><span>Thưởng {state.bonusMoves||0} lượt × {fmt(state.moveBonusRate||0)} <b>+{fmt(state.moveBonus||0)}</b></span><small>Lượt được cộng từ đạo cụ không tính thưởng.</small></div>}<div className="tkc-result-stats"><span><small>Tổng {dep}</small><b>{fmt(state.score)}</b></span><span><small>Lượt đã dùng</small><b>{Math.max(0,level.moveLimit+(state.extraMovesGranted||0)-state.movesLeft)}</b></span></div>{state.loot?.length>0&&<p><b>Đạo cụ vừa nhận</b> · {state.loot.map(key=>boosterNames[key]).join(" + ")}</p>}<div className="tkc-result-actions">{won&&onShowRanking&&<button className="secondary-button" onClick={onShowRanking}><Icon name="trophy" size={16}/> Gửi kỷ lục</button>}{won&&<button className="primary-button" onClick={onNext}>{level.id===100?'Về bản đồ 100 màn':'Sang màn tiếp!'} <Icon name="play" size={16}/></button>}<button className={won?'secondary-button':'primary-button'} onClick={onRetry}><Icon name="rotate" size={16}/> Thử lại nha!</button><button className="text-button" onClick={onMap}>Về bản đồ</button></div></section></div>;
 }
 
 export default function ThomDiamondGame({onShowRanking,onHome,images={},onEvent,adminCrops={},practice=false,onExitPractice}){
+ const terminology=useTerminology();
+ const dep=unit('dep',terminology);
  const [progress,setProgress]=useState(()=>practice?{unlockedLevel:100,results:{},boosters:{hammer:99,swap:99,shuffle:99,extra:99}}:loadThomDiamondProgress());
  const [levelId,setLevelId]=useState(null),[state,setState]=useState(null),[paused,setPaused]=useState(false),[boosterMode,setBoosterMode]=useState(null),[swapFirst,setSwapFirst]=useState(null),[notice,setNotice]=useState('');
  const level=useMemo(()=>THOM_DIAMOND_LEVELS.find(x=>x.id===levelId),[levelId]);
@@ -234,7 +241,7 @@ export default function ThomDiamondGame({onShowRanking,onHome,images={},onEvent,
   const scores=Object.values(results);
   const result={gameId:'thom-diamond',gameName:'Thơm Lấp Lánh',variant:'level-'+id,variantLabel:'Màn '+id,
    title:'Hoàn thành màn '+id,summary:stars+' sao',eligible:true,metricKind:'score',
-   metricValue:nextState.score,metricLabel:fmt(nextState.score)+' điểm',details:{won:true,level:id,stars}};
+   metricValue:nextState.score,metricLabel:fmt(nextState.score)+' dép',details:{won:true,level:id,stars}};
   onEvent?.({type:'thom_diamond_level_win',level:id,stars,score:nextState.score,result,levelCount:scores.length,
    perfectCount:scores.filter(r=>r.stars===3).length,completed:id===100?'thom-diamond':undefined});
  },[onEvent,practice,progress]);
@@ -255,6 +262,9 @@ export default function ThomDiamondGame({onShowRanking,onHome,images={},onEvent,
     else {setSwapFirst(null);showNotice('Hai quân này không đổi chỗ được rồi. Chim cá chọn cặp khác nha!');}
     return;
    }
+   if(boosterMode==='hammer'&&state.board[to]?.piece?.prop){
+    showNotice('Búa không thể phá micro. Chim cá đưa micro xuống cửa thoát nha!');return;
+   }
    const updated=applyBooster(state,boosterMode,to,level);if(updated!==state){playBooster(updated,boosterMode,[to]);}
    else showNotice('Ô này không dùng búa được rồi, chim cá chọn ô khác nha!');
    return;
@@ -274,6 +284,10 @@ export default function ThomDiamondGame({onShowRanking,onHome,images={},onEvent,
  const onCellPointerCancel=()=>{dragStart.current=null;};
  const useBooster=type=>{
   if(!state||paused||busyRef.current||state.phase!=='playing')return;
+  if(boosterMode===type){
+   setBoosterMode(null);setSwapFirst(null);dragStart.current=null;
+   setState(s=>({...s,selected:null}));clearNotice();return;
+  }
   if((state.boosters?.[type]||0)<=0){showNotice('Món này hết rồi, chim cá thử món khác nha!');return;}
   if(type==='extra'){const updated=applyBooster(state,type,null,level);playBooster(updated,type);return;}
   if(type==='shuffle'){const updated=applyBooster(state,type,null,level);playBooster(updated,type,Array.from({length:49},(_,i)=>i));return;}
@@ -291,9 +305,9 @@ export default function ThomDiamondGame({onShowRanking,onHome,images={},onEvent,
  const objectivesDone=visibleObjectives.every(o=>o.current>=o.target);
  const scoreForTwo=Number(level.score2)||0,scoreForThree=Number(level.score3)||0;
  const milestones=[
-  {label:'1 sao',caption:'0 điểm',reached:true,position:0},
-  {label:'2 sao',caption:`${fmt(scoreForTwo)} điểm`,reached:visibleScore>=scoreForTwo,position:scoreForTwo/Math.max(1,scoreForThree)*100},
-  {label:'3 sao',caption:`${fmt(scoreForThree)} điểm`,reached:visibleScore>=scoreForThree,position:100}
+  {label:'1 sao',caption:`0 ${dep}`,reached:true,position:0},
+  {label:'2 sao',caption:`${fmt(scoreForTwo)} ${dep}`,reached:visibleScore>=scoreForTwo,position:scoreForTwo/Math.max(1,scoreForThree)*100},
+  {label:'3 sao',caption:`${fmt(scoreForThree)} ${dep}`,reached:visibleScore>=scoreForThree,position:100}
  ];
  const starProgress=Math.min(100,Math.max(0,visibleScore/Math.max(1,scoreForThree)*100));
  const fxIndices=new Set(view?.indices||[]);
@@ -309,15 +323,9 @@ export default function ThomDiamondGame({onShowRanking,onHome,images={},onEvent,
   {practiceBanner}
   <div className="tkc-game-top"><button className="back-link" onClick={toMap}>← Về bản đồ</button><div className="tkc-game-brand"><Icon name="gem"/> THƠM LẤP LÁNH</div><button className="tkc-pause-button" onClick={()=>setPaused(true)} disabled={state.phase!=='playing'||busy}><Icon name="pause" size={16}/> Tạm dừng</button></div>
   <header className="tkc-level-header"><div><span className="eyebrow">CHẶNG {level.world} · {level.worldName} {level.kind==='Boss'?'· BOSS':''}</span><h1>Màn {level.id}</h1></div><div className="tkc-level-number-badge">{level.id}<small>/100</small></div></header>
-  <section className="tkc-live-panel" aria-label="Tiến độ, điểm và sao của màn chơi">
-   <div className="tkc-slim-stats"><span>Lượt còn <b>{state.movesLeft}</b></span><span>Điểm hiện tại <b>{fmt(visibleScore)}</b></span></div>
-   <div className="tkc-star-rail">
-    <div className="tkc-score-track" role="progressbar" aria-label="Tiến độ điểm và sao dự kiến" aria-valuenow={Math.round(starProgress)} aria-valuemin={0} aria-valuemax={100} aria-valuetext={`${fmt(visibleScore)} điểm; ${starsFor(level,visibleScore)} sao dự kiến nếu qua màn`}><span className="tkc-score-track-fill" style={{width:`${starProgress}%`}}/></div>
-    {milestones.map((m,i)=><div key={m.label} className={`tkc-rail-milestone ${m.reached?'reached':''}`} style={{left:`${m.position}%`}} title={`${m.label}: ${m.caption} · Dự kiến nếu qua màn`}>
-     <svg className="tkc-score-star" viewBox="0 0 100 100" role="img" aria-label={`${m.label}: ${m.reached?'Đủ điểm, nhận khi qua màn':m.caption}`}><path d="M50 5 64 33 95 38 73 60 78 92 50 77 22 92 27 60 5 38 36 33Z"/></svg>
-     <small>{m.caption}</small>
-    </div>)}
-   </div>
+  <section className="tkc-live-panel" aria-label={`Tiến độ, ${dep} và sao của màn chơi`}>
+   <div className="tkc-slim-stats"><span>Lượt còn <b>{state.movesLeft}</b></span><span>{dep.charAt(0).toLocaleUpperCase('vi-VN')+dep.slice(1)} hiện tại <b>{fmt(visibleScore)}</b></span></div>
+   <StarRail progress={starProgress} label={`Tiến độ ${dep} và sao dự kiến`} valueText={`${fmt(visibleScore)} ${dep}; ${starsFor(level,visibleScore)} sao dự kiến nếu qua màn`} milestones={milestones.map(m=>({...m,title:`${m.label}: ${m.caption} · Dự kiến nếu qua màn`,ariaLabel:`${m.label}: ${m.reached?`Đủ ${dep}, nhận khi qua màn`:m.caption}`}))}/>
    <p className="tkc-rail-note">Sao dự kiến · Qua màn nhận ít nhất 1 sao + thưởng lượt dư.</p>
   </section>
   <section className="tkc-objectives" aria-label="Nhiệm vụ màn chơi">{visibleObjectives.map((o,i)=>{const tileId=objectiveTileId(o);const done=o.current>=o.target;const percent=o.target?Math.min(100,Math.round(o.current/o.target*100)):100;return <div key={`${o.type}-${o.order}-${i}`} className={`tkc-objective-card ${done?'complete':''} ${o.type==='COLLECT'?'collect':''}`}>

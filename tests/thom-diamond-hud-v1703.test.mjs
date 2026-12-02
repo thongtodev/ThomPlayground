@@ -2,12 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
-const game = read('src/games/ThomDiamondGame.jsx');
+// The star rail markup lives in the shared component used by Thơm Lấp Lánh and Piano.
+const game = read('src/games/ThomDiamondGame.jsx') + read('src/components/StarRail.jsx');
 const css = read('src/styles/16-thom-diamond.css');
 
 test('live HUD shows moves, current score, objective percentage, and all three star conditions',()=>{
  assert.match(game,/className="tkc-live-panel"/);
- assert.match(game,/Điểm hiện tại/);
+ assert.match(game,/dep\.charAt\(0\)/);
+ assert.match(game,/unit\('dep',terminology\)/);
  assert.match(game,/Lượt còn/);
  assert.match(game,/objectivePercent/);
  assert.match(game,/scoreForTwo=Number\(level\.score2\)/);
