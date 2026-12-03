@@ -13,7 +13,7 @@ if (!isMainThread) {
   const { processMp3 } = await import('./pipeline.mjs');
   try {
     parentPort.postMessage({ stage: 'generating' });
-    const r = await processMp3(await readFile(workerData.path), { expectId: workerData.h });
+    const r = await processMp3(await readFile(workerData.path), { expectId: workerData.h, cacheDir: workerData.cacheDir });
     parentPort.postMessage({ stage: 'validating' });
     parentPort.postMessage({ result: r });
   } catch (e) {
@@ -58,7 +58,7 @@ if (!isMainThread) {
         throw Error('Hash mismatch');
       }
       await writeFile(path, bytes);
-      worker = new Worker(new URL(import.meta.url), { workerData: { path, h } });
+      worker = new Worker(new URL(import.meta.url), { workerData: { path, h, cacheDir: process.env.PIANO_CACHE_DIR } });
       const result = await new Promise((resolve, reject) => {
         let order = Promise.resolve();
         worker.on('message', (m) => {
@@ -98,7 +98,9 @@ if (!isMainThread) {
       await rm(dir, { recursive: true, force: true });
     }
   }
-  const once = process.argv.includes('--once');
+  // --once: one job then exit. --drain: work until the queue is empty, then exit.
+  const once = process.argv.includes('--once'),
+    drain = process.argv.includes('--drain');
   do {
     try {
       const [job] = await rpc('claim', {});
@@ -110,6 +112,7 @@ if (!isMainThread) {
       if (once) throw e;
       console.error(e.message);
     }
+    if (drain) break;
     if (!once) await sleep(4000);
   } while (!once);
 }
