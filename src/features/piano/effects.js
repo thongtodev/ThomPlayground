@@ -71,6 +71,15 @@ export function createEffects({ reduced = false } = {}) {
       lanes.push({ lane, born: now, life: 320, color: GRADE_COLORS.Miss });
       texts.push({ text: 'Thả sớm', x: lane * m.lane + m.lane / 2, y: m.hitY - m.head * 0.9, born: now, life: 900, color: GRADE_COLORS.Miss, size: m.lane * 0.16 });
     },
+    /** Several Wrong taps in a row: a heart is lost. */
+    spam(lane, m, now) {
+      lanes.push({ lane, born: now, life: 420, color: GRADE_COLORS.Miss });
+      texts.push({ text: 'Bấm loạn!', x: m.w / 2, y: m.hitY - m.head * 1.2, born: now, life: 900, color: GRADE_COLORS.Miss, size: m.lane * 0.2 });
+      if (!reduced) {
+        shakeUntil = now + 180;
+        shakePower = Math.max(2, m.lane * 0.04);
+      }
+    },
     /** A tap on the wrong key (empty board or not the lowest key): the lane blinks red. */
     wrong(lane, now) {
       lanes.push({ lane, born: now, life: 220, color: GRADE_COLORS.Miss });

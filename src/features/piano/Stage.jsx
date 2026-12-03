@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { PianoRun } from './engine.js';
 import { thresholdsOf, tierName } from './stars.js';
 import StarRail from '../../components/StarRail.jsx';
-import { boardMetrics, tileBounds as bounds, insideTile, laneGaps, offscreenMs } from './tiles.js';
+import { boardMetrics, tileBounds as bounds, insideTile, laneGaps } from './tiles.js';
 import { leadInMs } from './verses.js';
 import { slideLaneAt } from '../../../audio-worker/chart.mjs';
 import { createEffects } from './effects.js';
@@ -75,7 +75,6 @@ export default function Stage({ song, map, ctx, buffer, onFinish, onBack, onHome
       tileBounds = (n, t, m) => bounds(n, t, m, gaps.get(n.id)),
       lead = Math.max(leadInMs(map), intro ? INTRO_MS : 0);
     // Tiles are tappable from the moment they appear until they fall off the board.
-    run.early = Math.max(run.window, map.approachMs);
     let source = null,
       raf = 0,
       active = false,
@@ -236,7 +235,6 @@ export default function Stage({ song, map, ctx, buffer, onFinish, onBack, onHome
       g.clearRect(0, 0, w, h);
       const shake = frozen ? 0 : fx.offset(wall);
       if (shake) g.translate(shake, 0);
-      run.late = Math.max(run.window, offscreenMs(m));
       // Board: soft sky gradient with thin white lane lines.
       g.fillStyle = tileGradient(0, h, COLORS.skyTop, COLORS.skyBottom);
       g.fillRect(-10, 0, w + 20, h);
@@ -423,8 +421,14 @@ export default function Stage({ song, map, ctx, buffer, onFinish, onBack, onHome
       }
       // A tap on an empty part of the board, or on a key above one that is still
       // waiting: Wrong (−25 and the combo breaks).
-      run.stray(t);
+      const spam = run.stray(t);
       fx.wrong(lane, performance.now());
+      // Random tapping: a burst of Wrong taps costs a heart.
+      if (spam && lives) {
+        heartsLost++;
+        fx.spam(lane, metrics, performance.now());
+        if (heartsLost >= lives) outOfHearts = true;
+      }
     }
     function up(id) {
       if (!owners.has(id)) return;

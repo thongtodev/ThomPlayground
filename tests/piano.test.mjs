@@ -207,23 +207,33 @@ test('lead-in: verses that start singing at once get a get-ready fall; long intr
   assert.equal(leadInMs({ approachMs: 2000, notes: [tap(1, 0, 15000)] }), 0);
 });
 
-test('keys can be tapped while on screen: Bad when early or late, Miss only after leaving the board', () => {
+test('keys are judged only within ±150 ms: a tap earlier is Wrong, a key past the window is Miss', () => {
   const map = { hitWindowMs: 150, earlyMs: 2000, lateMs: 600, notes: [tap(1, 0, 5000), tap(2, 1, 5300), tap(3, 2, 5600), hold(4, 3, 5900, 1000)] };
   const run = new PianoRun(map);
-  assert.equal(run.press(0, 2900), false); // not on screen yet
-  assert.equal(run.press(0, 3500), 'hit'); // visible, far from the beat
+  assert.equal(run.press(0, 3500), false); // on screen but far from the beat: not a hit (Stage counts it Wrong)
+  assert.equal(run.press(0, 4840), false); // 160 ms early
+  assert.equal(run.press(0, 4860), 'hit'); // 140 ms early: Bad
   assert.equal(run.grades.get(1), 'Bad');
   assert.equal(run.press(1, 5310), 'hit');
   assert.equal(run.grades.get(2), 'Perfect');
-  run.advance(6150); // still on the board: no Miss yet
+  run.advance(5749); // 149 ms after the beat: still waiting
   assert.equal(run.counts.Miss, 0);
-  assert.equal(run.press(2, 6150), 'hit');
-  assert.equal(run.grades.get(3), 'Bad');
+  run.advance(5751); // past the window: Miss at once, no more tapping
+  assert.equal(run.counts.Miss, 1);
+  assert.equal(run.press(2, 5760), false);
   const late = new PianoRun(map);
-  late.advance(5599);
-  assert.equal(late.counts.Miss, 0);
-  late.advance(6501);
+  late.advance(6051);
   assert.equal(late.counts.Miss, 6); // 3 taps + hold start + 2 checkpoints
+});
+
+test('random tapping: 3 Wrong taps within a second cost a heart', async () => {
+  const { SPAM_WRONGS, SPAM_MS } = await import('../src/features/piano/engine.js');
+  assert.deepEqual([SPAM_WRONGS, SPAM_MS], [3, 1000]);
+  const run = new PianoRun({ hitWindowMs: 150, notes: [tap(1, 0, 5000)] });
+  assert.deepEqual([run.stray(100), run.stray(400), run.stray(900)], [false, false, true]);
+  assert.deepEqual([run.stray(1000), run.stray(1300)], [false, false], 'counting starts again after a heart');
+  assert.equal(run.stray(2400), false, 'slow mistakes are only Wrong');
+  assert.equal(run.counts.Wrong, 6);
 });
 
 test('a Double or Triple scores only when every key is pressed together', () => {

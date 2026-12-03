@@ -12,6 +12,9 @@ import { checkpointTimes, chartUnits, slideLaneAt, SUSTAINED } from '../../../au
 
 export const POINTS = { Perfect: 100, Good: 70, Bad: 30, Miss: 0 };
 export const WRONG_PENALTY = 25;
+// Tapping at random: this many Wrong taps within SPAM_MS cost one heart.
+export const SPAM_WRONGS = 3;
+export const SPAM_MS = 1000;
 export const GRADES = ['Perfect', 'Good', 'Bad', 'Miss'];
 const SLIDE_TOLERANCE = 0.8; // lanes between the finger and the slide path
 
@@ -27,11 +30,12 @@ export class PianoRun {
   constructor(map) {
     this.map = map;
     this.window = map.hitWindowMs || 150;
-    // A key can be tapped as soon as it is on screen (earlyMs before its beat)
-    // and until it leaves the bottom (lateMs after). Outside the timing window
-    // such a tap scores Bad. Defaults: the timing window only.
-    this.early = Math.max(this.window, map.earlyMs || 0);
-    this.late = Math.max(this.window, map.lateMs || 0);
+    // A key is judged only within the timing window around its beat. A tap
+    // earlier is a Wrong tap (the key keeps waiting); a key not tapped by the
+    // end of the window is a Miss.
+    this.early = this.window;
+    this.late = this.window;
+    this.wrongBurst = []; // times of recent Wrong taps (spam check)
     this.lanes = Array.from({ length: 4 }, (_, i) => map.notes.filter((n) => n.lane === i));
     // Chords: note id -> every note of its beat (only for beats of 2+ keys).
     this.chordOf = new Map();
@@ -250,6 +254,12 @@ export class PianoRun {
     this.combo = 0;
     this.feedback = 'Wrong';
     this.feedbackAt = t;
+    // Returns true when this tap completes a burst of Wrong taps (costs a heart).
+    this.wrongBurst = this.wrongBurst.filter((x) => t - x < SPAM_MS);
+    this.wrongBurst.push(t);
+    if (this.wrongBurst.length < SPAM_WRONGS) return false;
+    this.wrongBurst = [];
+    return true;
   }
   result() {
     const c = this.counts,
