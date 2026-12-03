@@ -10,11 +10,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { Worker } from 'node:worker_threads';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { validateChart, finalizeChart, SCHEMA_VERSION } from '../audio-worker/chart.mjs';
 import { validateSections } from '../src/features/piano/sections.js';
 
 const ROOT = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
+// Loaded at run time from disk: Vite bundles this config, and the worker's own
+// packages (mpg123-decoder, onnxruntime-web) live only in audio-worker/node_modules.
+const workerModule = (name) => import(pathToFileURL(path.join(ROOT, 'audio-worker', name)).href);
 const LIB = path.join(ROOT, 'public', 'piano');
 const CACHE = path.join(ROOT, 'audio-worker', '.cache');
 const PREFIX = '/__piano-admin/';
@@ -79,7 +82,7 @@ function runGenerator(file) {
 }
 
 async function regenerate(id, file, entryOverride) {
-  const { applyResult } = await import('../audio-worker/import.mjs');
+  const { applyResult } = await workerModule('import.mjs');
   jobs.set(id, { state: 'running', started: Date.now() });
   try {
     const result = await runGenerator(file);
@@ -131,7 +134,7 @@ async function handle(req, res, url) {
     fs.writeFileSync(tmp, bytes);
     const name = decodeURIComponent(String(req.headers['x-filename'] || 'upload.mp3'));
     try {
-      const { digest } = await import('../audio-worker/decode.mjs');
+      const { digest } = await workerModule('decode.mjs');
       const id = digest(bytes);
       if (loadCatalog().some((s) => s.id === id)) throw httpError(409, 'Bài này đã có trong thư viện');
       const r = await regenerate(id, tmp, { title: name.replace(/\.mp3$/i, ''), visible: true });
