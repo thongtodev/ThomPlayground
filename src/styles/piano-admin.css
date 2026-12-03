@@ -1,7 +1,9 @@
 /* JGKiD Piano Tiles · Admin library and beatmap editor */
 .piano-admin { color: var(--ds-text); }
 .piano-admin .piano-hint { color: #d6cfe0; font-size: 13px; }
-.piano-admin-tools { display: grid; gap: 8px; margin: 10px 0; }
+.piano-admin-tools { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; margin: 12px 0; }
+.piano-admin-tools .piano-chips { grid-column: 1 / -1; grid-row: 2; }
+@media (max-width: 560px) { .piano-admin-tools { grid-template-columns: 1fr; } .piano-admin-tools .piano-chips { grid-row: auto; } }
 .piano-admin-tools input[type='search'] { width: 100%; box-sizing: border-box; }
 .piano-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .piano-chips button[aria-pressed='true'] { background: var(--ds-focus); color: var(--ds-ink); }
@@ -32,4 +34,6 @@
 .piano-admin button, .piano-admin input, .piano-admin select { font: inherit; min-height: 40px; border-radius: 10px; border: 1px solid var(--ds-border); background: var(--ds-surface); color: var(--ds-text); padding: 6px 10px; max-width: 100%; }
 .piano-admin button:disabled { opacity: .55; }
 .piano-admin .piano-primary { background: var(--ds-focus); color: var(--ds-ink); font-weight: 700; }
-.piano-upload { display: inline-grid; gap: 4px; }
+.piano-admin .piano-upload { min-height: 44px; white-space: nowrap; cursor: pointer; }
+.piano-admin .piano-upload input { display: none; }
+.piano-admin-tools input[type='search'] { min-height: 44px; }

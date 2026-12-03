@@ -1,13 +1,8 @@
-import PianoAdmin from './admin/views/PianoAdmin.jsx';
 import {GAMES} from './games/catalog.js';
-import TerminologyAdmin from './mvc/terminology/views/TerminologyAdmin.jsx';
 import {randomId} from './uuid';
-import UnoAdminAssets from './uno/AdminAssets';
-import ThomDiamondAdmin from './ThomDiamondAdmin';
 import {exportSupabaseBackup} from './backup';
-import React,{useEffect,useMemo,useRef,useState} from 'react';
+import React,{Suspense,lazy,useEffect,useMemo,useRef,useState} from 'react';
 import {ASSET_SLOTS,CLOUD,loadAssets,loadGallery,loadAssignments,loadAssignmentTransforms,saveAssignment,uploadImage,updateImageCategory,deleteImage,signIn,signOut,validSession,verifyAdmin} from './assetStore';
-import CropEditor from './CropEditor';
 import CropModal from './CropModal';
 import GameAlbumEditor from './GameAlbumEditor';
 import {GALLERY_CATEGORIES,categoryForTab,filterGalleryByScope,groupGalleryByCategory} from './galleryCategories';
@@ -17,6 +12,15 @@ import {ADMIN_SECTIONS as SECTIONS,assetSlotTab as slotGroup,isAssetSection,getA
 import SchemaSettingsForm from './admin/views/SchemaSettingsForm.jsx';
 import AchievementEditor from './admin/views/AchievementEditor.jsx';
 import GameAvailabilityEditor from './admin/views/GameAvailabilityEditor.jsx';
+import './styles/admin-shell.css';
+// Panels used by one tab only: loaded on demand, so opening Admin stays light.
+const PianoAdmin=lazy(()=>import('./admin/views/PianoAdmin.jsx'));
+const TerminologyAdmin=lazy(()=>import('./mvc/terminology/views/TerminologyAdmin.jsx'));
+const UnoAdminAssets=lazy(()=>import('./uno/AdminAssets'));
+const ThomDiamondAdmin=lazy(()=>import('./ThomDiamondAdmin'));
+const CropEditor=lazy(()=>import('./CropEditor'));
+const TAB_KEY='admin-tab';
+const NAV_GROUPS=[['Cài đặt chung',SECTIONS.filter(t=>!t.gameId)],['Trò chơi',SECTIONS.filter(t=>t.gameId)]];
 
 const uid=()=>randomId();
 const CUTOUT_SLOTS = new Set(['mole','mole-bomb','miner-character','miner-slipper','miner-pair','miner-gold','miner-mic','miner-rock','miner-boulder','miner-clock','miner-magnet','miner-boost']);
@@ -29,11 +33,13 @@ export default function Admin({onHome,onUpdated,onDiamondTest}){
  async function exportBackup(){if(exportBusy.current)return;exportBusy.current=true;setExporting(true);setError('');setNotice('');try{const result=await exportSupabaseBackup(setBackupStatus);setNotice(`Đã tạo bản sao lưu: ${result.rows} bản ghi và ${result.images} ảnh. Kiểm tra tệp tải xuống của trình duyệt.`);}catch(e){setError(e.message);}finally{exportBusy.current=false;setExporting(false);setBackupStatus('');}}
  const [session,setSession]=useState(()=>validSession());
  const [email,setEmail]=useState(''),[password,setPassword]=useState('');
- const [tab,setTab]=useState('Quản lý game'),[gallery,setGallery]=useState([]),[assignments,setAssignments]=useState({}),[transforms,setTransforms]=useState({}),[preview,setPreview]=useState({}),[config,setConfig]=useState(null);
+ const [tab,setTab]=useState(()=>{const saved=sessionStorage.getItem(TAB_KEY);return SECTIONS.some(t=>t.id===saved)?saved:'Quản lý game';}),[gallery,setGallery]=useState([]),[assignments,setAssignments]=useState({}),[transforms,setTransforms]=useState({}),[preview,setPreview]=useState({}),[config,setConfig]=useState(null);
  const [cropImage,setCropImage]=useState(null),[chosenImage,setChosenImage]=useState(null),[galleryFilter,setGalleryFilter]=useState('all'),[galleryScope,setGalleryScope]=useState('current');
- const [slot,setSlot]=useState('hero'),[busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[error,setError]=useState(''),[bulkSelectedIds,setBulkSelectedIds]=useState([]);
+ const [slot,setSlot]=useState(()=>ASSET_SLOTS.find(s=>slotGroup(s.id)===tab)?.id||'hero'),[busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[error,setError]=useState(''),[bulkSelectedIds,setBulkSelectedIds]=useState([]);
  useEffect(()=>{if(!CLOUD)return;let active=true;verifyAdmin().then(ok=>{if(active)setAuth(ok?'ok':'login');});return()=>{active=false;};},[session]);
  useEffect(()=>{if(chosenImage&&!cropImage)choiceRef.current?.scrollIntoView({behavior:'smooth',block:'center'});},[chosenImage,cropImage]);
+ // Keep the chosen entry visible in the (scrollable) navigation strip.
+ useEffect(()=>{const nav=document.querySelector('.admin-shell .admin-game-nav'),item=nav?.querySelector('.selected');if(!item)return;const n=nav.getBoundingClientRect(),i=item.getBoundingClientRect();if(i.left<n.left||i.right>n.right)nav.scrollLeft+=i.left-n.left-(n.width-i.width)/2;if(i.top<n.top||i.bottom>n.bottom)nav.scrollTop+=i.top-n.top-(n.height-i.height)/2;},[tab,auth]);
  const slots=useMemo(()=>ASSET_SLOTS.filter(s=>slotGroup(s.id)===tab),[tab]);
  const current=gallery.find(x=>x.id===assignments[slot])||(slot.startsWith('icon-')?null:gallery.find(x=>x.id==='default-thom'));
  const selected=ASSET_SLOTS.find(x=>x.id===slot);
@@ -76,18 +82,19 @@ export default function Admin({onHome,onUpdated,onDiamondTest}){
  async function login(e){e.preventDefault();setBusy(true);setError('');try{const s=await signIn(email,password);setSession(s);setAuth('ok');setPassword('');}catch(e){setError(e.message);}finally{setBusy(false);}}
  const upload=e=>{const fs=Array.from(e.target.files||[]);e.target.value='';if(fs.length){const category=categoryForTab(tab);run(async()=>{for(const f of fs)await uploadImage(f,category);},`Đã tải lên ${fs.length} ảnh vào mục ${tab}.`);}};
  const remove=im=>{const usages=usagesOf(im);if(usages.length){setError(`Ảnh đang được dùng tại: ${usages.join('; ')}. Hãy thay ảnh tại các mục này trước khi xóa.`);return;}if(window.confirm(`Xóa ảnh “${im.name}”?`))run(async()=>{await deleteImage(im.id);if(chosenImage?.id===im.id)setChosenImage(null);},'Đã xóa ảnh.');};
- const chooseTab=t=>{setTab(t);setSlot(ASSET_SLOTS.find(s=>slotGroup(s.id)===t)?.id||'hero');setGalleryScope('current');setGalleryFilter('all');setBulkSelectedIds([]);setCropImage(null);setChosenImage(null);setError('');setNotice('');};
+ const chooseTab=t=>{setTab(t);sessionStorage.setItem(TAB_KEY,t);const content=document.querySelector('.admin-content');if(content&&content.getBoundingClientRect().top<0)content.scrollIntoView({block:'start',behavior:'smooth'});setSlot(ASSET_SLOTS.find(s=>slotGroup(s.id)===t)?.id||'hero');setGalleryScope('current');setGalleryFilter('all');setBulkSelectedIds([]);setCropImage(null);setChosenImage(null);setError('');setNotice('');};
  const chooseSlot=id=>{setSlot(id);setCropImage(null);setChosenImage(null);};
  const keepOriginal=()=>{if(!chosenImage)return;const im=chosenImage;run(async()=>{await saveAssignment(slot,im.id);setChosenImage(null);},'Đã dùng ảnh gốc, không tạo ảnh mới.');};
  if(auth==='checking')return <main className="admin-page"><p className="admin-loading">Đang tải quản trị…</p></main>;
  if(auth==='disabled')return <main className="admin-page"><button className="back-link" onClick={onHome}>Trang chủ</button><section className="admin-login"><h1>Đăng nhập quản trị</h1><p>Chưa kết nối được hệ thống quản trị. Vui lòng liên hệ người quản lý website.</p></section></main>;
  if(auth==='login')return <main className="admin-page"><button className="back-link" onClick={onHome}>Trang chủ</button><section className="admin-login"><div className="admin-logo"><Icon name="settings" size={30}/></div><h1>Đăng nhập quản trị</h1><form onSubmit={login}><label>Email<input type="email" required value={email} onChange={e=>setEmail(e.target.value)}/></label><label>Mật khẩu<input type="password" required value={password} onChange={e=>setPassword(e.target.value)}/></label><button className="primary-button" disabled={busy}>Đăng nhập</button></form>{error&&<p className="admin-error" role="alert">{error}</p>}</section></main>;
  return <main className="admin-page"><div className="admin-topline"><button className="back-link" onClick={onHome}>Về trang chủ</button>{CLOUD&&<button className="admin-logout" onClick={()=>{signOut();setSession(null);setAuth('login');}}>Đăng xuất</button>}</div><div className="admin-heading"><div><div className="eyebrow">THƠM MINI GAME HUB</div><h1>Quản lý nội dung <Icon name="settings" size={24}/></h1><p>Chọn từng trò chơi để quản lý ảnh, icon và nội dung tương ứng.</p></div></div>
- {CLOUD&&<section className="admin-feature-section"><h2>Sao lưu dữ liệu</h2><p>Tải dữ liệu ứng dụng và toàn bộ ảnh trong game-images thành một tệp JSON. Không gồm tài khoản đăng nhập, mật khẩu hoặc tiến độ trên thiết bị. Hạn chế chỉnh sửa ảnh trong lúc xuất.</p><button type="button" className="secondary-button" disabled={busy||exporting} onClick={exportBackup}>{exporting?'Đang xuất…':'Xuất bản sao lưu'}</button>{backupStatus&&<p role="status">{backupStatus}</p>}</section>}
- <nav className="admin-game-nav" aria-label="Chọn trò chơi hoặc khu vực quản lý">{SECTIONS.map(t=><button type="button" aria-current={tab===t.id?'page':undefined} className={`admin-game-nav-item ${tab===t.id?'selected':''}`} key={t.id} onClick={()=>chooseTab(t.id)}><span className="admin-game-nav-icon"><Icon name={t.icon} size={19}/></span><span>{t.label}</span></button>)}</nav>
+ <div className="admin-shell"><nav className="admin-game-nav" aria-label="Chọn trò chơi hoặc khu vực quản lý">{NAV_GROUPS.map(([label,items])=><div className="admin-nav-group" key={label}><span className="admin-nav-label">{label}</span>{items.map(t=><button type="button" aria-current={tab===t.id?'page':undefined} className={`admin-game-nav-item ${tab===t.id?'selected':''}`} key={t.id} onClick={()=>chooseTab(t.id)}><span className="admin-game-nav-icon"><Icon name={t.icon} size={19}/></span><span>{t.label}</span></button>)}</div>)}</nav>
+ <div className="admin-content">
  <div className="admin-section-heading"><div><span className="eyebrow">KHU VỰC QUẢN LÝ</span><h2>{tab}</h2><p>{SECTIONS.find(x=>x.id===tab)?.desc}</p></div>{isAssets&&<span className="admin-slot-count">{slots.length} vị trí tùy chỉnh</span>}</div>
- {error&&<p className="admin-error" role="alert">{error}</p>}{notice&&<p className="admin-success" role="status"><Icon name="check" size={15}/> {notice}</p>}
+ {error&&<p className="admin-error" role="alert">{error}</p>}{notice&&<p className="admin-success" role="status"><Icon name="check" size={15}/> {notice}</p>}<Suspense fallback={<p className="admin-loading" role="status">Đang mở mục quản lý…</p>}>
  {tab==='Thuật ngữ & đơn vị'&&config&&<TerminologyAdmin value={config.terminology} busy={busy} onSave={next=>run(()=>saveGameSetting('terminology',next),'Đã lưu thuật ngữ chung.')} />}
+ {tab==='Quản lý game'&&CLOUD&&<section className="admin-feature-section"><h2>Sao lưu dữ liệu</h2><p>Tải dữ liệu ứng dụng và toàn bộ ảnh trong game-images thành một tệp JSON. Không gồm tài khoản đăng nhập, mật khẩu hoặc tiến độ trên thiết bị. Hạn chế chỉnh sửa ảnh trong lúc xuất.</p><button type="button" className="secondary-button" disabled={busy||exporting} onClick={exportBackup}>{exporting?'Đang xuất…':'Xuất bản sao lưu'}</button>{backupStatus&&<p role="status">{backupStatus}</p>}</section>}
  {tab==='Quản lý game'&&config&&<GameAvailabilityEditor availability={config.gameAvailability} busy={busy} onToggle={(id,enabled)=>{const game=GAMES.find(g=>g.id===id);if(!game)return;const next={...config.gameAvailability,[id]:enabled};run(()=>saveGameSetting('gameAvailability',next),enabled?`Đã bật ${game.name}.`:`Đã tắt ${game.name}.`);}}/>}
  {['Thơm Lấp Lánh','JGKiD UNO ASSETS'].includes(tab)&&<button className="secondary-button" onClick={()=>{chooseSlot(tab==='Thơm Lấp Lánh'?'card-thom-diamond':'card-uno');const group=document.querySelector('.admin-slot-group');if(group)group.open=true;document.querySelector('.admin-layout')?.scrollIntoView({behavior:'smooth',block:'start'});}}>Đổi ảnh đại diện trang chủ</button>}
  {tab==='Thơm Lấp Lánh'&&<section className="admin-feature-section"><h2>Chơi thử dành cho admin</h2><p>Mở đủ 100 màn, không ghi dép, sao, thành tựu hoặc trừ đạo cụ thật.</p><button className="primary-button" disabled={busy} onClick={()=>run(onDiamondTest,'Đã mở chế độ thử.')}>Mở 100 màn để thử</button></section>}
@@ -107,6 +114,6 @@ export default function Admin({onHome,onUpdated,onDiamondTest}){
  </section></div>}
  {tab==='Thành tựu'&&config&&<AchievementEditor rewards={config.rewards} busy={busy} createId={uid} onChange={next=>setConfig(c=>({...c,rewards:next}))} onSave={next=>run(()=>saveGameSetting('rewards',next),'Đã lưu các thành tựu.')} onReset={defaults=>setConfig(c=>({...c,rewards:mergeConfig({...c,rewards:defaults}).rewards}))}/>}
  {tab==='Thơm Radio'&&config&&<SchemaSettingsForm settingKey="radio" value={config.radio} busy={busy} onChange={next=>setConfig(c=>({...c,radio:next}))} onSave={next=>run(()=>saveGameSetting('radio',next),'Đã lưu Thơm Radio.')}/>}
-
+ </Suspense></div></div>
  </main>;
 }

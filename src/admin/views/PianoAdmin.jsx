@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import Icon from '../../Icon.jsx';
 import PianoSettings from './PianoSettings.jsx';
 import PianoWorkbench from './piano/PianoWorkbench.jsx';
 import { servingAdmin } from '../../features/piano/adminRepository.js';
@@ -130,8 +131,8 @@ export default function PianoAdmin() {
             </button>
           ))}
         </div>
-        <label className="piano-upload">
-          Thêm MP3
+        <label className={'admin-upload piano-upload' + (uploading ? ' disabled' : '')}>
+          <Icon name="upload" size={16} /> {uploading ? 'Đang tải lên…' : 'Thêm MP3'}
           <input
             type="file"
             accept=".mp3,audio/mpeg"
