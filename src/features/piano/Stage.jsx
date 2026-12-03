@@ -403,7 +403,7 @@ export default function Stage({ song, map, ctx, buffer, onFinish, onBack, onHome
       // the resume pre-roll redraws it higher up) takes a touch anywhere in its lane.
       const valid =
         target &&
-        (!point || run.holds.has(lane) || insideTile(tileBounds(target, t, metrics), point.x, point.y, metrics.head * 0.35));
+        (!point || (run.holds.has(lane) && !run.holds.get(lane).broken) || insideTile(tileBounds(target, t, metrics), point.x, point.y, metrics.head * 0.35));
       // Finger position in lanes (float) so slides can follow it.
       const x = point ? point.x / metrics.lane - 0.5 : lane;
       let hit = valid && run.press(lane, t, id, x);

@@ -120,6 +120,13 @@ test('pause in the middle of a hold: checkpoints wait, the hold can be re-grabbe
   assert.equal(run.press(0, 1420), 'regrab');
   run.advance(2100);
   assert.equal(run.counts.Perfect, 3);
+  // Let go by the player (not a pause): the hold is over, pressing again is not a re-grab.
+  const letGo = new PianoRun({ hitWindowMs: 150, notes: [hold(1, 0, 1000, 1000)] });
+  letGo.press(0, 1000);
+  letGo.release(0, 1200);
+  assert.equal(letGo.press(0, 1300), false);
+  letGo.advance(2100);
+  assert.deepEqual([letGo.counts.Perfect, letGo.counts.Miss], [1, 2]);
   const lost = new PianoRun({ hitWindowMs: 150, notes: [hold(1, 0, 1000, 1000)] });
   lost.press(0, 1000);
   lost.suspend();
@@ -149,6 +156,14 @@ test('slides: the finger must follow the path from the start lane to the target 
   assert.equal(keys.press(2, 1900), 'slide');
   keys.advance(2000);
   assert.deepEqual([keys.counts.Perfect, keys.counts.Wrong], [3, 0]);
+  // A slide whose checkpoint was lost cannot be joined again.
+  const left = new PianoRun({ hitWindowMs: 150, notes: [slide(1, 0, 2, 1000, 1500)] });
+  left.press(0, 1000, 'p1', 0);
+  left.release(0, 1100, 'p1');
+  left.advance(1600); // first checkpoint lost
+  assert.equal(left.press(1, 1700, 'p2', 1), false);
+  left.advance(2600);
+  assert.deepEqual([left.counts.Perfect, left.counts.Miss], [1, 3]);
 });
 
 test('tiles enter from above the top edge and reach the hit line on the beat', () => {

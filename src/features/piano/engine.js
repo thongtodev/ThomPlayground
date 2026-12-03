@@ -87,6 +87,7 @@ export class PianoRun {
   /** Is the hold/slide being played at time t? */
   held(h, t) {
     if (h.full) return true;
+    if (h.broken) return false;
     if (h.note.type !== 'slide') return h.since != null;
     // A slide follows the finger: any finger on the path (keyboard: any key held there).
     const want = slideLaneAt(h.note, t);
@@ -101,8 +102,11 @@ export class PianoRun {
     for (const [lane, h] of [...this.holds]) {
       if (h.chord) continue; // a chord hold scores once every key of its beat is down
       while (h.next < h.cps.length && h.cps[h.next] <= t) {
-        const cp = h.cps[h.next++];
-        this.unit(h.note, this.held(h, cp) ? 'Perfect' : 'Miss', cp, 'checkpoint');
+        const cp = h.cps[h.next++],
+          ok = this.held(h, cp);
+        // A checkpoint lost is the end of that hold/slide: the rest cannot be won back.
+        if (!ok) h.broken = true;
+        this.unit(h.note, ok ? 'Perfect' : 'Miss', cp, 'checkpoint');
       }
       if (h.next >= h.cps.length) {
         this.holds.delete(lane);
@@ -120,7 +124,7 @@ export class PianoRun {
   /** The note a touch in this lane would hit right now (or null). */
   target(lane, t) {
     const h = this.holds.get(lane);
-    if (h) return h.note;
+    if (h && !h.broken) return h.note;
     const n = this.lanes[lane][this.index[lane]];
     return n && t >= n.atMs - this.early && t <= n.atMs + this.late && n.atMs <= this.lowest() + this.window * 0.66 ? n : null;
   }
@@ -136,7 +140,7 @@ export class PianoRun {
   /** A slide in progress near this lane (a finger joining it is not a wrong tap). */
   slideNear(x, t) {
     for (const h of this.holds.values())
-      if (h.note.type === 'slide' && t >= h.note.atMs - this.window && Math.abs(slideLaneAt(h.note, t) - x) <= 1) return h;
+      if (h.note.type === 'slide' && !h.broken && t >= h.note.atMs - this.window && Math.abs(slideLaneAt(h.note, t) - x) <= 1) return h;
     return null;
   }
   /**
@@ -146,8 +150,8 @@ export class PianoRun {
   press(lane, t, id = 'L' + lane, x = lane) {
     this.advance(t);
     const h = this.holds.get(lane);
-    if (h) {
-      // Re-grab a hold after a pause.
+    if (h && !h.broken) {
+      // Re-grab a hold after a pause (a hold let go by the player is over).
       if (h.since == null) h.since = t;
       this.contacts.set(id, x);
       return 'regrab';
@@ -226,10 +230,16 @@ export class PianoRun {
     const end = h.note.atMs + h.note.durationMs;
     // Letting go within the Good window before the end counts as holding to the end.
     if (end - t <= this.window * 0.66 && (h.note.type !== 'slide' || this.held(h, end))) h.full = true;
-    if (h.note.type !== 'slide') h.since = null;
+    if (h.note.type !== 'slide') {
+      h.since = null;
+      // Let go before the end: the hold is over, pressing again does not count.
+      // (A slide ends when no finger is left on its path at a checkpoint: on a
+      // keyboard the next key on the path takes over from the previous one.)
+      if (!h.full) h.broken = true;
+    }
     this.advance(t);
   }
-  /** Pause: stop counting held time but keep holds open so they can be re-grabbed. */
+  /** Pause: stop counting held time but keep holds open so they can be re-grabbed (not broken). */
   suspend() {
     for (const h of this.holds.values()) h.since = null;
     this.contacts.clear();
