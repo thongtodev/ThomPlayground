@@ -421,8 +421,8 @@ export function generateVerseChart(analysis, segment, level) {
   const quality = validateChart(chart, { audioHash: analysis.audioHash, durationMs: analysis.durationMs, level });
   const reasons = [...quality.errors],
     voicedShare = quality.stats.voicedMs / Math.max(1, e - s);
-  if (voicedShare < 0.2) reasons.push('Verse ' + verse + ': đoạn này gần như không có giọng hát');
-  if (chart.notes.length < Math.max(6, quality.stats.voicedMs / 2500)) reasons.push('Verse ' + verse + ': quá ít nốt nhận diện được từ giọng hát');
+  if (voicedShare < 0.2) reasons.push((verse === 2 ? 'Crown' : 'Star') + ': đoạn này gần như không có giọng hát');
+  if (chart.notes.length < Math.max(6, quality.stats.voicedMs / 2500)) reasons.push((verse === 2 ? 'Crown' : 'Star') + ': quá ít nốt nhận diện được từ giọng hát');
   chart.difficultyReport = analyzeDifficulty(chart);
   chart.review = { needed: reasons.length > 0, reasons };
   return { chart, quality: { ...quality, passed: quality.passed && !reasons.length, reasons, voicedShare: +voicedShare.toFixed(3) } };
@@ -493,7 +493,7 @@ export function generatePack(analysis, verses = null) {
   if (!chosen) {
     return {
       pack: null,
-      quality: { passed: false, errors: [], reasons: ['Không tìm được hai đoạn có giọng hát để làm Verse 1 và Verse 2'], warnings: [] },
+      quality: { passed: false, errors: [], reasons: ['Không tìm được hai đoạn có giọng hát để làm Star và Crown'], warnings: [] },
     };
   }
   const errs = verseErrors(chosen, analysis.durationMs);
@@ -531,7 +531,7 @@ export function validatePack(pack, expect = {}) {
   if (!pack || pack.schemaVersion !== SCHEMA_VERSION) return { passed: false, errors: ['Sai phiên bản định dạng'], warnings };
   const star = validateChart(pack.star, { ...expect, level: 'star' }),
     crown = validateChart(pack.crown, { ...expect, level: 'crown' });
-  errors.push(...star.errors.map((e) => 'Verse 1: ' + e), ...crown.errors.map((e) => 'Verse 2: ' + e));
+  errors.push(...star.errors.map((e) => 'Star: ' + e), ...crown.errors.map((e) => 'Crown: ' + e));
   errors.push(...verseErrors([[pack.star?.startMs, pack.star?.endMs], [pack.crown?.startMs, pack.crown?.endMs]], pack.star?.durationMs));
   if (pack.star && pack.crown) warnings.push(...compareChallenges(analyzeDifficulty(pack.star), analyzeDifficulty(pack.crown)));
   return { passed: !errors.length, errors, warnings, star, crown };

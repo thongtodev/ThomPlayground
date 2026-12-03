@@ -15,7 +15,7 @@ test('validator: segment, key types, chords per challenge, Hold + Tap only on Cr
   assert.equal(validateChart(star).stats.doubles, 1);
   assert.equal(validateChart(star).stats.slides, 1);
   // outside the verse segment
-  assert.match(validateChart(verseChart('star', [n(0, 9000)])).errors.join(), /ngoài đoạn Verse/);
+  assert.match(validateChart(verseChart('star', [n(0, 9000)])).errors.join(), /ngoài đoạn nhạc/);
   // Triple: Crown only
   const triple = [n(0, 52000), n(1, 52000), n(3, 52000)];
   assert.match(validateChart(verseChart('star', [n(0, 12000), n(1, 12000), n(3, 12000)])).errors.join(), /quá 2 phím/);
@@ -36,7 +36,7 @@ test('validator: segment, key types, chords per challenge, Hold + Tap only on Cr
   const dense = Array.from({ length: 9 }, (_, i) => n(i % 4, 12000 + i * 151));
   assert.match(validateChart(verseChart('star', dense)).errors.join(), /Mật độ/);
   // the level must match the verse
-  assert.match(validateChart({ ...star, verse: 2 }).errors.join(), /Verse 1/);
+  assert.match(validateChart({ ...star, verse: 2 }).errors.join(), /sai đoạn/);
 });
 
 test('verses: inside the song, long enough, in order, never overlapping (a gap is fine)', () => {
@@ -47,7 +47,7 @@ test('verses: inside the song, long enough, in order, never overlapping (a gap i
   assert.deepEqual(verseErrors([[0, 1000], [30000, 100000]], 100000), []);
   assert.match(verseErrors([[5000, 5000], [30000, 60000]], 100000).join(), /đầu ≥ cuối/);
   assert.match(verseErrors([[0, 30000], [60000, 120000]], 100000).join(), /ngoài bài/);
-  assert.match(verseErrors([[0, 30000]], 100000).join(), /2 Verse/);
+  assert.match(verseErrors([[0, 30000]], 100000).join(), /2 đoạn/);
 });
 
 test('stars 50/75/90 %, crowns 75/88/95 % and 3 crowns need a nearly clean, completed run', () => {

@@ -143,13 +143,13 @@ const insidePhrase = (phrases, a, b, tol) => phrases.some(([s, e]) => a >= s - t
 /** The two segments: in order, inside the song, long enough, never overlapping (a gap is fine). */
 export function verseErrors(verses, durationMs) {
   const errors = [];
-  if (!Array.isArray(verses) || verses.length !== 2) return ['Cần đúng 2 Verse'];
+  if (!Array.isArray(verses) || verses.length !== 2) return ['Cần đúng 2 đoạn: Star và Crown'];
   verses.forEach((v, i) => {
     const [s, e] = v || [];
     if (!Number.isInteger(s) || !Number.isInteger(e) || s < 0 || e > durationMs || s >= e)
-      errors.push('Verse ' + (i + 1) + ': mốc nằm ngoài bài hoặc đầu ≥ cuối');
+      errors.push((i ? 'Crown' : 'Star') + ': mốc nằm ngoài bài hoặc đầu ≥ cuối');
   });
-  if (!errors.length && verses[1][0] < verses[0][1]) errors.push('Verse 2 phải bắt đầu sau khi Verse 1 kết thúc (không được chồng lên nhau)');
+  if (!errors.length && verses[1][0] < verses[0][1]) errors.push('Crown phải bắt đầu sau khi Star kết thúc (không được chồng lên nhau)');
   return errors;
 }
 
@@ -164,7 +164,7 @@ export function validateChart(chart, expect = {}) {
   const level = LEVELS[chart?.difficulty];
   if (!chart || chart.schemaVersion !== SCHEMA_VERSION) add(errors, 'Sai phiên bản định dạng beatmap');
   if (!level) add(errors, 'Beatmap phải là Star hoặc Crown');
-  else if (chart.verse !== level.verse) add(errors, 'Beatmap ' + level.label + ' phải thuộc Verse ' + level.verse);
+  else if (chart.verse !== level.verse) add(errors, 'Beatmap ' + level.label + ' sai đoạn nhạc');
   if (expect.level && chart?.difficulty !== expect.level) add(errors, 'Sai loại thử thách');
   if (expect.audioHash && chart?.audioHash !== expect.audioHash) add(errors, 'Beatmap không thuộc bản thu này');
   if (!(chart?.durationMs > 0)) add(errors, 'Thiếu thời lượng bản thu');
@@ -172,7 +172,7 @@ export function validateChart(chart, expect = {}) {
   const startMs = chart?.startMs,
     endMs = chart?.endMs;
   if (!Number.isInteger(startMs) || !Number.isInteger(endMs) || startMs < 0 || endMs > chart.durationMs || endMs <= startMs)
-    add(errors, 'Đoạn Verse không hợp lệ');
+    add(errors, 'Đoạn nhạc không hợp lệ');
   if (!(chart?.approachMs >= APPROACH_RANGE[0] && chart.approachMs <= APPROACH_RANGE[1])) add(errors, 'Tốc độ rơi không hợp lệ');
   if (!(chart?.hitWindowMs >= 80 && chart.hitWindowMs <= 250)) add(errors, 'Cửa sổ chấm điểm không hợp lệ');
   const phrases = Array.isArray(chart?.phrases) ? chart.phrases : [];
@@ -210,7 +210,7 @@ export function validateChart(chart, expect = {}) {
     if (n.type === 'slide' && (!Number.isInteger(n.toLane) || n.toLane < 0 || n.toLane >= LANES || n.toLane === n.lane))
       add(errors, 'Phím trượt cần làn đích khác làn đầu');
     if (n.type !== 'slide' && n.toLane !== undefined) add(errors, 'Nốt sai cấu trúc');
-    if (n.atMs < startMs || end > endMs) add(errors, 'Nốt nằm ngoài đoạn Verse');
+    if (n.atMs < startMs || end > endMs) add(errors, 'Nốt nằm ngoài đoạn nhạc');
     if (prev && n.atMs < prev.atMs) add(errors, 'Nốt chưa sắp theo thời gian');
     if (group && n.atMs === group.atMs) {
       // Another key of a chord: other lane, same type and length, not more than chordMax.

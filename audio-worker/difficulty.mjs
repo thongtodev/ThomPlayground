@@ -110,9 +110,9 @@ export function compareChallenges(star, crown) {
   if (!star || !crown) return warnings;
   if (crown.difficultyScore < star.difficultyScore + 8)
     warnings.push(
-      'Verse 2 chưa đủ nhịp cho Crown (độ khó ' + crown.difficultyScore + ', Star ' + star.difficultyScore + '): chọn đoạn hát dày hơn.',
+      'Crown chưa đủ nhịp (độ khó ' + crown.difficultyScore + ', Star ' + star.difficultyScore + '): chọn đoạn hát dày hơn.',
     );
-  if (crown.longestStream > 16) warnings.push('Verse 2 có chuỗi liên hoàn dài ' + crown.longestStream + ' phím');
-  if (star.difficultyScore > 55) warnings.push('Verse 1 hơi khó cho Star');
+  if (crown.longestStream > 16) warnings.push('Crown có chuỗi liên hoàn dài ' + crown.longestStream + ' phím');
+  if (star.difficultyScore > 55) warnings.push('Star hơi khó');
   return warnings;
 }

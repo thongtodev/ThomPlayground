@@ -182,7 +182,7 @@ try {
     const crownButton = row.locator('.piano-verse.crown');
     assert.match(await crownButton.getAttribute('class'), /locked/);
     await crownButton.tap({ force: true }); // aria-disabled: still tappable, it explains the lock
-    await page.getByRole('alert').getByText('Đạt 3★ ở Verse 1 để mở Verse 2').waitFor();
+    await page.getByRole('alert').getByText('Đạt 3★ ở Star để mở Crown').waitFor();
     assert.equal(await page.locator('.piano-stage canvas').count(), 0);
     step('Verse 2 khóa khi chưa có 3 sao ở Verse 1');
 
@@ -287,14 +287,14 @@ try {
     await page.locator('.piano-admin-list button', { hasText: song.title }).first().click();
 
     // Segment editor: move Verse 2 10 ms later, listen to it, regenerate.
-    const segments = page.getByRole('region', { name: 'Chia đoạn Verse' });
+    const segments = page.getByRole('region', { name: 'Chia đoạn Star và Crown' });
     await segments.waitFor();
     const verse2 = segments.locator('fieldset.verse-2');
     const start2 = verse2.locator('input[type=number]').first();
     assert.equal(Math.round(Number(await start2.inputValue()) * 1000), master.verses[1][0]);
     await verse2.getByRole('button', { name: 'Tiến 10 ms' }).first().click();
     assert.equal(Math.round(Number(await start2.inputValue()) * 1000), master.verses[1][0] + 10);
-    await verse2.getByRole('button', { name: 'Nghe Verse 2' }).click();
+    await verse2.getByRole('button', { name: 'Nghe Crown' }).click();
     await page.waitForFunction((s) => [...document.querySelectorAll('.piano-workbench audio')].some((a) => !a.paused && a.currentTime * 1000 >= s), master.verses[1][0] + 10);
     await segments.getByRole('button', { name: /Dùng hai đoạn này/ }).click();
     await page.getByText('Đã tạo lại Star và Crown.').waitFor();
@@ -388,7 +388,7 @@ try {
     const intro = page.locator('.piano-intro');
     await intro.waitFor({ timeout: 60000 });
     const introText = await intro.innerText();
-    assert.match(introText, /Mở khóa! ★★★ · Vào Verse 2/);
+    assert.match(introText, /Mở khóa! ★★★ · Vào Crown/);
     assert.equal(await result.count(), 0, 'no result screen between the verses');
     const crown = await stage(page, () => window.__pianoStage.map);
     assert.equal(crown.difficulty, 'crown');
@@ -411,7 +411,7 @@ try {
       result: crownText.slice(0, 220),
     });
     assert.equal(crowns, '3 trên 3 vương miện', crownText);
-    assert.match(crownText, /Verse 1: \d+ dép · ★★★/);
+    assert.match(crownText, /Star: \d+ dép · ★★★/);
 
     const h = await history(page);
     assert.ok(h.some((x) => x.verse === 1 && x.rev === published.star.revision && x.tier === 3));

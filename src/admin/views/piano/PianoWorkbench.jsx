@@ -13,8 +13,8 @@ const clock = (ms) => {
   return Math.floor(s / 60) + ':' + (s % 60).toFixed(1).padStart(4, '0');
 };
 const LEVEL_TABS = [
-  ['star', 'Verse 1 · Star'],
-  ['crown', 'Verse 2 · Crown'],
+  ['star', 'Star'],
+  ['crown', 'Crown'],
 ];
 
 function AudioBar({ audio, src, durationMs, stopAt }) {
@@ -98,8 +98,8 @@ function DifficultyPanel({ star, crown }) {
         <thead>
           <tr>
             <th>Chỉ số</th>
-            <th>Verse 1 · Star</th>
-            <th>Verse 2 · Crown</th>
+            <th>Star</th>
+            <th>Crown</th>
           </tr>
         </thead>
         <tbody>
@@ -127,8 +127,8 @@ function DifficultyPanel({ star, crown }) {
 /** Beatmap Validator: both charts and the segments. */
 function ValidatorPanel({ quality }) {
   const rows = [
-    ['Verse 1 · Star', quality.star],
-    ['Verse 2 · Crown', quality.crown],
+    ['Star', quality.star],
+    ['Crown', quality.crown],
   ];
   return (
     <section className={'piano-validator ' + (quality.passed ? 'ok' : 'bad')} aria-label="Kiểm tra beatmap" role="status">
@@ -143,7 +143,7 @@ function ValidatorPanel({ quality }) {
               </li>
             ))}
           {quality.errors
-            .filter((e) => !/^Verse \d: /.test(e))
+            .filter((e) => !/^(Star|Crown): /.test(e))
             .map((e) => (
               <li key={e}>{e}</li>
             ))}
@@ -240,7 +240,7 @@ export default function PianoWorkbench({ admin, song, onChanged }) {
           { chart, quality: q } = generateVerseChart(analysis, verses[i], level);
         setWork((w) => ({ ...w, [level]: chart }));
         setTab(level);
-        setMsg('Đã tạo lại ' + (level === 'star' ? 'Star (Verse 1)' : 'Crown (Verse 2)') + '.' + (q.reasons.length ? ' ' + q.reasons.join('; ') : ''));
+        setMsg('Đã tạo lại ' + (level === 'star' ? 'Star' : 'Crown') + '.' + (q.reasons.length ? ' ' + q.reasons.join('; ') : ''));
       }
       setDirty(true);
       setGen((g) => g + 1);
@@ -326,10 +326,10 @@ export default function PianoWorkbench({ admin, song, onChanged }) {
       {segmentsChanged && <p className="piano-hint">Mốc đã đổi, chưa tạo lại beatmap.</p>}
       <div className="piano-chart-actions piano-level-actions">
         <button disabled={!analysis || !verses || Boolean(busy)} onClick={() => generate('star')}>
-          Tạo Star (Verse 1)
+          Tạo Star
         </button>
         <button disabled={!analysis || !verses || Boolean(busy)} onClick={() => generate('crown')}>
-          Tạo Crown (Verse 2)
+          Tạo Crown
         </button>
         <button
           disabled={Boolean(busy)}
@@ -364,7 +364,7 @@ export default function PianoWorkbench({ admin, song, onChanged }) {
             key={gen + ':' + tab}
             chart={work[tab]}
             audio={audio}
-            label={(tab === 'star' ? 'Verse 1 · Star' : 'Verse 2 · Crown') + (draft && !dirty ? ' (bản nháp)' : '')}
+            label={(tab === 'star' ? 'Star' : 'Crown') + (draft && !dirty ? ' (bản nháp)' : '')}
             onChange={(c) => {
               setWork((w) => ({ ...w, [tab]: c }));
               setDirty(true);
@@ -422,7 +422,7 @@ export default function PianoWorkbench({ admin, song, onChanged }) {
       {test && (
         <Stage
           key={test.key}
-          song={{ title: 'Chơi thử · ' + entry.title + ' · ' + (test.level === 'crown' ? 'Verse 2' : 'Verse 1') }}
+          song={{ title: 'Chơi thử · ' + entry.title + ' · ' + (test.level === 'crown' ? 'Crown' : 'Star') }}
           map={test.map}
           level={test.level}
           buffer={buffer.current}

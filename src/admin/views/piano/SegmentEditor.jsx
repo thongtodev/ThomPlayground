@@ -5,8 +5,8 @@ import { suggestVerses } from '../../../../audio-worker/verse.mjs';
 const HEIGHT = 132,
   LINES = 14; // band at the bottom with the sung lines
 const VERSE_STYLE = [
-  { name: 'Verse 1 · Star', fill: 'rgba(110,170,255,.28)', edge: '#7fb1ff' },
-  { name: 'Verse 2 · Crown', fill: 'rgba(246,207,103,.28)', edge: '#f6cf67' },
+  { name: 'Star', fill: 'rgba(110,170,255,.28)', edge: '#7fb1ff' },
+  { name: 'Crown', fill: 'rgba(246,207,103,.28)', edge: '#f6cf67' },
 ];
 const sec = (ms) => (ms / 1000).toFixed(3);
 const clock = (ms) => {
@@ -199,7 +199,7 @@ export default function SegmentEditor({ src, audio, stopAt, analysis, durationMs
     rate = ([a, b]) => ((analysis?.onsets || []).filter((o) => o[0] >= a && o[0] < b).length / Math.max(1, (b - a) / 1000)).toFixed(1);
 
   return (
-    <section className="piano-segments" aria-label="Chia đoạn Verse">
+    <section className="piano-segments" aria-label="Chia đoạn Star và Crown">
       <div className="piano-chart-toolbar">
         <strong>Chia đoạn âm thanh</strong>
         <span>
@@ -226,7 +226,7 @@ export default function SegmentEditor({ src, audio, stopAt, analysis, durationMs
           onPointerMove={pointerMove}
           onPointerUp={pointerUp}
           onPointerCancel={pointerUp}
-          aria-label="Sóng âm cả bài. Vùng xanh là Verse 1, vùng vàng là Verse 2, dải xanh lá dưới đáy là các câu hát."
+          aria-label="Sóng âm cả bài. Vùng xanh là Star, vùng vàng là Crown, dải xanh lá dưới đáy là các câu hát."
         />
       </div>
       <p className="piano-hint">
@@ -266,7 +266,7 @@ export default function SegmentEditor({ src, audio, stopAt, analysis, durationMs
                 {((v[1] - v[0]) / 1000).toFixed(1)} s · {linesIn(v)} câu · {rate(v)} âm tiết/s
               </span>
               <button type="button" onClick={() => listen(i)}>
-                Nghe {i ? 'Verse 2' : 'Verse 1'}
+                Nghe {i ? 'Crown' : 'Star'}
               </button>
             </fieldset>
           ))}

@@ -33,7 +33,7 @@ export default function SongRanking({ song, verse, rev }) {
   const level = verse === 2 ? 'crown' : 'star';
   return (
     <section>
-      <h3>Xếp hạng Verse {verse}</h3>
+      <h3>Xếp hạng {verse === 2 ? 'Crown' : 'Star'}</h3>
       <select value={order} onChange={(e) => setOrder(e.target.value)} aria-label="Xếp hạng theo">
         <option value="score">Tổng {dep}</option>
         <option value="accuracy">Độ chính xác</option>

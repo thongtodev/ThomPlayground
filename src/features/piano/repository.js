@@ -4,9 +4,9 @@ import { SCHEMA_VERSION } from '../../../audio-worker/chart.mjs';
 
 export const SONG_MODE = 'verses';
 
-export const localLibrary =
-  !CLOUD || import.meta.env.MODE === 'music' || import.meta.env.VITE_PIANO_LOCAL === 'true';
-const canUseLocalPreview = import.meta.env.DEV && import.meta.env.VITE_PIANO_LOCAL !== 'false';
+const env = import.meta.env || {};
+export const localLibrary = !CLOUD || env.MODE === 'music' || env.VITE_PIANO_LOCAL === 'true';
+const canUseLocalPreview = env.DEV && env.VITE_PIANO_LOCAL !== 'false';
 
 export const json = async (url) => {
   const r = await fetch(url, { cache: 'no-cache' });
@@ -65,6 +65,60 @@ export async function asset(song, ext) {
     extraHeaders: { 'Content-Type': 'application/json' },
   });
   return SUPABASE_URL + '/storage/v1' + data.signedURL;
+}
+
+// MP3 bytes are kept in the browser's Cache Storage. A song id is the SHA-256
+// of its MP3, so a cached file never goes stale; a new recording is a new id.
+const AUDIO_CACHE = 'piano-audio-v1',
+  AUDIO_CACHE_MAX = 25; // songs kept on the device
+
+/**
+ * The MP3 of a song as an ArrayBuffer: from the device cache when it was
+ * played before, otherwise downloaded (onProgress(0..1) while it arrives).
+ */
+export async function audioBytes(song, onProgress) {
+  const key = new URL('/piano-audio/' + song.id + '.mp3', location.origin).href;
+  let cache = null;
+  if (!song.bundled && typeof caches !== 'undefined') {
+    try {
+      cache = await caches.open(AUDIO_CACHE);
+      const hit = await cache.match(key);
+      if (hit) {
+        onProgress?.(1);
+        return await hit.arrayBuffer();
+      }
+    } catch {
+      cache = null;
+    }
+  }
+  const res = await fetch(await asset(song, 'mp3'));
+  if (!res.ok) throw Error('Không tải được nhạc của bài này');
+  const size = Number(res.headers.get('content-length')) || 0;
+  let bytes;
+  if (size && res.body && onProgress) {
+    const reader = res.body.getReader(),
+      out = new Uint8Array(size);
+    let at = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (at + value.length > out.length) throw Error('Không tải được nhạc của bài này');
+      out.set(value, at);
+      at += value.length;
+      onProgress(at / size);
+    }
+    bytes = out.buffer.slice(0, at);
+  } else bytes = await res.arrayBuffer();
+  if (cache)
+    // decodeAudioData takes over the buffer it is given: the cache gets its own copy.
+    cache
+      .put(key, new Response(bytes.slice(0), { headers: { 'Content-Type': 'audio/mpeg' } }))
+      .then(async () => {
+        const keys = await cache.keys();
+        for (const old of keys.slice(0, Math.max(0, keys.length - AUDIO_CACHE_MAX))) await cache.delete(old);
+      })
+      .catch(() => {});
+  return bytes;
 }
 
 /** The two served verse charts of a song: { revision, star, crown }. */

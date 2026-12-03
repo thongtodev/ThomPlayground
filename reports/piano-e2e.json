@@ -6,6 +6,52 @@
   },
   "steps": [
     {
+      "name": "Radio dừng khi vào Piano (URL trực tiếp, Back/Forward, tải lại)"
+    },
+    {
+      "name": "Tìm không dấu",
+      "query": "cilu (cuz i luv u)",
+      "results": 1
+    },
+    {
+      "name": "Verse 2 khóa khi chưa có 3 sao ở Verse 1"
+    },
+    {
+      "name": "Chạm Verse 1 → loading → vào thử thách Ngôi sao",
+      "notes": 45,
+      "segment": [
+        24127,
+        50281
+      ],
+      "approachMs": 2150
+    },
+    {
+      "name": "Chạm trên điện thoại",
+      "keys": 7,
+      "doubles": 1,
+      "Perfect": 6,
+      "Good": 1,
+      "Bad": 0,
+      "Miss": 0,
+      "Wrong": 0,
+      "combo": 7
+    },
+    {
+      "name": "Tạm dừng giữa nốt giữ rồi tiếp tục",
+      "hold": {
+        "atMs": 12689,
+        "durationMs": 1180,
+        "grade": "Perfect"
+      },
+      "missBefore": 0,
+      "missAfter": 0
+    },
+    {
+      "name": "Trượt 5 lượt: mỗi lần mất 1 tim, hết tim thì dừng",
+      "afterFirstMiss": "Còn 4 trên 5 trái tim",
+      "result": "💔 Hết tim rồi, thử lại nha! · 0:17 / 0:26 CILU (Cuz I Luv U) · Star ☆☆☆ Dép 2570 Đã chơi 67% Combo 26 Perfect 25 Good 1"
+    },
+    {
       "name": "Admin dời mốc Verse 2 thêm 10 ms, nghe đoạn, tạo lại Star và Crown",
       "verse2": [
         108149,
@@ -36,7 +82,7 @@
         "Wrong": 0,
         "combo": 47
       },
-      "intro": "Mở khóa! ★★★ · Vào Verse 2 · Vương miện"
+      "intro": "Mở khóa! ★★★ · Vào Crown"
     },
     {
       "name": "Verse 2 (Crown) bằng bàn phím đến màn kết quả",
@@ -54,7 +100,7 @@
         "Wrong": 0,
         "combo": 122
       },
-      "result": "Xong Verse 2! CILU (Cuz I Luv U) · Verse 2 ♛♛♛ Kỷ lục mới! All Perfect Dép 12200 Chính xác 100.0% Combo 122 Perfect 122 Good 0 Bad 0 Miss 0 Wrong 0 Verse 1: 4700 dép · ★★★ Kỷ lục cá nhân: 12200 dép · ♛♛♛ Chơi lại Chọn bà"
+      "result": "Xong Crown! CILU (Cuz I Luv U) · Crown ♛♛♛ Kỷ lục mới! All Perfect Dép 12200 Chính xác 100.0% Combo 122 Perfect 122 Good 0 Bad 0 Miss 0 Wrong 0 Star: 4700 dép · ★★★ Kỷ lục cá nhân: 12200 dép · ♛♛♛ Chơi lại Chọn bài khác "
     },
     {
       "name": "Kỷ lục tách theo bài, Verse và phiên bản beatmap",
