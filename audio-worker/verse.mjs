@@ -23,7 +23,6 @@ import {
   LANES,
   LEVELS,
   SAME_LANE_GAP_MS,
-  VERSE_RANGE,
   finalizeChart,
   validateChart,
   verseErrors,
@@ -31,6 +30,9 @@ import {
   lanesOf,
   RAPID_GAP_MS,
 } from './chart.mjs';
+
+// Shortest verse the AI suggestion proposes (Admin may set any length).
+const SUGGEST_MIN_MS = 8000;
 import { analyzeDifficulty, compareChallenges } from './difficulty.mjs';
 
 export const STYLE = {
@@ -457,7 +459,7 @@ export function suggestVerses(analysis, { minMs = 25000, maxMs = 60000, aimMs = 
       // Short song or a long line: take what fits.
       let j = i;
       while (j + 1 < ph.length && ph[j + 1][1] - start <= max) j++;
-      if (ph[j][1] - start < VERSE_RANGE[0]) return null;
+      if (ph[j][1] - start < SUGGEST_MIN_MS) return null;
       best = { j };
     }
     const after = ph[best.j + 1]?.[0] ?? dur;
@@ -467,7 +469,7 @@ export function suggestVerses(analysis, { minMs = 25000, maxMs = 60000, aimMs = 
   for (const [min, max] of [
     [minMs, maxMs],
     [18000, 35000],
-    [VERSE_RANGE[0], 25000],
+    [SUGGEST_MIN_MS, 25000],
   ]) {
     const v1 = windowFrom(0, 0, min, max);
     if (!v1) continue;

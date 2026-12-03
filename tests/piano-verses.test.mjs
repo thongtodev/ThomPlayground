@@ -43,7 +43,9 @@ test('verses: inside the song, long enough, in order, never overlapping (a gap i
   assert.deepEqual(verseErrors([[0, 30000], [30000, 60000]], 100000), []);
   assert.deepEqual(verseErrors([[0, 30000], [45000, 60000]], 100000), []);
   assert.match(verseErrors([[0, 30000], [29000, 60000]], 100000).join(), /không được chồng/);
-  assert.match(verseErrors([[0, 5000], [30000, 60000]], 100000).join(), /cần dài/);
+  // Any length: a very short or a very long verse is fine.
+  assert.deepEqual(verseErrors([[0, 1000], [30000, 100000]], 100000), []);
+  assert.match(verseErrors([[5000, 5000], [30000, 60000]], 100000).join(), /đầu ≥ cuối/);
   assert.match(verseErrors([[0, 30000], [60000, 120000]], 100000).join(), /ngoài bài/);
   assert.match(verseErrors([[0, 30000]], 100000).join(), /2 Verse/);
 });

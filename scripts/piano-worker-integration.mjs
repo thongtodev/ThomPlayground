@@ -82,7 +82,7 @@ try {
   await db.exec(
     'create role anon;create role authenticated;create role service_role bypassrls;create schema storage;create table storage.buckets(id text primary key,name text,public boolean);create table storage.objects(bucket_id text,name text,metadata jsonb);create function is_game_admin() returns boolean language sql as $$select true$$;',
   );
-  for (const m of ['1.70.24-piano', '1.70.25-piano-tile-scores', '1.70.26-piano-stars', '1.70.27-piano-sections', '1.70.28-piano-vocal-v2', '1.70.29-piano-chords', '1.70.30-piano-verses'])
+  for (const m of ['1.70.24-piano', '1.70.25-piano-tile-scores', '1.70.26-piano-stars', '1.70.27-piano-sections', '1.70.28-piano-vocal-v2', '1.70.29-piano-chords', '1.70.30-piano-verses', '1.70.31-piano-verse-any-length'])
     await db.exec(readFileSync('migrations/' + m + '.sql', 'utf8'));
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const env = {
@@ -102,11 +102,14 @@ try {
   await run(process.execPath, ['audio-worker/seed.mjs', tmp], { env });
   await run(process.execPath, ['audio-worker/seed.mjs', tmp], { env });
   const [{ count }] = await query('select count(*)::int count from piano_jobs');
-  for (let i = 0; i < count; i++)
-    await run(process.execPath, ['audio-worker/index.mjs', '--once'], {
+  for (let i = 0; i < count; i++) {
+    const { stdout } = await run(process.execPath, ['audio-worker/index.mjs', '--once'], {
       env,
       timeout: 900000,
     });
+    assert.match(stdout, /✓ đã xuất bản|⚠ cần Admin rà soát/, 'the worker reports each song');
+    if (process.env.PIANO_INT_LOG) process.stdout.write(stdout);
+  }
   const jobs = await query('select state,attempts,report from piano_jobs');
   assert.equal(jobs.length, count);
   assert.ok(jobs.every((j) => j.state === 'published' && j.report.passed), JSON.stringify(jobs.map((j) => [j.state, j.attempts, j.error, j.report?.reasons, j.report?.errors])));

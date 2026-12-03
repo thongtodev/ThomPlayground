@@ -39,7 +39,6 @@ export const MIN_SUSTAIN_MS = 200;
 export const RAPID_GAP_MS = 260; // keys this close (3 or more in a row) form a fast run
 export const CHECKPOINT_MS = 500; // a hold/slide scores one unit per started 500 ms after its start
 export const PHRASE_TOLERANCE_MS = 120;
-export const VERSE_RANGE = [8000, 150000]; // playable segment length
 export const LEVELS = {
   star: { verse: 1, name: 'Ngôi sao', chordMax: 2, beatsPer2s: 8, beatsPer1s: 4, holdTap: false, label: 'STAR' },
   crown: { verse: 2, name: 'Vương miện', chordMax: 3, beatsPer2s: 12, beatsPer1s: 7, holdTap: true, label: 'CROWN' },
@@ -149,8 +148,6 @@ export function verseErrors(verses, durationMs) {
     const [s, e] = v || [];
     if (!Number.isInteger(s) || !Number.isInteger(e) || s < 0 || e > durationMs || s >= e)
       errors.push('Verse ' + (i + 1) + ': mốc nằm ngoài bài hoặc đầu ≥ cuối');
-    else if (e - s < VERSE_RANGE[0] || e - s > VERSE_RANGE[1])
-      errors.push('Verse ' + (i + 1) + ' cần dài ' + VERSE_RANGE[0] / 1000 + '–' + VERSE_RANGE[1] / 1000 + ' giây');
   });
   if (!errors.length && verses[1][0] < verses[0][1]) errors.push('Verse 2 phải bắt đầu sau khi Verse 1 kết thúc (không được chồng lên nhau)');
   return errors;
@@ -174,7 +171,7 @@ export function validateChart(chart, expect = {}) {
   if (expect.durationMs && Math.abs(chart.durationMs - expect.durationMs) > 250) add(errors, 'Thời lượng beatmap khác bản thu');
   const startMs = chart?.startMs,
     endMs = chart?.endMs;
-  if (!Number.isInteger(startMs) || !Number.isInteger(endMs) || startMs < 0 || endMs > chart.durationMs || endMs - startMs < VERSE_RANGE[0] || endMs - startMs > VERSE_RANGE[1])
+  if (!Number.isInteger(startMs) || !Number.isInteger(endMs) || startMs < 0 || endMs > chart.durationMs || endMs <= startMs)
     add(errors, 'Đoạn Verse không hợp lệ');
   if (!(chart?.approachMs >= APPROACH_RANGE[0] && chart.approachMs <= APPROACH_RANGE[1])) add(errors, 'Tốc độ rơi không hợp lệ');
   if (!(chart?.hitWindowMs >= 80 && chart.hitWindowMs <= 250)) add(errors, 'Cửa sổ chấm điểm không hợp lệ');

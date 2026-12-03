@@ -40,6 +40,9 @@ test('piano verses migration: old records deleted, worker publishes Star + Crown
     const verses = sql('migrations/1.70.30-piano-verses.sql');
     await db.exec(verses);
     await db.exec(verses); // re-runnable
+    const anyLength = sql('migrations/1.70.31-piano-verse-any-length.sql');
+    await db.exec(anyLength);
+    await db.exec(anyLength);
     await db.exec('create or replace function public.is_game_admin() returns boolean language sql stable as $$select true$$;');
     assert.equal((await one('select count(*)::int c from piano_star_scores')).c, 0, 'old Piano scores are deleted');
     const old = await one('select * from piano_songs where id=$1', [O]);
@@ -72,6 +75,9 @@ test('piano verses migration: old records deleted, worker publishes Star + Crown
       fixture('crown', [{ lane: 0, atMs: 52000, type: 'slide', durationMs: 800, toLane: 2 }, { lane: 3, atMs: 53000, type: 'rapid', durationMs: 0 }]),
       fixture('star', [{ lane: 0, atMs: 9000, type: 'tap', durationMs: 0 }]), // outside the segment
     ];
+    // Any verse length: a 1-second Star verse is accepted by SQL and JS alike.
+    cases.push({ ...fixture('star', [{ lane: 0, atMs: 12000, type: 'tap', durationMs: 0 }]), startMs: 11800, endMs: 12800 });
+    assert.deepEqual(await okBoth(cases.at(-1)), [true, true], 'a 1-second verse is valid');
     for (const c of cases) {
       const [s, j] = await okBoth(c);
       assert.equal(s, j, JSON.stringify(c.notes) + ' sql ' + s + ' js ' + j);
