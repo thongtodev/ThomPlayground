@@ -28,6 +28,10 @@ const COLORS = {
   slide: '#2c1d4f',
   slideEdge: '#b99cff',
   rapid: '#7fe3ff',
+  target: 'rgba(255,255,255,.18)',
+  targetEdge: 'rgba(255,255,255,.75)',
+  targetPerfect: 'rgba(246,207,103,.55)',
+  targetGood: 'rgba(127,211,180,.32)',
 };
 
 export const HEARTS = 5;
@@ -84,13 +88,27 @@ export default function Stage({ song, map, ctx, buffer, onFinish, onBack, onHome
       lastHud = -Infinity,
       outOfHearts = false,
       heartsLost = 0, // missed beats: both keys of a missed chord cost one heart
+      dropped = new Set(), // holds/slides let go before their end
       metrics = boardMetrics(1, 1, map.approachMs);
     // Every judgement (taps, hold ends, misses) drives the board effects.
     run.onJudge = (note, grade, t, kind) => {
       const wall = performance.now();
       if (kind === 'checkpoint') {
-        // Holds and slides score while held; only the combo shows it.
-        if (grade !== 'Miss') fx.combo(run.combo, metrics, wall);
+        // Holds and slides score while held. Letting go too early shows once per
+        // hold; holding to the very end shows a Perfect at the end of the key.
+        const end = note.atMs + note.durationMs;
+        if (grade === 'Miss') {
+          if (!dropped.has(note.id)) {
+            dropped.add(note.id);
+            fx.dropped(note.type === 'slide' ? Math.round(slideLaneAt(note, t)) : note.lane, metrics, wall);
+          }
+          return;
+        }
+        fx.combo(run.combo, metrics, wall);
+        if (t >= end - 1 && !dropped.has(note.id)) {
+          const lane = note.type === 'slide' ? note.toLane : note.lane;
+          fx.hit(tileBounds({ ...note, lane, durationMs: 0, atMs: end }, end, metrics), lane, 'Perfect', metrics, wall, { ghost: false });
+        }
         return;
       }
       const rect = tileBounds(note, Math.max(note.atMs, Math.min(t, note.atMs + run.late)), metrics);
@@ -231,6 +249,24 @@ export default function Stage({ song, map, ctx, buffer, onFinish, onBack, onHome
         g.fillStyle = COLORS.divider;
         g.fillRect(l * m.lane - Math.max(0.5, w / 800), 0, Math.max(1, w / 400), h);
       }
+      // Target frame in every lane: a key is on the beat when it fills its frame.
+      // The frame lights up gold while a tap now would be Perfect, green for Good.
+      {
+        const top = m.hitY - m.head / 2,
+          inset = Math.max(2, m.lane * 0.05),
+          edge = Math.max(2, m.lane * 0.03);
+        for (let l = 0; l < 4; l++) {
+          const next = run.lanes[l][run.index[l]],
+            off = next ? Math.abs(t - next.atMs) : Infinity,
+            x = l * m.lane + inset,
+            bw = m.lane - inset * 2;
+          g.fillStyle = off <= run.window * 0.33 ? COLORS.targetPerfect : off <= run.window * 0.66 ? COLORS.targetGood : COLORS.target;
+          g.fillRect(x, top, bw, m.head);
+          g.strokeStyle = COLORS.targetEdge;
+          g.lineWidth = edge;
+          g.strokeRect(x + edge / 2, top + edge / 2, bw - edge, m.head - edge);
+        }
+      }
       if (!frozen) fx.drawUnder(g, m, wall);
       // Notes that already left the bottom are skipped once and for all.
       const offscreen = (n) => tileBounds(n, t, m).y > h;
@@ -256,7 +292,9 @@ export default function Stage({ song, map, ctx, buffer, onFinish, onBack, onHome
         }
         const flashing = missed && wall - (missAt.get(n.id) ?? -1e9) < 260,
           missColor = flashing ? COLORS.missFlash : COLORS.missed,
-          holding = hold && run.held(hold, t);
+          holding = hold && run.held(hold, t),
+          // Pressed, then let go before the end: the rest of the key greys out.
+          letGo = Boolean(hold) && !holding && !frozen && t > n.atMs;
         if (n.type === 'slide') {
           // A slide: a purple ribbon from the start key to the lane it ends in.
           // While played, the head rides the hit line along the ribbon.
@@ -266,13 +304,13 @@ export default function Stage({ song, map, ctx, buffer, onFinish, onBack, onHome
             end = n.atMs + n.durationMs;
           g.lineCap = 'round';
           g.lineWidth = r.w * 0.42;
-          g.strokeStyle = missed ? missColor : holding ? COLORS.heldBottom : COLORS.slideEdge;
+          g.strokeStyle = missed ? missColor : holding ? COLORS.heldBottom : letGo ? COLORS.missed : COLORS.slideEdge;
           g.beginPath();
           g.moveTo(centreX(from), centreY(from));
           g.lineTo(centreX(end), centreY(end));
           g.stroke();
           g.lineWidth = r.w * 0.26;
-          g.strokeStyle = missed ? missColor : holding ? COLORS.heldTop : COLORS.slide;
+          g.strokeStyle = missed ? missColor : holding ? COLORS.heldTop : letGo ? COLORS.missed : COLORS.slide;
           g.stroke();
           g.lineCap = 'butt';
           // Arrow at the far end shows where the finger goes.
@@ -306,9 +344,9 @@ export default function Stage({ song, map, ctx, buffer, onFinish, onBack, onHome
             g.fillRect(r.x, top, r.w, bodyH);
             if (!frozen) fx.holding(n.lane, m, wall);
           } else {
-            g.fillStyle = missed ? missColor : COLORS.holdBody;
+            g.fillStyle = missed ? missColor : letGo ? COLORS.missed : COLORS.holdBody;
             g.fillRect(r.x, top, r.w, bodyH);
-            if (!missed) {
+            if (!missed && !letGo) {
               const sw = Math.max(3, r.w * 0.05);
               g.fillStyle = COLORS.holdStripe;
               g.fillRect(r.x + r.w / 2 - sw / 2, top + sw, sw, Math.max(0, bodyH - r.head - sw));
@@ -318,7 +356,7 @@ export default function Stage({ song, map, ctx, buffer, onFinish, onBack, onHome
             }
           }
           const headY = bottom - r.head;
-          g.fillStyle = missed ? missColor : holding ? COLORS.heldBottom : COLORS.tile;
+          g.fillStyle = missed ? missColor : holding ? COLORS.heldBottom : letGo ? COLORS.missed : COLORS.tile;
           g.fillRect(r.x, headY, r.w, r.head);
         } else {
           // A chord key already pressed lights up while it waits for the other key(s).

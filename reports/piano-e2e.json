@@ -29,8 +29,8 @@
       "name": "Chạm trên điện thoại",
       "keys": 7,
       "doubles": 1,
-      "Perfect": 6,
-      "Good": 1,
+      "Perfect": 7,
+      "Good": 0,
       "Bad": 0,
       "Miss": 0,
       "Wrong": 0,
@@ -49,7 +49,7 @@
     {
       "name": "Trượt 5 lượt: mỗi lần mất 1 tim, hết tim thì dừng",
       "afterFirstMiss": "Còn 4 trên 5 trái tim",
-      "result": "💔 Hết tim rồi, thử lại nha! · 0:17 / 0:26 CILU (Cuz I Luv U) · Star ☆☆☆ Dép 2570 Đã chơi 67% Combo 26 Perfect 25 Good 1"
+      "result": "💔 Hết tim rồi, thử lại nha! · 0:17 / 0:26 CILU (Cuz I Luv U) · Star ☆☆☆ Dép 2600 Đã chơi 67% Combo 26 Perfect 26 Good 0"
     },
     {
       "name": "Admin dời mốc Verse 2 thêm 10 ms, nghe đoạn, tạo lại Star và Crown",
