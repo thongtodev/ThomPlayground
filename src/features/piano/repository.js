@@ -2,6 +2,8 @@
 import { CLOUD, request, SUPABASE_URL } from '../../infrastructure/supabase/client.js';
 import { SCHEMA_VERSION } from '../../../audio-worker/chart.mjs';
 
+export const SONG_MODE = 'verses';
+
 export const localLibrary =
   !CLOUD || import.meta.env.MODE === 'music' || import.meta.env.VITE_PIANO_LOCAL === 'true';
 const canUseLocalPreview = import.meta.env.DEV && import.meta.env.VITE_PIANO_LOCAL !== 'false';
@@ -12,13 +14,13 @@ export const json = async (url) => {
   return r.json();
 };
 
-const playable = (s) => s.visible !== false && Boolean(s.revision);
+const playable = (s) => s.visible !== false && Boolean(s.revision) && s.mode === SONG_MODE;
 
 export async function bundledCatalog() {
   try {
     const songs = await json('/piano/catalog.json');
     if (!Array.isArray(songs)) throw Error();
-    return songs.map((s) => ({ ...s, sections: s.sections || [], bundled: true }));
+    return songs.map((s) => ({ ...s, bundled: true }));
   } catch {
     throw Error('Không mở được thư viện nhạc đi kèm. Kiểm tra thư mục public/piano trong bản đã giải nén.');
   }
@@ -39,13 +41,12 @@ async function publishedSongs() {
   const rows = [];
   for (let offset = 0; ; offset += 200) {
     const page = await request(
-      '/rest/v1/piano_songs?metadata->>mode=eq.full-vocal&metadata->>generatorVersion=like.vocal-2*&select=id,metadata,revision,published_at&order=id&limit=200&offset=' +
+      '/rest/v1/piano_songs?metadata->>mode=eq.' + SONG_MODE + '&select=id,metadata,revision,published_at&order=id&limit=200&offset=' +
         offset,
     );
     rows.push(
       ...page.map((x) => ({
         ...x.metadata,
-        sections: x.metadata.sections || [],
         id: x.id,
         bundled: false,
         revision: x.revision,
@@ -66,21 +67,20 @@ export async function asset(song, ext) {
   return SUPABASE_URL + '/storage/v1' + data.signedURL;
 }
 
-/** The serving master map of a song (clock = start of the MP3). */
-export async function getMap(song) {
-  let chart;
-  if (song.bundled) chart = await json('/piano/' + song.id + '/vocal.json?v=' + encodeURIComponent(song.revision || ''));
+/** The two served verse charts of a song: { revision, star, crown }. */
+export async function getPack(song) {
+  let pack;
+  if (song.bundled) pack = await json('/piano/' + song.id + '/beatmaps.json?v=' + encodeURIComponent(song.revision || ''));
   else {
     const rows = await request(
-      '/rest/v1/piano_beatmaps?select=chart&song_id=eq.' + song.id + '&revision=eq.' + song.revision + '&difficulty=eq.vocal',
+      '/rest/v1/piano_beatmaps?select=difficulty,chart&song_id=eq.' + song.id + '&revision=eq.' + song.revision + '&difficulty=in.(star,crown)',
     );
-    if (!rows.length) throw Error('Phiên bản bài hát đã thay đổi. Vui lòng chọn lại bài.');
-    chart = rows[0].chart;
+    const of = (d) => rows.find((r) => r.difficulty === d)?.chart;
+    if (!of('star') || !of('crown')) throw Error('Phiên bản bài hát đã thay đổi. Vui lòng chọn lại bài.');
+    pack = { schemaVersion: SCHEMA_VERSION, revision: song.revision, star: of('star'), crown: of('crown') };
   }
-  if (chart?.schemaVersion !== SCHEMA_VERSION || chart.audioHash !== song.id)
-    throw Error('Bài này đang được chú chuẩn bị lại phím, chim cá chọn bài khác nha!');
-  return chart;
+  for (const chart of [pack?.star, pack?.crown])
+    if (chart?.schemaVersion !== SCHEMA_VERSION || chart.audioHash !== song.id)
+      throw Error('Bài này đang được chú chuẩn bị lại phím, chim cá chọn bài khác nha!');
+  return pack;
 }
-
-/** Version used to separate records: changes whenever the served map changes. */
-export const recordRevision = (song, chart) => (song.bundled ? chart?.revision || song.revision : song.revision);

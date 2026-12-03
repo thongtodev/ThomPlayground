@@ -1,15 +1,16 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { sliceStage, stageKey } from '../features/piano/sections.js';
-import { earnedStars, starText } from '../features/piano/stars.js';
+import { verseStage } from '../features/piano/verses.js';
+import { earnedTier, tierText, tierName } from '../features/piano/stars.js';
+import { HISTORY_KEY, RULES, bestRecord, verse2Unlocked } from '../features/piano/records.js';
 import SongRanking from '../features/piano/SongRanking.jsx';
 import Stage from '../features/piano/Stage.jsx';
-import { asset, getMap, listSongs, localLibrary, recordRevision } from '../features/piano/repository.js';
+import { asset, getPack, listSongs, localLibrary } from '../features/piano/repository.js';
 import Icon from '../Icon';
 import { useTerminology } from '../mvc/terminology/views/TerminologyProvider.jsx';
 import { label, unit } from '../mvc/terminology/controller/terminologyController.js';
 import '../styles/piano.css';
 
-const HISTORY_KEY = 'piano-history';
+const OLD_HISTORY_KEY = 'piano-history'; // whole-song records from before the verse challenges
 export const fold = (s) =>
   String(s || '')
     .normalize('NFD')
@@ -24,6 +25,12 @@ const read = (key, initial) => {
   }
 };
 export const clock = (ms) => Math.floor(ms / 60000) + ':' + String(Math.floor(ms / 1000) % 60).padStart(2, '0');
+
+export const VERSES = [
+  { verse: 1, level: 'star', name: 'Verse 1', title: 'Thử thách Ngôi sao' },
+  { verse: 2, level: 'crown', name: 'Verse 2', title: 'Thử thách Vương miện' },
+];
+const GRADE_KEYS = ['Perfect', 'Good', 'Bad', 'Miss', 'Wrong'];
 
 function Cover({ song }) {
   const [url, set] = useState('');
@@ -51,16 +58,20 @@ export default function PianoTilesGame({ onHome, saveRecord, onEvent, onResultRe
   const [songs, setSongs] = useState([]),
     [query, search] = useState(''),
     [history, setHistory] = useState(() => read(HISTORY_KEY, [])),
+    [revs, setRevs] = useState({}), // song id → { 1: star chart revision, 2: crown chart revision } once opened
     [game, setGame] = useState(null),
     [result, setResult] = useState(null),
     [loadingSong, setLoadingSong] = useState(null),
     [error, setError] = useState(''),
     [refreshKey, retry] = useState(0),
-    [loading, setLoading] = useState(true),
-    [openParts, setOpenParts] = useState('');
+    [loading, setLoading] = useState(true);
   const ctx = useRef(null),
     ticket = useRef(0);
 
+  useEffect(() => {
+    // Whole-song records are not comparable with the verse challenges.
+    localStorage.removeItem(OLD_HISTORY_KEY);
+  }, []);
   useEffect(() => {
     let live = true;
     setLoading(true);
@@ -89,26 +100,47 @@ export default function PianoTilesGame({ onHome, saveRecord, onEvent, onResultRe
     [],
   );
 
-  const records = (id, rev, level) =>
-    history.filter((r) => r.rules === 3 && r.id === id && r.level === level && r.rev === rev);
-  const best = (id, rev, level) => records(id, rev, level).reduce((a, r) => (r.score > (a?.score ?? -1) ? r : a), null);
-  const bestFor = (song, section = null) => best(song.id, recordRevision(song, null), stageKey(section));
+  // Best of a verse: for the served chart once known, else across its versions.
+  const bestFor = (id, verse) => bestRecord(history, id, verse, revs[id]?.[verse] ?? null);
 
   const rows = useMemo(() => {
     const q = fold(query).trim();
     return songs.filter((s) => !q || fold(s.title + ' ' + s.artist).includes(q));
   }, [songs, query]);
 
-  async function start(song, section = null) {
-    const seq = ++ticket.current;
+  function stageFor(song, pack, buffer, verse, extra = {}) {
+    const spec = VERSES[verse - 1],
+      chart = verse === 1 ? pack.star : pack.crown;
+    return {
+      map: verseStage(chart, Math.round(buffer.duration * 1000)),
+      buffer,
+      pack,
+      song: { ...song, title: song.title + ' · ' + spec.name },
+      base: song,
+      verse,
+      level: spec.level,
+      rev: chart.revision,
+      songRevision: pack.revision,
+      key: Date.now(),
+      ...extra,
+    };
+  }
+
+  async function start(song, verse) {
+    const seq = ++ticket.current,
+      spec = VERSES[verse - 1];
     setError('');
     setResult(null);
-    setLoadingSong({ song, section });
+    if (verse === 2 && !verse2Unlocked(history, song.id)) {
+      setError('Đạt 3★ ở Verse 1 để mở Verse 2 nha!');
+      return;
+    }
+    setLoadingSong({ song, spec });
     try {
       const context = (ctx.current ||= new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }));
       context.resume().catch(() => {});
-      const [master, buffer] = await Promise.all([
-        getMap(song),
+      const [pack, buffer] = await Promise.all([
+        getPack(song),
         asset(song, 'mp3').then(async (url) => {
           const res = await fetch(url);
           if (!res.ok) throw Error('Không tải được nhạc của bài này');
@@ -116,19 +148,10 @@ export default function PianoTilesGame({ onHome, saveRecord, onEvent, onResultRe
         }),
       ]);
       if (seq !== ticket.current) return;
-      if (Math.abs(buffer.duration * 1000 - master.durationMs) > 300)
+      if ([pack.star, pack.crown].some((c) => Math.abs(buffer.duration * 1000 - c.durationMs) > 300))
         throw Error('Phím của bài này chưa khớp với nhạc. Chim cá chọn bài khác giúp chú, và báo Admin tạo lại nha!');
-      const map = sliceStage({ ...master, audioDurationMs: Math.round(buffer.duration * 1000) }, section);
-      setGame({
-        map,
-        buffer,
-        song: section ? { ...song, title: song.title + ' · ' + section.name } : song,
-        base: song,
-        section,
-        rev: recordRevision(song, master),
-        level: stageKey(section),
-        key: Date.now(),
-      });
+      setRevs((r) => ({ ...r, [song.id]: { 1: pack.star.revision, 2: pack.crown.revision } }));
+      setGame(stageFor(song, pack, buffer, verse));
     } catch (e) {
       if (seq === ticket.current) setError(e.message);
     } finally {
@@ -137,46 +160,52 @@ export default function PianoTilesGame({ onHome, saveRecord, onEvent, onResultRe
   }
 
   function finish(r) {
+    const common = { id: game.base.id, verse: game.verse, level: game.level, rev: game.rev, song: game.base, display: game.song.title };
     if (r.failed) {
       // Out of hearts: no record, no leaderboard entry; show how far the player got.
-      setResult({ ...r, failed: true, stars: 0, id: game.base.id, level: game.level, section: game.section, rev: game.rev, song: game.base, display: game.song.title, totalMs: game.map.durationMs });
+      setResult({ ...r, ...common, tier: 0, totalMs: game.map.durationMs });
       setGame(null);
       return;
     }
-    const prev = best(game.base.id, game.rev, game.level);
+    const prev = bestRecord(history, game.base.id, game.verse, game.rev),
+      wasOpen = verse2Unlocked(history, game.base.id);
     const entry = {
-        rules: 3,
-        stars: earnedStars(r.accuracy),
-        newBest: !prev || r.score > prev.score,
+        rules: RULES,
         ...r,
+        tier: earnedTier(game.level, r),
         id: game.base.id,
         title: game.base.title,
+        verse: game.verse,
         level: game.level,
-        section: game.section,
         rev: game.rev,
+        songRevision: game.songRevision,
         date: Date.now(),
       },
       next = [entry, ...history].slice(0, 2000);
     setHistory(next);
     localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
-    saveRecord?.('piano-stars-' + entry.id + '-' + entry.level + '-' + entry.rev, {
+    saveRecord?.('piano-verse-' + entry.id + '-' + entry.verse + '-' + entry.rev, {
       kind: 'score',
       value: r.score,
       label: r.score + ' ' + dep,
     });
     onEvent?.({
       type: 'piano_finish',
-      completed: 'piano',
       songId: entry.id,
       libraryIds: songs.map((s) => s.id),
       difficulty: entry.level,
-      stars: entry.stars,
+      verse: entry.verse,
+      stars: entry.verse === 1 ? entry.tier : 0,
+      crowns: entry.verse === 2 ? entry.tier : 0,
       ...r,
+      // r.completed = the verse was played to its end; the hub's "completed" is the game id.
+      segmentCompleted: r.completed,
+      completed: 'piano',
       result: {
         gameName: 'JGKiD Piano Tiles',
-        summary: game.song.title + ' · ' + entry.stars + ' sao · ' + r.accuracy.toFixed(1) + '%',
+        summary: game.song.title + ' · ' + entry.tier + ' ' + tierName(game.level) + ' · ' + r.accuracy.toFixed(1) + '%',
         gameId: 'piano',
-        variant: ['stars', entry.id, entry.level, entry.rev].join('/'),
+        variant: ['verse', entry.id, entry.verse, entry.rev].join('/'),
         metricKind: 'score',
         metricValue: r.score,
         variantLabel: game.song.title,
@@ -185,7 +214,22 @@ export default function PianoTilesGame({ onHome, saveRecord, onEvent, onResultRe
         details: entry,
       },
     });
-    setResult({ ...entry, song: game.base, display: game.song.title });
+    if (game.verse === 1 && entry.tier >= 3) {
+      setResult(null);
+      setGame(
+        stageFor(game.base, game.pack, game.buffer, 2, {
+          intro: (wasOpen ? '' : 'Mở khóa! ') + '★★★ · Vào Verse 2 · Vương miện',
+          before: { score: entry.score, tier: entry.tier, newBest: !prev || r.score > prev.score },
+        }),
+      );
+      return;
+    }
+    setResult({
+      ...entry,
+      ...common,
+      before: game.before || null,
+      newBest: !prev || r.score > prev.score,
+    });
     setGame(null);
   }
 
@@ -195,15 +239,18 @@ export default function PianoTilesGame({ onHome, saveRecord, onEvent, onResultRe
         key={game.key}
         song={game.song}
         map={game.map}
+        level={game.level}
         buffer={game.buffer}
         ctx={ctx.current}
         onFinish={finish}
         onBack={() => setGame(null)}
         onHome={onHome}
-        onReplay={() => setGame({ ...game, key: Date.now() })}
+        onReplay={() => setGame({ ...game, intro: '', key: Date.now() })}
+        intro={game.intro}
       />
     );
 
+  const best = result && !result.failed ? bestFor(result.id, result.verse) : null;
   return (
     <main className="piano-library">
       <header className="piano-library-head">
@@ -212,28 +259,32 @@ export default function PianoTilesGame({ onHome, saveRecord, onEvent, onResultRe
         </button>
         <span className="eyebrow">PIANO TILES · THƠM PLAYGROUND</span>
         <h1>JGKiD Piano Tiles</h1>
-        <p>Chú Thơm hát tới câu nào, chim cá chạm phím đen theo câu đó nha! Phím nào rơi xuống trước thì chạm trước.{songs.length > 0 && ' ' + songs.length + ' bài.'}</p>
+        {songs.length > 0 && <p>{songs.length} bài</p>}
       </header>
       {result ? (
-        <section className={'piano-result' + (result.failed ? ' failed' : '')} aria-label="Kết quả">
+        <section className={'piano-result' + (result.failed ? ' failed' : '') + (result.level === 'crown' ? ' crown' : '')} aria-label="Kết quả">
           {result.failed && (
             <p className="piano-result-failed">
-              <span aria-hidden="true">💔</span> Hết tim mất rồi, mình thử lại nha! Chim cá trượt {result.Miss} phím ở {clock(result.reachedMs)} / {clock(result.totalMs)}.
+              <span aria-hidden="true">💔</span> Hết tim rồi, thử lại nha! · {clock(result.reachedMs)} / {clock(result.totalMs)}
             </p>
           )}
           {!result.failed && (
             <p className="piano-result-won">
-              <Icon name="music" size={18} /> Xong bài rồi, chim cá ơi!
+              <Icon name="music" size={18} /> Xong {VERSES[result.verse - 1].name}!
             </p>
           )}
           <h2>{result.display}</h2>
-          <p className="piano-result-stars" aria-label={result.stars + ' trên 3 sao'}>
-            {starText(result.stars)}
+          <p className="piano-result-stars" aria-label={result.tier + ' trên 3 ' + tierName(result.level)}>
+            {tierText(result.level, result.tier)}
           </p>
-          {result.newBest && !result.failed && <p className="piano-badge">Kỷ lục mới nè!</p>}
+          <p className="piano-badges">
+            {result.newBest && !result.failed && <span className="piano-badge">Kỷ lục mới!</span>}
+            {result.allPerfect && <span className="piano-badge ap">All Perfect</span>}
+            {result.fullCombo && !result.allPerfect && <span className="piano-badge fc">Full Combo</span>}
+          </p>
           <dl className="piano-result-grid">
             <div>
-              <dt>Tổng {dep}</dt>
+              <dt>{dep[0].toLocaleUpperCase('vi-VN') + dep.slice(1)}</dt>
               <dd>{result.score}</dd>
             </div>
             <div>
@@ -245,28 +296,32 @@ export default function PianoTilesGame({ onHome, saveRecord, onEvent, onResultRe
               </dd>
             </div>
             <div>
-              <dt>Combo cao nhất</dt>
+              <dt>Combo</dt>
               <dd>{result.maxCombo}</dd>
             </div>
           </dl>
           <p className="piano-judgements">
-            {['Perfect', 'Great', 'Good', 'Miss'].map((k) => (
+            {GRADE_KEYS.map((k) => (
               <span key={k} className={'grade-' + k}>
                 {k} <b>{result[k]}</b>
               </span>
             ))}
           </p>
-          <p className="piano-muted">
-            {result.failed ? 'Lượt này không tính kỷ lục. ' : ''}
-            {(() => {
-              const record = best(result.id, result.rev, result.level)?.score ?? (result.failed ? null : result.score);
-              return record === null ? 'Chưa có ' + label('personalRecord', terminology).toLocaleLowerCase('vi-VN') + ' cho bài này.' : label('personalRecord', terminology) + ': ' + record + ' ' + dep;
-            })()}
-          </p>
+          {result.before && <p className="piano-muted">Verse 1: {result.before.score} {dep} · ★★★</p>}
+          {(result.failed || best) && (
+            <p className="piano-muted">
+              {result.failed
+                ? 'Không tính kỷ lục'
+                : label('personalRecord', terminology) + ': ' + best.score + ' ' + dep + ' · ' + tierText(result.level, best.tier)}
+            </p>
+          )}
           <div className="piano-actions">
-            <button className="piano-primary" onClick={() => start(result.song, result.section)}>
+            <button className="piano-primary" onClick={() => start(result.song, result.verse)}>
               Chơi lại
             </button>
+            {result.verse === 1 && verse2Unlocked(history, result.id) && (
+              <button onClick={() => start(result.song, 2)}>Chơi Verse 2</button>
+            )}
             <button onClick={() => setResult(null)}>Chọn bài khác</button>
             {result.score > 0 && !result.failed && (
               <button onClick={() => onResultReady?.()}>
@@ -274,7 +329,7 @@ export default function PianoTilesGame({ onHome, saveRecord, onEvent, onResultRe
               </button>
             )}
           </div>
-          {!result.song.bundled && <SongRanking song={result.song} level={result.level} />}
+          {!result.song.bundled && <SongRanking song={result.song} verse={result.verse} rev={result.rev} />}
         </section>
       ) : (
         <>
@@ -282,54 +337,45 @@ export default function PianoTilesGame({ onHome, saveRecord, onEvent, onResultRe
             <span className="sr-only">Tìm bài hát</span>
             <input
               type="search"
-              placeholder="Tìm tên bài hoặc nghệ sĩ (gõ không dấu cũng được)"
+              placeholder="Tìm bài hát"
               value={query}
               onChange={(e) => search(e.target.value)}
             />
           </label>
           <ul className="piano-rows">
             {rows.map((s) => {
-              const record = bestFor(s);
-              const sections = s.sections || [];
+              const open = verse2Unlocked(history, s.id),
+                v1 = bestFor(s.id, 1),
+                v2 = bestFor(s.id, 2);
               return (
                 <li className="piano-track" key={s.id}>
-                  <button className="piano-song" disabled={Boolean(loadingSong)} onClick={() => start(s)}>
+                  <button className="piano-song" disabled={Boolean(loadingSong)} onClick={() => start(s, 1)}>
                     <Cover song={s} />
                     <span className="piano-song-text">
                       <strong>{s.title}</strong>
                       <small>{s.artist}</small>
-                      <small>
-                        {clock(s.durationMs)} ·{' '}
-                        <span className="piano-stars" aria-label={(record?.stars || 0) + ' trên 3 sao'}>
-                          {starText(record?.stars || 0)}
-                        </span>
-                        {record ? ' · ' + record.score + ' ' + dep : ''}
-                      </small>
+                      <small>{clock(s.durationMs)}</small>
                     </span>
                   </button>
-                  {sections.length > 0 && (
-                    <div className="piano-parts">
-                      <button
-                        className="piano-parts-toggle"
-                        aria-expanded={openParts === s.id}
-                        onClick={() => setOpenParts(openParts === s.id ? '' : s.id)}
-                      >
-                        Chọn màn ({sections.length})
-                      </button>
-                      {openParts === s.id && (
-                        <div className="piano-parts-list">
-                          <button disabled={Boolean(loadingSong)} onClick={() => start(s)}>
-                            Cả bài · {clock(s.durationMs)} · {starText(record?.stars || 0)}
-                          </button>
-                          {sections.map((part) => (
-                            <button disabled={Boolean(loadingSong)} key={stageKey(part)} onClick={() => start(s, part)}>
-                              {part.name} · {clock(part.endMs - part.startMs)} · {starText(bestFor(s, part)?.stars || 0)}
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  )}
+                  <div className="piano-verses">
+                    <button className="piano-verse star" disabled={Boolean(loadingSong)} onClick={() => start(s, 1)}>
+                      <span>Verse 1{v1 ? ' · ' + v1.score + ' ' + dep : ''}</span>
+                      <b aria-label={(v1?.tier || 0) + ' trên 3 sao'}>{tierText('star', v1?.tier || 0)}</b>
+                    </button>
+                    <button
+                      className={'piano-verse crown' + (open ? '' : ' locked')}
+                      disabled={Boolean(loadingSong)}
+                      aria-disabled={!open}
+                      title={open ? undefined : 'Cần 3★ ở Verse 1'}
+                      onClick={() => start(s, 2)}
+                    >
+                      <span>
+                        {open ? 'Verse 2' : '🔒 Verse 2'}
+                        {v2 ? ' · ' + v2.score + ' ' + dep : ''}
+                      </span>
+                      <b aria-label={(v2?.tier || 0) + ' trên 3 vương miện'}>{tierText('crown', v2?.tier || 0)}</b>
+                    </button>
+                  </div>
                 </li>
               );
             })}
@@ -343,7 +389,7 @@ export default function PianoTilesGame({ onHome, saveRecord, onEvent, onResultRe
           )}
           {!loading && songs.length > 0 && !rows.length && (
             <section className="piano-empty">
-              <p>Chú chưa tìm thấy bài nào khớp, chim cá thử gõ tên khác nha!</p>
+              <p>Không tìm thấy bài nào.</p>
               <button onClick={() => search('')}>Xóa tìm kiếm</button>
             </section>
           )}
@@ -353,10 +399,8 @@ export default function PianoTilesGame({ onHome, saveRecord, onEvent, onResultRe
         <div className="piano-loading" role="status" aria-live="polite">
           <span className="piano-spinner" aria-hidden="true" />
           <p>
-            Đang mở {loadingSong.song.title}
-            {loadingSong.section ? ' · ' + loadingSong.section.name : ''}…
+            {loadingSong.song.title} · {loadingSong.spec.name}
           </p>
-          <small>Nhạc và phím sẵn sàng là vào chơi liền nha!</small>
         </div>
       )}
       {error && (

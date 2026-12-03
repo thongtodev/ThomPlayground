@@ -1,6 +1,7 @@
-// Supabase queue worker: claims a job, downloads the stored MP3, generates the
-// vocal beatmap (generator vocal-2.x) and publishes it, or hands it to Admin
-// review when it fails the automatic checks. Needs only Node.js 22 plus the
+// Supabase queue worker: claims a job, downloads the stored MP3, analyses the
+// vocals and generates Verse 1 (Star) and Verse 2 (Crown) beatmaps (generator
+// verse-3.x), then publishes them, or hands them to Admin review when they fail
+// the automatic checks. Needs only Node.js 22 plus the
 // models (node audio-worker/fetch-models.mjs). The service-role key stays here.
 import { mkdtemp, writeFile, rm, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -13,7 +14,7 @@ if (!isMainThread) {
   const { processMp3 } = await import('./pipeline.mjs');
   try {
     parentPort.postMessage({ stage: 'generating' });
-    const r = await processMp3(await readFile(workerData.path), { expectId: workerData.h, cacheDir: workerData.cacheDir });
+    const r = await processMp3(await readFile(workerData.path), { expectId: workerData.h, cacheDir: workerData.cacheDir, verses: workerData.verses });
     parentPort.postMessage({ stage: 'validating' });
     parentPort.postMessage({ result: r });
   } catch (e) {
@@ -59,7 +60,9 @@ if (!isMainThread) {
         throw Error('Hash mismatch');
       }
       await writeFile(path, bytes);
-      worker = new Worker(new URL(import.meta.url), { workerData: { path, h, cacheDir: process.env.PIANO_CACHE_DIR } });
+      // Segments an Admin chose stay where they are when the audio is analysed again.
+      const verses = Array.isArray(job.overrides?.verses) ? job.overrides.verses : null;
+      worker = new Worker(new URL(import.meta.url), { workerData: { path, h, cacheDir: process.env.PIANO_CACHE_DIR, verses } });
       const result = await new Promise((resolve, reject) => {
         let order = Promise.resolve();
         worker.on('message', (m) => {
@@ -73,24 +76,25 @@ if (!isMainThread) {
         });
         worker.on('exit', (code) => code && reject(Error('Worker stopped')));
       });
-      const { chart, quality, tags } = result;
+      const { pack, analysis, quality, tags } = result;
       const meta = {
-        mode: 'full-vocal',
+        mode: 'verses',
         id: h,
         title: tags.title || job.filename.replace(/_spotdown.*|\.mp3$/gi, ''),
         artist: tags.artist || 'JGKiD',
         album: tags.album || '',
         cover: Boolean(tags.cover),
-        durationMs: chart.durationMs,
-        bpm: chart.bpm,
-        generatorVersion: chart.generatorVersion,
+        durationMs: analysis.durationMs,
+        bpm: analysis.bpm,
+        generatorVersion: pack?.star.generatorVersion || 'verse-3',
       };
+      const charts = pack ? [pack.star, pack.crown] : [];
       if (tags.cover) await api('/storage/v1/object/piano-audio/' + h + '.jpg', Buffer.from(tags.cover.bytes), 'POST', tags.cover.mime || 'image/jpeg');
-      if (!quality.passed) {
-        await rpc('reject_chart', { h, t, meta, charts: [chart], quality });
+      if (!quality.passed || !pack) {
+        await rpc('reject_verses', { h, t, meta, charts, quality, analysis });
         return;
       }
-      await rpc('publish', { h, t, meta, charts: [chart], quality });
+      await rpc('publish_verses', { h, t, meta, charts, quality, analysis });
     } catch (e) {
       await step(permanent ? 'failed' : 'retry', e.message).catch(() => {});
     } finally {

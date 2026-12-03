@@ -1,16 +1,19 @@
-// Rebuild the local (bundled) piano library with the vocal beatmap generator.
+// Rebuild the local (bundled) piano library: vocal analysis + Verse 1 (Star)
+// and Verse 2 (Crown) beatmaps per song.
 //
 //   node audio-worker/import.mjs <source> [out=public/piano] [--jobs 3]
 //        [--cache dir] [--only id1,id2] [--report reports/beatmaps.json]
 //
 // <source> may be the library itself (folders named by SHA-256 containing
 // audio.mp3) and/or a folder of loose .mp3 files (new songs).
+// Files per song: audio.mp3, cover.jpg, analysis.json (vocal summary, Admin
+// re-generates charts from it), beatmaps.json (served pack), draft.json.
 // Rules per song:
-//  * the published map was edited by Admin (source 'admin') → the new map is
-//    stored as draft.json for preview; the published map is kept;
-//  * otherwise a map that passes validation is published as vocal.json;
-//  * a map that fails is stored as draft.json and the song is listed for
-//    review (not served to players until Admin publishes a map).
+//  * the published pack was edited by Admin (source 'admin') → the new pack is
+//    stored as draft.json for preview; the published pack is kept;
+//  * otherwise a pack that passes validation is published as beatmaps.json;
+//  * a pack that fails is stored as draft.json and the song is listed for
+//    review (not served to players until Admin publishes it).
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
@@ -20,7 +23,7 @@ import { processMp3 } from './pipeline.mjs';
 import { digest } from './decode.mjs';
 export { digest };
 
-const OBSOLETE = ['easy.json', 'normal.json', 'hard.json', 'analysis.json'];
+const OBSOLETE = ['easy.json', 'normal.json', 'hard.json', 'vocal.json'];
 
 function readJson(file, fallback) {
   try {
@@ -48,7 +51,7 @@ export function inventory(source) {
 
 /** Apply one generator result to the library folder and catalog entry. */
 export function applyResult(out, entry, result, sourceFile) {
-  const { id, tags, chart, quality } = result,
+  const { id, tags, pack, analysis, quality } = result,
     dest = path.join(out, id);
   fs.mkdirSync(dest, { recursive: true });
   const audio = path.join(dest, 'audio.mp3');
@@ -56,20 +59,25 @@ export function applyResult(out, entry, result, sourceFile) {
   if (tags.cover && !fs.existsSync(path.join(dest, 'cover.jpg')))
     fs.writeFileSync(path.join(dest, 'cover.jpg'), Buffer.from(tags.cover.bytes));
   for (const f of OBSOLETE) fs.rmSync(path.join(dest, f), { force: true });
-  const publishedFile = path.join(dest, 'vocal.json'),
+  writeJsonAtomic(path.join(dest, 'analysis.json'), analysis);
+  const publishedFile = path.join(dest, 'beatmaps.json'),
     draftFile = path.join(dest, 'draft.json'),
     previous = readJson(publishedFile, null),
-    manual = previous?.schemaVersion === 3 && previous.source === 'admin';
+    manual = previous?.schemaVersion === 4 && [previous.star, previous.crown].some((c) => c?.source === 'admin');
   let status;
-  if (manual) {
-    writeJsonAtomic(draftFile, { ...chart, quality });
+  if (!pack) {
+    fs.rmSync(draftFile, { force: true });
+    if (!manual) fs.rmSync(publishedFile, { force: true });
+    status = 'review';
+  } else if (manual) {
+    writeJsonAtomic(draftFile, { ...pack, quality });
     status = 'draft-after-manual-edit';
   } else if (quality.passed) {
-    writeJsonAtomic(publishedFile, chart);
+    writeJsonAtomic(publishedFile, pack);
     fs.rmSync(draftFile, { force: true });
     status = 'published';
   } else {
-    writeJsonAtomic(draftFile, { ...chart, quality });
+    writeJsonAtomic(draftFile, { ...pack, quality });
     fs.rmSync(publishedFile, { force: true });
     status = 'review';
   }
@@ -80,16 +88,18 @@ export function applyResult(out, entry, result, sourceFile) {
     artist: entry?.artist || tags.artist || 'JGKiD',
     album: entry?.album ?? tags.album ?? '',
     cover: fs.existsSync(path.join(dest, 'cover.jpg')),
-    durationMs: chart.durationMs,
-    bpm: chart.bpm,
-    mode: 'full-vocal',
+    durationMs: analysis.durationMs,
+    bpm: analysis.bpm,
+    mode: 'verses',
     revision: published?.revision || null,
-    generatorVersion: published?.generatorVersion || chart.generatorVersion,
-    manual: Boolean(published && published.source === 'admin'),
-    draft: fs.existsSync(draftFile) ? chart.revision : null,
+    verses: published?.verses || null,
+    generatorVersion: published?.star.generatorVersion || pack?.star.generatorVersion || null,
+    manual: Boolean(published && [published.star, published.crown].some((c) => c?.source === 'admin')),
+    draft: fs.existsSync(draftFile) ? pack.revision : null,
     review: quality.passed ? [] : quality.reasons,
+    warnings: quality.warnings || [],
     visible: published ? entry?.visible !== false : false,
-    sections: entry?.sections || [],
+    verseOverride: entry?.verseOverride || null,
     updatedAt: entry?.updatedAt || 0,
   };
   return { entry: next, status };
@@ -129,7 +139,8 @@ async function main() {
     if (seen.has(id)) return { label: item.label, status: 'duplicate', id, duplicateOf: seen.get(id) };
     seen.set(id, item.label);
     const result = await new Promise((resolve, reject) => {
-      const w = new Worker(fileURLToPath(import.meta.url), { workerData: { file: item.file, cacheDir } });
+      const verses = catalog.get(id)?.verseOverride || null; // segments Admin chose
+      const w = new Worker(fileURLToPath(import.meta.url), { workerData: { file: item.file, cacheDir, verses } });
       w.once('message', (m) => (m.error ? reject(Error(m.error)) : resolve(m)));
       w.once('error', reject);
       w.once('exit', (code) => code && reject(Error('Worker exit ' + code)));
@@ -137,29 +148,34 @@ async function main() {
     const { entry, status } = applyResult(out, catalog.get(id), result, item.file);
     catalog.set(id, entry);
     writeJsonAtomic(catalogFile, [...catalog.values()]);
-    const c = result.chart;
+    const { pack, analysis, quality } = result,
+      side = (level) =>
+        pack && {
+          segment: [pack[level].startMs, pack[level].endMs],
+          notes: pack[level].notes.length,
+          approachMs: pack[level].approachMs,
+          stats: quality[level]?.stats,
+          difficulty: pack[level].difficultyReport?.difficultyScore,
+          label: pack[level].difficultyReport?.label,
+        };
     return {
       label: item.label,
       id,
       title: entry.title,
       status,
       seconds: +((Date.now() - t0) / 1000).toFixed(1),
-      durationMs: c.durationMs,
-      bpm: c.bpm,
-      approachMs: c.approachMs,
-      firstVocalMs: c.phrases[0]?.[0] ?? null,
-      vocals: c.vocals.length,
-      phrases: c.phrases.length,
-      notes: c.notes.length,
-      holds: result.quality.stats.holds,
-      voicedShare: result.quality.voicedShare,
-      notesPerVoicedSecond: result.quality.stats.notesPerVoicedSecond,
-      maxIn2s: result.quality.stats.maxIn2s,
-      lanes: result.quality.stats.lanes,
-      errors: result.quality.errors,
-      reasons: result.quality.reasons,
-      warnings: result.quality.warnings,
-      revision: c.revision,
+      durationMs: analysis.durationMs,
+      bpm: analysis.bpm,
+      phrases: analysis.phrases.length,
+      onsets: analysis.onsets.length,
+      voicedShare: quality.voicedShare,
+      notes: pack ? pack.star.notes.length + pack.crown.notes.length : 0,
+      star: side('star'),
+      crown: side('crown'),
+      errors: quality.errors,
+      reasons: quality.reasons,
+      warnings: quality.warnings,
+      revision: pack?.revision || null,
     };
   }
   await Promise.all(
@@ -198,7 +214,7 @@ async function main() {
 if (!isMainThread) {
   try {
     const bytes = fs.readFileSync(workerData.file);
-    const r = await processMp3(bytes, { cacheDir: workerData.cacheDir });
+    const r = await processMp3(bytes, { cacheDir: workerData.cacheDir, verses: workerData.verses || null });
     parentPort.postMessage(r);
   } catch (e) {
     parentPort.postMessage({ error: e.message });

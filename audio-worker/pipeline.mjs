@@ -1,11 +1,11 @@
-// One MP3 in, one master vocal beatmap out. Shared by the local importer and
-// the Supabase queue worker.
+// One MP3 in: vocal analysis summary + Verse 1 (Star) and Verse 2 (Crown)
+// beatmaps out. Shared by the local importer and the Supabase queue worker.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync, gunzipSync } from 'node:zlib';
 import { decodeMp3, digest, readId3 } from './decode.mjs';
 import { analyzeAudio } from './analysis.mjs';
-import { generateChart } from './generator.mjs';
+import { generateSong } from './generator.mjs';
 
 const ARRAYS = ['vocE', 'accE', 'vocFlux', 'mixFlux', 'pitch', 'salience'];
 const ANALYSIS_VERSION = 'a1';
@@ -26,9 +26,10 @@ function loadAnalysis(file) {
 
 /**
  * @param {Buffer} bytes MP3 bytes
- * @param {{cacheDir?: string, expectId?: string}} options
+ * @param {{cacheDir?: string, expectId?: string, verses?: number[][]}} options
+ *   verses: segments chosen by Admin (kept on re-generation); default = AI suggestion
  */
-export async function processMp3(bytes, { cacheDir, expectId } = {}) {
+export async function processMp3(bytes, { cacheDir, expectId, verses = null } = {}) {
   const id = digest(bytes);
   if (expectId && expectId !== id) throw Error('SHA-256 của MP3 không khớp ID bài');
   const tags = readId3(bytes);
@@ -43,11 +44,12 @@ export async function processMp3(bytes, { cacheDir, expectId } = {}) {
       saveAnalysis(cacheFile, analysis);
     }
   }
-  const { chart, quality } = generateChart(analysis, id);
+  const { analysis: vocals, pack, quality } = generateSong(analysis, id, verses);
   return {
     id,
     tags,
-    chart,
+    analysis: vocals,
+    pack,
     quality,
     summary: { durationMs: analysis.durationMs, bpm: analysis.beats.bpm },
   };

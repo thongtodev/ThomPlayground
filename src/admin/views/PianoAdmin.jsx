@@ -18,7 +18,7 @@ const FILTERS = {
   all: ['Tất cả', () => true],
   visible: ['Đang hiện', (s) => s.visible !== false && s.revision],
   hidden: ['Đang ẩn', (s) => s.visible === false || !s.revision],
-  review: ['Cần rà soát', (s) => s.review?.length > 0 || !s.revision],
+  review: ['Cần rà soát', (s) => s.review?.length > 0 || !s.revision || (s.mode && s.mode !== 'verses')],
   draft: ['Có bản nháp', (s) => Boolean(s.draft)],
 };
 
@@ -90,7 +90,7 @@ export default function PianoAdmin() {
       try {
         if (!/\.mp3$/i.test(file.name) || file.size > 50 * 1024 * 1024) throw Error('Cần MP3 tối đa 50 MB');
         if (admin.kind === 'local') {
-          setMsg(file.name + ' · đang phân tích (1–2 phút)…');
+          setMsg(file.name + ' · đang phân tích…');
           const r = await admin.upload(file);
           setMsg(file.name + ' · ' + (r.status === 'published' ? 'đã xuất bản' : 'cần rà soát'));
         } else {
@@ -118,12 +118,10 @@ export default function PianoAdmin() {
     <section className="admin-feature-section piano-admin">
       <h2>JGKiD Piano Tiles · Thư viện nhạc</h2>
       <p className="piano-hint">
-        Nguồn đang phục vụ người chơi: <b>{admin.label}</b>
-        {admin.note ? ' · ' + admin.note : ''}. {songs.length} bài · {counts.visible} đang hiện · {counts.review} cần rà soát ·{' '}
-        {counts.draft} có bản nháp.
+        <b>{admin.label}</b> · {songs.length} bài · {counts.visible} đang hiện · {counts.review} cần rà soát · {counts.draft} bản nháp
       </p>
       <div className="piano-admin-tools">
-        <input type="search" placeholder="Tìm tên bài, nghệ sĩ (không dấu được)" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Tìm bài" />
+        <input type="search" placeholder="Tìm bài" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Tìm bài" />
         <div className="piano-chips" role="group" aria-label="Lọc bài">
           {Object.entries(FILTERS).map(([k, [label]]) => (
             <button key={k} aria-pressed={filter === k} onClick={() => setFilter(k)}>
@@ -157,7 +155,7 @@ export default function PianoAdmin() {
                   {s.manual ? ' · chỉnh tay' : ''}
                   {s.draft ? ' · có nháp' : ''}
                   {s.review?.length ? ' · cần rà soát' : ''}
-                  {s.sections?.length ? ' · ' + s.sections.length + ' màn' : ''}
+                  {s.mode && s.mode !== 'verses' ? ' · định dạng cũ, cần tạo lại' : ''}
                   {s.jobState && s.jobState !== 'published' ? ' · ' + s.jobState : ''}
                 </small>
               </button>
@@ -177,7 +175,7 @@ export default function PianoAdmin() {
               />
             </>
           ) : (
-            <p className="piano-hint">Chọn một bài để nghe, chia màn, xem và sửa beatmap.</p>
+            <p className="piano-hint">Chọn một bài.</p>
           )}
         </div>
       </div>

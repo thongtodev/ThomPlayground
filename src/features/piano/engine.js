@@ -1,84 +1,115 @@
 // Scoring for one run. Pure logic: time is passed in (ms on the map clock).
-export const POINTS = { Perfect: 100, Great: 70, Good: 40, Miss: 0 };
-const ORDER = ['Perfect', 'Great', 'Good', 'Miss'];
-const worse = (a, b) => (ORDER.indexOf(a) > ORDER.indexOf(b) ? a : b);
+//
+// Every key is worth scoring units: Tap/Rapid 1 per key (a Double is 2, a
+// Triple 3), Hold and Slide 1 for the start + 1 per checkpoint.
+//   MaxScore = units × 100
+//   Score    = max(0, 100·Perfect + 70·Good + 30·Bad − 25·Wrong), capped at MaxScore
+//
+// A chord (Double/Triple) is one beat: it scores only when every key is
+// pressed together (within the timing window of the first press). A missing
+// key turns the whole beat into Miss.
+import { checkpointTimes, chartUnits, slideLaneAt, SUSTAINED } from '../../../audio-worker/chart.mjs';
+
+export const POINTS = { Perfect: 100, Good: 70, Bad: 30, Miss: 0 };
+export const WRONG_PENALTY = 25;
+export const GRADES = ['Perfect', 'Good', 'Bad', 'Miss'];
+const SLIDE_TOLERANCE = 0.8; // lanes between the finger and the slide path
 
 export function gradeFor(errorMs, windowMs) {
   const e = Math.abs(errorMs);
   if (e <= windowMs * 0.33) return 'Perfect';
-  if (e <= windowMs * 0.66) return 'Great';
-  if (e <= windowMs) return 'Good';
+  if (e <= windowMs * 0.66) return 'Good';
+  if (e <= windowMs) return 'Bad';
   return null;
-}
-/** Tail of a hold: share of the body that was actually held. */
-export function tailGrade(fraction) {
-  if (fraction >= 0.9) return 'Perfect';
-  if (fraction >= 0.75) return 'Great';
-  if (fraction >= 0.5) return 'Good';
-  return 'Miss';
 }
 
 export class PianoRun {
   constructor(map) {
     this.map = map;
     this.window = map.hitWindowMs || 150;
-    // A tile can be tapped as soon as it is on screen (earlyMs before its beat)
+    // A key can be tapped as soon as it is on screen (earlyMs before its beat)
     // and until it leaves the bottom (lateMs after). Outside the timing window
-    // such a tap scores Good. Defaults: the timing window only.
+    // such a tap scores Bad. Defaults: the timing window only.
     this.early = Math.max(this.window, map.earlyMs || 0);
     this.late = Math.max(this.window, map.lateMs || 0);
     this.lanes = Array.from({ length: 4 }, (_, i) => map.notes.filter((n) => n.lane === i));
+    // Chords: note id -> every note of its beat (only for beats of 2+ keys).
+    this.chordOf = new Map();
+    const byTime = new Map();
+    for (const n of map.notes) byTime.set(n.atMs, [...(byTime.get(n.atMs) || []), n]);
+    for (const g of byTime.values()) if (g.length > 1) for (const n of g) this.chordOf.set(n.id, g);
+    this.pending = new Map(); // chord beat (atMs) -> { notes, presses: Map id -> { grade, t, lane }, deadline }
     this.index = [0, 0, 0, 0];
-    this.holds = new Map(); // lane -> { note, pressGrade, heldMs, since }
+    this.units = chartUnits(map.notes);
+    this.holds = new Map(); // start lane -> { note, pressGrade, since, cps, next, full }
+    this.contacts = new Map(); // finger/key id -> lane position (float, 0 = centre of lane 1)
     this.done = new Set();
     this.missed = new Set();
     this.grades = new Map();
     this.combo = 0;
     this.maxCombo = 0;
-    this.score = 0;
-    this.counts = { Perfect: 0, Great: 0, Good: 0, Miss: 0 };
+    this.points = 0;
+    this.counts = { Perfect: 0, Good: 0, Bad: 0, Miss: 0, Wrong: 0 };
     this.feedback = '';
     this.feedbackAt = -Infinity;
     this.last = -Infinity;
   }
   get maxScore() {
-    return this.map.notes.length * POINTS.Perfect;
+    return this.units * POINTS.Perfect;
   }
-  judge(note, grade, t = this.last) {
-    if (this.done.has(note.id)) return;
-    this.done.add(note.id);
-    this.grades.set(note.id, grade);
-    if (grade === 'Miss') this.missed.add(note.id);
-    this.score += POINTS[grade];
+  get score() {
+    return Math.min(this.maxScore, Math.max(0, this.points - WRONG_PENALTY * this.counts.Wrong));
+  }
+  /** One scoring unit. kind: 'start' | 'checkpoint'. */
+  unit(note, grade, t, kind = 'start') {
+    this.points += POINTS[grade];
     this.counts[grade]++;
     this.combo = grade === 'Miss' ? 0 : this.combo + 1;
     this.maxCombo = Math.max(this.maxCombo, this.combo);
-    this.feedback = grade;
-    this.feedbackAt = t;
-    this.onJudge?.(note, grade, t);
+    if (kind === 'start' || grade === 'Miss') {
+      this.feedback = grade;
+      this.feedbackAt = t;
+    }
+    this.onJudge?.(note, grade, t, kind);
   }
-  finishHold(lane, t) {
-    const h = this.holds.get(lane);
-    if (!h) return;
-    const d = Math.max(1, h.note.durationMs),
-      fraction = Math.min(1, h.heldMs / d);
-    this.holds.delete(lane);
-    this.judge(h.note, worse(h.pressGrade, tailGrade(fraction)), t);
+  /** A tap note, or the start of a hold/slide that was never pressed. */
+  judge(note, grade, t = this.last) {
+    if (this.done.has(note.id)) return;
+    this.grades.set(note.id, grade);
+    this.unit(note, grade, t);
+    if (grade === 'Miss') {
+      this.missed.add(note.id);
+      // An unplayed hold/slide loses its checkpoints too.
+      for (const cp of checkpointTimes(note)) this.unit(note, 'Miss', cp, 'checkpoint');
+    }
+    this.done.add(note.id);
   }
-  /** Move the clock forward: complete holds, miss notes that passed the window. */
+  /** Is the hold/slide being played at time t? */
+  held(h, t) {
+    if (h.full) return true;
+    if (h.note.type !== 'slide') return h.since != null;
+    // A slide follows the finger: any finger on the path (keyboard: any key held there).
+    const want = slideLaneAt(h.note, t);
+    for (const x of this.contacts.values()) if (Math.abs(x - want) <= SLIDE_TOLERANCE) return true;
+    return false;
+  }
+  /** Move the clock forward: score checkpoints, miss notes that passed the window. */
   advance(t) {
     if (t < this.last) return;
     this.last = t;
-    for (let l = 0; l < 4; l++) {
-      const h = this.holds.get(l);
-      if (h) {
-        const end = h.note.atMs + h.note.durationMs;
-        if (t >= end) {
-          if (h.since != null) h.heldMs += end - h.since;
-          h.since = null;
-          this.finishHold(l, end);
-        }
+    for (const c of [...this.pending.values()]) if (t > c.deadline) this.failChord(c);
+    for (const [lane, h] of [...this.holds]) {
+      if (h.chord) continue; // a chord hold scores once every key of its beat is down
+      while (h.next < h.cps.length && h.cps[h.next] <= t) {
+        const cp = h.cps[h.next++];
+        this.unit(h.note, this.held(h, cp) ? 'Perfect' : 'Miss', cp, 'checkpoint');
       }
+      if (h.next >= h.cps.length) {
+        this.holds.delete(lane);
+        this.done.add(h.note.id);
+      }
+    }
+    for (let l = 0; l < 4; l++) {
       const lane = this.lanes[l];
       while (this.index[l] < lane.length && lane[this.index[l]].atMs + this.late < t) {
         const n = lane[this.index[l]++];
@@ -102,64 +133,131 @@ export class PianoRun {
     }
     return at;
   }
-  /** Returns 'hit' | 'regrab' | false. */
-  press(lane, t) {
+  /** A slide in progress near this lane (a finger joining it is not a wrong tap). */
+  slideNear(x, t) {
+    for (const h of this.holds.values())
+      if (h.note.type === 'slide' && t >= h.note.atMs - this.window && Math.abs(slideLaneAt(h.note, t) - x) <= 1) return h;
+    return null;
+  }
+  /**
+   * Finger/key down. Returns 'hit' | 'regrab' | 'slide' | false.
+   * id: the finger or key; x: its lane position (float), defaults to the lane.
+   */
+  press(lane, t, id = 'L' + lane, x = lane) {
     this.advance(t);
     const h = this.holds.get(lane);
     if (h) {
       // Re-grab a hold after a pause.
       if (h.since == null) h.since = t;
+      this.contacts.set(id, x);
       return 'regrab';
     }
     const n = this.lanes[lane][this.index[lane]];
     // Only the lowest waiting key (or one falling together with it) can be tapped.
-    if (!n || this.target(lane, t) !== n) return false;
-    const grade = gradeFor(n.atMs - t, this.window) || 'Good';
-    if (!grade) return false;
+    if (!n || this.target(lane, t) !== n) {
+      if (this.slideNear(x, t)) {
+        this.contacts.set(id, x);
+        return 'slide';
+      }
+      return false;
+    }
+    const grade = gradeFor(n.atMs - t, this.window) || 'Bad';
     this.index[lane]++;
-    if (n.type === 'hold') {
-      // Held time counts from the beat, even when the hold was grabbed early.
-      this.holds.set(lane, { note: n, pressGrade: grade, heldMs: 0, since: Math.max(t, n.atMs) });
-      this.feedback = grade;
-      this.feedbackAt = t;
+    this.contacts.set(id, x);
+    const chord = this.chordOf.get(n.id);
+    if (chord) {
+      let c = this.pending.get(n.atMs);
+      if (!c) this.pending.set(n.atMs, (c = { notes: chord, presses: new Map(), deadline: t + this.window }));
+      c.presses.set(n.id, { grade, t, lane });
+      if (SUSTAINED.has(n.type))
+        this.holds.set(lane, { note: n, pressGrade: grade, since: Math.max(t, n.atMs), cps: checkpointTimes(n), next: 0, full: false, chord: true });
+      if (c.presses.size === chord.length) this.completeChord(c, t);
+      return 'hit';
+    }
+    if (SUSTAINED.has(n.type)) {
+      // The start scores now; checkpoints are scored while the finger stays down.
+      this.grades.set(n.id, grade);
+      this.unit(n, grade, t);
+      this.holds.set(lane, { note: n, pressGrade: grade, since: Math.max(t, n.atMs), cps: checkpointTimes(n), next: 0, full: false });
     } else this.judge(n, grade, t);
     return 'hit';
   }
-  /** Finger lifted: the hold is judged now (released at or before its end). */
-  release(lane, t) {
+  /** Every key of a chord is down: the beat scores with its weakest press. */
+  completeChord(c, t) {
+    this.pending.delete(c.notes[0].atMs);
+    const order = GRADES.slice(0, 3),
+      grade = order[Math.max(...[...c.presses.values()].map((p) => order.indexOf(p.grade)))];
+    for (const n of c.notes) {
+      const h = [...this.holds.values()].find((x) => x.note === n);
+      if (h) {
+        h.chord = false;
+        h.pressGrade = grade;
+        this.grades.set(n.id, grade);
+        this.unit(n, grade, t);
+      } else this.judge(n, grade, t);
+    }
+  }
+  /** A chord played with keys missing: the whole beat is Miss. */
+  failChord(c) {
+    this.pending.delete(c.notes[0].atMs);
+    const t = c.deadline;
+    for (const n of c.notes) {
+      for (const [lane, h] of this.holds) if (h.note === n) this.holds.delete(lane);
+      // Keys not pressed yet can no longer be tapped.
+      const l = this.lanes[n.lane];
+      if (l[this.index[n.lane]] === n) this.index[n.lane]++;
+      this.judge(n, 'Miss', t);
+    }
+  }
+  /** Is this key pressed and waiting for the other keys of its chord? */
+  waiting(id) {
+    const c = this.chordOf.get(id);
+    return Boolean(c && this.pending.get(c[0].atMs)?.presses.has(id));
+  }
+  /** Finger slides on the board (lane position as a float). */
+  move(id, x) {
+    if (this.contacts.has(id)) this.contacts.set(id, x);
+  }
+  /** Finger lifted. A hold stops scoring checkpoints (it can be re-grabbed). */
+  release(lane, t, id = 'L' + lane) {
+    this.contacts.delete(id);
     const h = this.holds.get(lane);
-    if (!h || h.since == null) return;
-    const end = h.note.atMs + h.note.durationMs,
-      until = Math.min(t, end);
-    h.heldMs += Math.max(0, until - h.since);
-    h.since = null;
-    // Letting go within the Great window before the end counts as holding to the end.
-    if (end - t <= this.window * 0.66) h.heldMs = h.note.durationMs;
-    this.finishHold(lane, t);
+    if (!h) return;
+    const end = h.note.atMs + h.note.durationMs;
+    // Letting go within the Good window before the end counts as holding to the end.
+    if (end - t <= this.window * 0.66 && (h.note.type !== 'slide' || this.held(h, end))) h.full = true;
+    if (h.note.type !== 'slide') h.since = null;
+    this.advance(t);
   }
   /** Pause: stop counting held time but keep holds open so they can be re-grabbed. */
-  suspend(t) {
-    for (const h of this.holds.values())
-      if (h.since != null) {
-        h.heldMs += Math.max(0, Math.min(t, h.note.atMs + h.note.durationMs) - h.since);
-        h.since = null;
-      }
+  suspend() {
+    for (const h of this.holds.values()) h.since = null;
+    this.contacts.clear();
   }
-  /** A tap that matched no note breaks the combo (no Miss is recorded). */
+  /** A tap that matched no key: Wrong (−25, breaks the combo). */
   stray(t) {
+    this.counts.Wrong++;
     this.combo = 0;
-    this.feedback = 'Trượt';
+    this.feedback = 'Wrong';
     this.feedbackAt = t;
   }
   result() {
-    const accuracy = (100 * this.score) / (this.maxScore || 1);
+    const c = this.counts,
+      score = this.score;
     return {
-      score: this.score,
+      score,
       maxScore: this.maxScore,
-      accuracy,
+      accuracy: (100 * score) / (this.maxScore || 1),
       maxCombo: this.maxCombo,
       notes: this.map.notes.length,
-      ...this.counts,
+      units: this.units,
+      Perfect: c.Perfect,
+      Good: c.Good,
+      Bad: c.Bad,
+      Miss: c.Miss,
+      Wrong: c.Wrong,
+      fullCombo: c.Miss === 0 && c.Wrong === 0 && c.Perfect + c.Good + c.Bad === this.units,
+      allPerfect: c.Perfect === this.units && c.Wrong === 0,
     };
   }
 }

@@ -37,3 +37,26 @@
 .piano-admin .piano-upload { min-height: 44px; white-space: nowrap; cursor: pointer; }
 .piano-admin .piano-upload input { display: none; }
 .piano-admin-tools input[type='search'] { min-height: 44px; }
+
+/* Verse segments, Star/Crown tabs, analyzer and validator */
+.piano-segments { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--ds-border); border-radius: 12px; }
+.piano-segments canvas { cursor: ew-resize; }
+.piano-verse-rows { display: grid; gap: 8px; }
+.piano-section-row.verse-1 { border-color: #7fb1ff; }
+.piano-section-row.verse-2 { border-color: #f6cf67; }
+.piano-ms { display: flex; gap: 4px; align-items: center; }
+.piano-ms input { width: 9.5em; }
+.piano-ms button { min-width: 44px; }
+.piano-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.piano-tabs button.active { background: var(--ds-focus); color: var(--ds-ink); font-weight: 700; }
+.piano-analyzer table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.piano-analyzer th, .piano-analyzer td { padding: 5px 8px; border-bottom: 1px solid var(--ds-border); text-align: left; }
+.piano-analyzer h4, .piano-validator h4 { margin: 0 0 6px; }
+.piano-warnings { margin: 8px 0 0; padding-left: 18px; color: #ffd59a; font-size: 13px; }
+.piano-validator { padding: 8px 10px; border-radius: 10px; font-size: 13px; }
+.piano-validator ul { margin: 0; padding-left: 18px; }
+.piano-validator.ok { background: rgba(168,217,197,.15); color: #c8f0de; }
+.piano-validator.bad { background: rgba(255,119,95,.15); color: #ffc2b6; }
+.piano-publish-actions { position: sticky; bottom: 0; padding: 8px; background: var(--ds-surface); border: 1px solid var(--ds-border); border-radius: 12px; }
+.piano-analyzer summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+.piano-analyzer details[open] summary { margin-bottom: 6px; }

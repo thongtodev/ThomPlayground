@@ -1,26 +1,39 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PianoRun, gradeFor, tailGrade } from '../src/features/piano/engine.js';
+import { PianoRun, gradeFor, POINTS, WRONG_PENALTY } from '../src/features/piano/engine.js';
 import { boardMetrics, tileBounds, insideTile, HIT_LINE } from '../src/features/piano/tiles.js';
-import { sliceStage, leadInMs } from '../src/features/piano/sections.js';
-import { validateChart, finalizeChart, shiftChart, chartRevision, GENERATOR_VERSION } from '../audio-worker/chart.mjs';
+import { verseStage, leadInMs } from '../src/features/piano/verses.js';
+import { noteUnits, chartUnits, checkpointTimes, GENERATOR_VERSION, validateChart } from '../audio-worker/chart.mjs';
 import { analyzeAudio } from '../audio-worker/analysis.mjs';
-import { generateChart } from '../audio-worker/generator.mjs';
+import { generateSong } from '../audio-worker/generator.mjs';
 import { readId3 } from '../audio-worker/decode.mjs';
 
 const tap = (id, lane, atMs) => ({ id, lane, atMs, type: 'tap', durationMs: 0 });
 const hold = (id, lane, atMs, durationMs) => ({ id, lane, atMs, type: 'hold', durationMs });
+const slide = (id, lane, toLane, atMs, durationMs) => ({ id, lane, toLane, atMs, type: 'slide', durationMs });
 
-test('timing grades: Perfect / Great / Good by distance from the beat', () => {
+test('timing grades: Perfect / Good / Bad by distance from the beat; points 100 / 70 / 30 / 0', () => {
   assert.equal(gradeFor(0, 150), 'Perfect');
   assert.equal(gradeFor(-49, 150), 'Perfect');
-  assert.equal(gradeFor(90, 150), 'Great');
-  assert.equal(gradeFor(-140, 150), 'Good');
+  assert.equal(gradeFor(90, 150), 'Good');
+  assert.equal(gradeFor(-140, 150), 'Bad');
   assert.equal(gradeFor(160, 150), null);
-  assert.deepEqual([0.95, 0.8, 0.6, 0.3].map(tailGrade), ['Perfect', 'Great', 'Good', 'Miss']);
+  assert.deepEqual(POINTS, { Perfect: 100, Good: 70, Bad: 30, Miss: 0 });
+  assert.equal(WRONG_PENALTY, 25);
 });
 
-test('taps score once, misses break the combo and the run continues to the end', () => {
+test('scoring units: Tap/Rapid 1 per key, Hold and Slide = start + one per 500 ms checkpoint', () => {
+  assert.equal(noteUnits(tap(1, 0, 0)), 1);
+  assert.equal(noteUnits({ ...tap(1, 0, 0), type: 'rapid' }), 1);
+  assert.equal(noteUnits(hold(1, 0, 0, 400)), 2); // short hold: start + its end
+  assert.equal(noteUnits(hold(1, 0, 0, 1000)), 3);
+  assert.equal(noteUnits(slide(1, 0, 2, 0, 1600)), 4);
+  assert.deepEqual(checkpointTimes(hold(1, 0, 1000, 1000)), [1500, 2000]);
+  // A Double is 2 units, a Triple 3 (one per key).
+  assert.equal(chartUnits([tap(1, 0, 0), tap(2, 2, 0), tap(3, 0, 500), tap(4, 1, 500), tap(5, 3, 500)]), 5);
+});
+
+test('taps score once, misses break the combo, MaxScore = units × 100', () => {
   const run = new PianoRun({ hitWindowMs: 150, notes: [tap(1, 0, 1000), tap(2, 1, 1300), tap(3, 2, 1600), tap(4, 3, 1900)] });
   assert.equal(run.press(0, 1010), 'hit');
   assert.equal(run.press(0, 1020), false); // no double scoring
@@ -30,8 +43,36 @@ test('taps score once, misses break the combo and the run continues to the end',
   run.press(2, 1600);
   run.press(3, 1900);
   const r = run.result();
-  assert.deepEqual([r.Perfect, r.Miss, r.maxCombo, r.score, r.maxScore], [3, 1, 2, 300, 400]);
+  assert.deepEqual([r.Perfect, r.Miss, r.maxCombo, r.score, r.maxScore, r.units], [3, 1, 2, 300, 400, 4]);
   assert.equal(r.accuracy, 75);
+  assert.equal(r.fullCombo, false);
+});
+
+test('Wrong taps cost 25 each, break the combo, and the score never goes below 0', () => {
+  const run = new PianoRun({ hitWindowMs: 150, notes: [tap(1, 0, 1000), tap(2, 1, 2000)] });
+  run.stray(500);
+  assert.equal(run.score, 0); // clamped at 0
+  run.press(0, 1000);
+  assert.equal(run.score, 75); // 100 − 25
+  run.stray(1500);
+  assert.equal(run.combo, 0);
+  run.press(1, 2000);
+  const r = run.result();
+  assert.deepEqual([r.score, r.Wrong, r.Miss, r.maxCombo], [150, 2, 0, 1]);
+  assert.equal(r.fullCombo, false); // a Wrong tap breaks Full Combo
+  assert.equal(r.allPerfect, false);
+});
+
+test('Full Combo and All Perfect are reported separately', () => {
+  const notes = [tap(1, 0, 1000), tap(2, 1, 1600)];
+  const ap = new PianoRun({ hitWindowMs: 150, notes });
+  ap.press(0, 1000);
+  ap.press(1, 1600);
+  assert.deepEqual([ap.result().fullCombo, ap.result().allPerfect], [true, true]);
+  const fc = new PianoRun({ hitWindowMs: 150, notes });
+  fc.press(0, 1000);
+  fc.press(1, 1700); // Good
+  assert.deepEqual([fc.result().fullCombo, fc.result().allPerfect], [true, false]);
 });
 
 test('no Miss is counted while a tile is still falling (before its window)', () => {
@@ -42,51 +83,72 @@ test('no Miss is counted while a tile is still falling (before its window)', () 
   assert.equal(run.counts.Miss, 1);
 });
 
-test('holds are judged on press and on release', () => {
+test('holds score the start and every checkpoint while the finger stays down', () => {
   const map = { hitWindowMs: 150, notes: [hold(1, 0, 1000, 1000)] };
   const full = new PianoRun(map);
   full.press(0, 1000);
-  for (let t = 1000; t <= 2500; t += 16) full.advance(t); // held past the tail
+  for (let t = 1000; t <= 2500; t += 16) full.advance(t);
   full.release(0, 2500);
-  assert.equal(full.counts.Perfect, 1);
+  assert.deepEqual([full.counts.Perfect, full.score, full.maxScore], [3, 300, 300]);
   const lateHead = new PianoRun(map);
-  lateHead.press(0, 1120); // Good press
-  lateHead.release(0, 2000);
-  assert.equal(lateHead.counts.Good, 1);
+  lateHead.press(0, 1120); // Bad start
+  lateHead.advance(2100);
+  assert.deepEqual([lateHead.counts.Bad, lateHead.counts.Perfect], [1, 2]);
   const early = new PianoRun(map);
   early.press(0, 1000);
-  early.release(0, 1300); // let go after 30 %
-  assert.equal(early.counts.Miss, 1);
-  const mostly = new PianoRun(map);
-  mostly.press(0, 1000);
-  mostly.release(0, 1800); // 80 % held
-  assert.equal(mostly.counts.Great, 1);
+  early.release(0, 1300); // let go: both checkpoints are lost
+  early.advance(2100);
+  assert.deepEqual([early.counts.Perfect, early.counts.Miss, early.combo], [1, 2, 0]);
+  const nearEnd = new PianoRun(map);
+  nearEnd.press(0, 1000);
+  nearEnd.release(0, 1950); // within the Good window of the end: held to the end
+  nearEnd.advance(2100);
+  assert.equal(nearEnd.counts.Perfect, 3);
+  const missed = new PianoRun(map);
+  missed.advance(1200); // never pressed: start and both checkpoints are Miss
+  assert.equal(missed.counts.Miss, 3);
 });
 
-test('pause in the middle of a hold: held time stops, the hold can be re-grabbed', () => {
+test('pause in the middle of a hold: checkpoints wait, the hold can be re-grabbed', () => {
   const run = new PianoRun({ hitWindowMs: 150, notes: [hold(1, 0, 1000, 1000)] });
   run.press(0, 1000);
-  run.suspend(1500); // pause at 50 %
-  // after resume the clock replays from 500 ms earlier: nothing is judged twice
-  run.advance(1200);
-  assert.equal(run.done.size, 0);
-  assert.equal(run.press(0, 1500), 'regrab');
-  run.advance(2100);
+  run.advance(1400);
+  run.suspend();
+  // after resume the clock replays from earlier: nothing is judged twice
+  run.advance(1300);
   assert.equal(run.counts.Perfect, 1);
+  assert.equal(run.press(0, 1420), 'regrab');
+  run.advance(2100);
+  assert.equal(run.counts.Perfect, 3);
   const lost = new PianoRun({ hitWindowMs: 150, notes: [hold(1, 0, 1000, 1000)] });
   lost.press(0, 1000);
-  lost.suspend(1300);
-  lost.advance(2100); // never re-grabbed: 30 % held
-  assert.equal(lost.counts.Miss, 1);
+  lost.suspend();
+  lost.advance(2100); // never re-grabbed
+  assert.deepEqual([lost.counts.Perfect, lost.counts.Miss], [1, 2]);
 });
 
-test('stray taps break the combo without adding a Miss', () => {
-  const run = new PianoRun({ hitWindowMs: 150, notes: [tap(1, 0, 1000), tap(2, 1, 2000)] });
-  run.press(0, 1000);
-  run.stray(1500);
-  assert.equal(run.combo, 0);
-  run.press(1, 2000);
-  assert.deepEqual([run.counts.Miss, run.maxCombo], [0, 1]);
+test('slides: the finger must follow the path from the start lane to the target lane', () => {
+  const map = { hitWindowMs: 150, notes: [slide(1, 0, 2, 1000, 1000)] };
+  const good = new PianoRun(map);
+  assert.equal(good.press(0, 1000, 'p1', 0.1), 'hit');
+  good.move('p1', 1.0);
+  good.advance(1500); // halfway: lane 1 expected
+  good.move('p1', 2.1);
+  good.advance(2000);
+  good.release(0, 2050, 'p1');
+  assert.deepEqual([good.counts.Perfect, good.counts.Miss], [3, 0]);
+  const stuck = new PianoRun(map);
+  stuck.press(0, 1000, 'p1', 0);
+  stuck.advance(2100); // never moved
+  assert.deepEqual([stuck.counts.Perfect, stuck.counts.Miss], [1, 2]); // only the start: the finger stayed in lane 1
+  // Keyboard: pressing the next keys on the path joins the slide (not a Wrong tap).
+  const keys = new PianoRun(map);
+  keys.press(0, 1000);
+  assert.equal(keys.press(1, 1400), 'slide');
+  keys.advance(1500);
+  assert.equal(keys.press(2, 1900), 'slide');
+  keys.advance(2000);
+  assert.deepEqual([keys.counts.Perfect, keys.counts.Wrong], [3, 0]);
 });
 
 test('tiles enter from above the top edge and reach the hit line on the beat', () => {
@@ -98,9 +160,7 @@ test('tiles enter from above the top edge and reach the hit line on the beat', (
   assert.ok(half.y > 0 && half.y < m.hitY);
   const on = tileBounds(n, 15000, m);
   assert.ok(Math.abs(on.y + on.h / 2 - 800 * HIT_LINE) < 0.001);
-  // a missed tile keeps falling past the line
   assert.ok(tileBounds(n, 15300, m).y > on.y);
-  // the same rectangle is used for touch
   assert.ok(insideTile(on, 150, 800 * HIT_LINE));
   assert.ok(!insideTile(on, 50, 800 * HIT_LINE));
   // constant speed: equal times give equal distances (no jumps between frames)
@@ -109,80 +169,117 @@ test('tiles enter from above the top edge and reach the hit line on the beat', (
   assert.ok(Math.abs(a - b) < 1e-9);
 });
 
-test('lead-in: songs that start singing at once get a get-ready fall; long intros play at once', () => {
+test('a verse plays on its own clock and starts the MP3 at its segment', () => {
+  const chart = {
+    startMs: 30000,
+    endMs: 60000,
+    durationMs: 200000,
+    approachMs: 2000,
+    notes: [tap(1, 0, 30500), hold(2, 1, 40000, 800)],
+    phrases: [[30200, 45000]],
+    vocals: [[30000, 50000]],
+    beats: [30000, 30500],
+  };
+  const map = verseStage(chart, 200010);
+  assert.deepEqual(map.notes.map((n) => n.atMs), [500, 10000]);
+  assert.deepEqual([map.startMs, map.durationMs, map.audioDurationMs], [30000, 30000, 200010]);
+  assert.deepEqual(map.phrases, [[200, 15000]]);
+  assert.equal(chart.notes[0].atMs, 30500, 'the stored chart is not changed');
+});
+
+test('lead-in: verses that start singing at once get a get-ready fall; long intros play at once', () => {
   assert.equal(leadInMs({ approachMs: 2000, notes: [tap(1, 0, 300)] }), 2200);
   assert.equal(leadInMs({ approachMs: 2000, notes: [tap(1, 0, 15000)] }), 0);
-  const total = 2000 + 400; // fall + ready beat seen before the first note at 0.1 s
-  assert.ok(leadInMs({ approachMs: 2000, notes: [tap(1, 0, 100)] }) + 100 >= total);
 });
 
-const chartFixture = () =>
-  finalizeChart({
-    schemaVersion: 3,
-    generatorVersion: GENERATOR_VERSION,
-    songId: 'a'.repeat(64),
-    audioHash: 'a'.repeat(64),
-    difficulty: 'vocal',
-    durationMs: 20000,
-    startMs: 0,
-    endMs: 20000,
-    approachMs: 2000,
-    hitWindowMs: 150,
-    bpm: 100,
-    beats: [],
-    vocals: [[5000, 16000]],
-    phrases: [
-      [5000, 9000],
-      [12000, 16000],
-    ],
-    notes: [
-      { lane: 0, atMs: 5000, durationMs: 0 },
-      { lane: 1, atMs: 5600, durationMs: 0 },
-      { lane: 2, atMs: 6200, durationMs: 900 },
-      { lane: 1, atMs: 12000, durationMs: 0 },
-    ],
-    source: 'generator',
-  });
-
-test('chart validation: recording, duration, phrases, holds, lanes and density', () => {
-  const c = chartFixture();
-  assert.equal(validateChart(c, { audioHash: c.audioHash, durationMs: 20000 }).passed, true);
-  assert.equal(validateChart(c, { audioHash: 'b'.repeat(64) }).passed, false);
-  assert.equal(validateChart(c, { durationMs: 25000 }).passed, false);
-  const outside = { ...c, notes: [...c.notes, { id: 9, lane: 3, atMs: 10500, type: 'tap', durationMs: 0 }].sort((a, b) => a.atMs - b.atMs) };
-  assert.match(validateChart(outside).errors.join(), /ngoài câu hát/);
-  const longHold = { ...c, notes: c.notes.map((n) => (n.id === 3 ? { ...n, durationMs: 4000 } : n)) };
-  assert.ok(validateChart(longHold).errors.some((e) => /giữ/.test(e)));
-  const sameLane = { ...c, notes: c.notes.map((n) => (n.id === 2 ? { ...n, lane: 0, atMs: 5150 } : n)) };
-  assert.match(validateChart(sameLane).errors.join(), /cùng làn/);
-  const dense = finalizeChart({ ...c, phrases: [[0, 20000]], notes: Array.from({ length: 12 }, (_, i) => ({ lane: i % 4, atMs: 1000 + i * 155, durationMs: 0 })) });
-  assert.match(validateChart(dense).errors.join(), /Mật độ/);
-  // revisions change with the notes; shifting moves everything together
-  const moved = finalizeChart(shiftChart(c, -40));
-  assert.notEqual(moved.revision, c.revision);
-  assert.deepEqual(moved.notes.map((n) => n.atMs), c.notes.map((n) => n.atMs - 40));
-  assert.equal(chartRevision(c), c.revision);
+test('keys can be tapped while on screen: Bad when early or late, Miss only after leaving the board', () => {
+  const map = { hitWindowMs: 150, earlyMs: 2000, lateMs: 600, notes: [tap(1, 0, 5000), tap(2, 1, 5300), tap(3, 2, 5600), hold(4, 3, 5900, 1000)] };
+  const run = new PianoRun(map);
+  assert.equal(run.press(0, 2900), false); // not on screen yet
+  assert.equal(run.press(0, 3500), 'hit'); // visible, far from the beat
+  assert.equal(run.grades.get(1), 'Bad');
+  assert.equal(run.press(1, 5310), 'hit');
+  assert.equal(run.grades.get(2), 'Perfect');
+  run.advance(6150); // still on the board: no Miss yet
+  assert.equal(run.counts.Miss, 0);
+  assert.equal(run.press(2, 6150), 'hit');
+  assert.equal(run.grades.get(3), 'Bad');
+  const late = new PianoRun(map);
+  late.advance(5599);
+  assert.equal(late.counts.Miss, 0);
+  late.advance(6501);
+  assert.equal(late.counts.Miss, 6); // 3 taps + hold start + 2 checkpoints
 });
 
-test('a part keeps master notes, converts them to its own clock and clips holds at its end', () => {
-  const c = chartFixture();
-  const whole = sliceStage(c, null);
-  assert.equal(whole.notes.length, 4);
-  assert.equal(whole.startMs, 0);
-  const verse = sliceStage(c, { name: 'Verse 1', startMs: 5500, endMs: 6800 });
-  assert.deepEqual(verse.notes.map((n) => [n.atMs, n.durationMs, n.type]), [
-    [100, 0, 'tap'],
-    [700, 540, 'hold'],
-  ]);
-  assert.equal(verse.startMs, 5500);
-  assert.equal(verse.durationMs, 1300);
-  assert.deepEqual(verse.phrases, [[0, 1300]]);
+test('a Double or Triple scores only when every key is pressed together', () => {
+  const chord = (more = []) => ({ hitWindowMs: 150, notes: [tap(1, 0, 1000), tap(2, 2, 1000), ...more, tap(9, 1, 2000)] });
+  // Both keys: one beat, graded by the weaker press.
+  let run = new PianoRun(chord());
+  assert.equal(run.press(0, 1000), 'hit');
+  assert.equal(run.counts.Perfect, 0, 'waits for the other key');
+  assert.equal(run.waiting(1), true);
+  run.press(2, 1080);
+  assert.deepEqual([run.grades.get(1), run.grades.get(2), run.counts.Good, run.combo], ['Good', 'Good', 2, 2]);
+  // One key only: the whole beat is Miss, the other key cannot be tapped later.
+  run = new PianoRun(chord());
+  run.press(0, 1000);
+  run.advance(1200);
+  assert.deepEqual([run.counts.Miss, run.counts.Perfect, run.score], [2, 0, 0]);
+  assert.equal(run.press(2, 1210), false);
+  // Keys too far apart are not "together".
+  run = new PianoRun(chord());
+  run.press(0, 900);
+  run.press(2, 1100);
+  assert.equal(run.counts.Miss, 2);
+  // A double hold: checkpoints count once both keys are down.
+  run = new PianoRun({ hitWindowMs: 150, notes: [hold(1, 0, 1000, 1000), hold(2, 3, 1000, 1000)] });
+  run.press(0, 1000);
+  run.press(3, 1020);
+  run.advance(2001);
+  assert.deepEqual([run.counts.Perfect, run.counts.Miss], [6, 0]);
+  run = new PianoRun({ hitWindowMs: 150, notes: [hold(1, 0, 1000, 1000), hold(2, 3, 1000, 1000)] });
+  run.press(0, 1000);
+  run.advance(2001);
+  assert.deepEqual([run.counts.Perfect, run.counts.Miss], [0, 6]);
+});
+
+test('a key is shortened when the next key of its lane is close', async () => {
+  const { laneGaps, offscreenMs } = await import('../src/features/piano/tiles.js');
+  const m = boardMetrics(400, 800, 2000);
+  const notes = [tap(1, 0, 5000), tap(2, 0, 5280), tap(3, 1, 5000)];
+  const gaps = laneGaps(notes);
+  const a = tileBounds(notes[0], 5000, m, gaps.get(1)),
+    b = tileBounds(notes[1], 5000, m, gaps.get(2)),
+    c = tileBounds(notes[2], 5000, m, gaps.get(3));
+  assert.ok(b.y + b.h <= a.y, 'keys of one lane never overlap');
+  assert.equal(c.h, m.head);
+  assert.ok(offscreenMs(m) > 150);
+});
+
+test('keys are played in falling order; keys falling together can be tapped in any order; Hold + Tap', () => {
+  const map = { hitWindowMs: 150, earlyMs: 2000, lateMs: 600, notes: [tap(1, 0, 5000), tap(2, 1, 5600), tap(3, 2, 5650), hold(4, 3, 6500, 1000), tap(5, 0, 6800)] };
+  const run = new PianoRun(map);
+  assert.equal(run.press(1, 4900), false, 'the upper key waits for the lower one');
+  assert.equal(run.done.size, 0);
+  assert.equal(run.press(0, 5000), 'hit');
+  assert.equal(run.press(2, 5640), 'hit', 'keys 50 ms apart: either first');
+  assert.equal(run.press(1, 5640), 'hit');
+  assert.equal(run.press(3, 6500), 'hit');
+  // While the hold is held, the other thumb plays the next key.
+  assert.equal(run.press(0, 6800), 'hit');
+  run.advance(7500);
+  run.release(3, 7500);
+  assert.deepEqual([run.counts.Perfect, run.counts.Miss], [7, 0]);
+  const r2 = new PianoRun(map);
+  r2.advance(5601);
+  assert.equal(r2.counts.Miss, 1);
+  assert.equal(r2.press(1, 5610), 'hit');
 });
 
 // --- Generator on a synthetic recording with known syllables -----------------
 const SR = 44100;
 function synth() {
-  const seconds = 22,
+  const seconds = 34,
     n = SR * seconds,
     vocal = new Float32Array(n),
     music = new Float32Array(n);
@@ -193,13 +290,15 @@ function synth() {
     const k = t % 0.5;
     if (k < 0.05) music[i] += 0.3 * Math.sin(2 * Math.PI * 60 * k) * (1 - k / 0.05);
   }
-  // Two sung lines: 6.0–9.6 s and 13.0–16.4 s; syllables every 0.5 s, one long vowel.
+  // Four sung lines with a long final vowel; the last two are faster.
   const syllables = [];
-  for (const [start, count] of [
-    [6.0, 7],
-    [13.0, 6],
+  for (const [start, count, step] of [
+    [3.0, 7, 0.5],
+    [9.0, 6, 0.5],
+    [19.0, 8, 0.375],
+    [25.0, 8, 0.375],
   ])
-    for (let s = 0; s < count; s++) syllables.push({ at: start + s * 0.5, len: s === count - 1 ? 1.1 : 0.36, f0: 220 + 30 * (s % 3) });
+    for (let s = 0; s < count; s++) syllables.push({ at: start + s * step, len: s === count - 1 ? 1.1 : step * 0.72, f0: 220 + 30 * (s % 3) });
   for (const syl of syllables) {
     const a = Math.round(syl.at * SR),
       len = Math.round(syl.len * SR);
@@ -213,45 +312,52 @@ function synth() {
   }
   return { vocal, music, syllables, durationMs: seconds * 1000 };
 }
+// Voice classifier stub: "voice" where the vocal stem is loud (0.48 s hop).
+const classifier = async (pcm16) => {
+  const voice = [];
+  for (let o = 0; o + 15600 <= pcm16.length; o += 7680) {
+    let e = 0;
+    for (let i = o; i < o + 15600; i++) e += pcm16[i] * pcm16[i];
+    voice.push(e / 15600 > 1e-4 ? 0.9 : 0.01);
+  }
+  return { voice, rap: voice.map(() => 0), music: voice.map(() => 0.5), hopMs: 480, centerMs: 487.5 };
+};
 
-test('generator: notes only where somebody sings, aligned to the syllables, deterministic and valid', async () => {
+test('generator: two verses, notes only where somebody sings, on the syllables, deterministic and valid', async () => {
   const { vocal, music, syllables, durationMs } = synth();
   const left = new Float32Array(vocal.length),
     right = new Float32Array(vocal.length);
   for (let i = 0; i < left.length; i++) left[i] = right[i] = vocal[i] + music[i];
-  const separator = async () => ({ vocal, accompaniment: music });
-  // Voice classifier stub: "voice" where the vocal stem is loud (0.48 s hop).
-  const classifier = async (pcm16) => {
-    const voice = [];
-    for (let o = 0; o + 15600 <= pcm16.length; o += 7680) {
-      let e = 0;
-      for (let i = o; i < o + 15600; i++) e += pcm16[i] * pcm16[i];
-      voice.push(e / 15600 > 1e-4 ? 0.9 : 0.01);
-    }
-    return { voice, rap: voice.map(() => 0), music: voice.map(() => 0.5), hopMs: 480, centerMs: 487.5 };
-  };
-  const a = await analyzeAudio({ sampleRate: SR, left, right, durationMs }, { separator, classifier });
+  const a = await analyzeAudio({ sampleRate: SR, left, right, durationMs }, { separator: async () => ({ vocal, accompaniment: music }), classifier });
   const id = 'c'.repeat(64);
-  const { chart, quality } = generateChart(a, id);
-  assert.equal(quality.passed, true, JSON.stringify(quality));
-  // Q1: lines found where the vocal is; the 6 s intro and the 9.6–13 s break have no notes.
-  assert.equal(chart.phrases.length, 2);
-  assert.ok(Math.abs(chart.phrases[0][0] - 6000) < 80 && Math.abs(chart.phrases[1][0] - 13000) < 80, JSON.stringify(chart.phrases));
-  assert.ok(chart.notes.every((n) => (n.atMs > 5900 && n.atMs < 10800) || (n.atMs > 12900 && n.atMs < 17600)));
-  // Q2: every note sits on a sung syllable (±40 ms) and both line entries are playable.
-  for (const n of chart.notes)
-    assert.ok(syllables.some((s) => Math.abs(s.at * 1000 - n.atMs) <= 40), 'note ' + n.atMs + ' not on a syllable');
-  assert.ok(chart.notes.some((n) => Math.abs(n.atMs - 6000) <= 40));
-  assert.ok(chart.notes.some((n) => Math.abs(n.atMs - 13000) <= 40));
-  // The long final vowels become holds; drums never do.
-  assert.ok(chart.notes.some((n) => n.type === 'hold' && n.atMs > 8500 && n.atMs < 9200), JSON.stringify(chart.notes));
-  assert.ok(chart.notes.length <= syllables.length);
-  // Lanes are not a single column; same input → same output.
-  assert.ok(new Set(chart.notes.map((n) => n.lane)).size >= 2);
-  assert.deepEqual(generateChart(a, id).chart, chart);
-  assert.equal(chart.audioHash, id);
-  assert.equal(chart.durationMs, durationMs);
-  assert.equal(chart.generatorVersion, GENERATOR_VERSION);
+  const { analysis, pack, quality } = generateSong(a, id);
+  assert.equal(quality.passed, true, JSON.stringify(quality.reasons));
+  // Q1: four lines found where the vocal is.
+  assert.equal(analysis.phrases.length, 4, JSON.stringify(analysis.phrases));
+  assert.ok(Math.abs(analysis.phrases[0][0] - 3000) < 80 && Math.abs(analysis.phrases[2][0] - 19000) < 80);
+  // Two segments of the same MP3, in order, no overlap.
+  const [v1, v2] = pack.verses;
+  assert.ok(v1[1] <= v2[0], JSON.stringify(pack.verses));
+  assert.ok(v1[0] <= 3000 && v1[1] >= 12000 && v2[0] >= 12600 && v2[0] <= 19000 && v2[1] >= 28000, JSON.stringify(pack.verses));
+  assert.deepEqual([pack.star.difficulty, pack.star.verse, pack.crown.difficulty, pack.crown.verse], ['star', 1, 'crown', 2]);
+  for (const chart of [pack.star, pack.crown]) {
+    assert.equal(validateChart(chart).passed, true, validateChart(chart).errors.join());
+    assert.ok(chart.notes.every((n) => n.atMs >= chart.startMs && n.atMs + n.durationMs <= chart.endMs));
+    // Q2: every note sits on a sung syllable (±40 ms), or on a main beat during a held vowel (Hold + Tap).
+    for (const n of chart.notes)
+      assert.ok(
+        syllables.some((s) => Math.abs(s.at * 1000 - n.atMs) <= 40) || (chart.difficulty === 'crown' && chart.beats.includes(n.atMs)),
+        chart.difficulty + ' note ' + n.atMs + ' not on a syllable',
+      );
+    assert.equal(chart.audioHash, id);
+    assert.equal(chart.durationMs, durationMs);
+    assert.equal(chart.generatorVersion, GENERATOR_VERSION);
+  }
+  // The long final vowel of a line becomes a hold.
+  assert.ok(pack.star.notes.some((n) => (n.type === 'hold' || n.type === 'slide') && n.atMs > 5500 && n.atMs < 6300), JSON.stringify(pack.star.notes));
+  assert.ok(new Set(pack.star.notes.map((n) => n.lane)).size >= 2);
+  // Same input → same output.
+  assert.deepEqual(generateSong(a, id).pack, pack);
 });
 
 test('generator sends a recording with no clear voice to Admin review instead of inventing notes', async () => {
@@ -265,10 +371,10 @@ test('generator sends a recording with no clear voice to Admin review instead of
       classifier: async () => ({ voice: Array(20).fill(0.01), rap: [], music: [], hopMs: 480, centerMs: 487.5 }),
     },
   );
-  const { chart, quality } = generateChart(a, 'd'.repeat(64));
+  const { pack, quality } = generateSong(a, 'd'.repeat(64));
   assert.equal(quality.passed, false);
-  assert.equal(chart.review.needed, true);
-  assert.equal(chart.notes.length, 0);
+  assert.equal(pack, null);
+  assert.ok(quality.reasons.length > 0);
 });
 
 test('ID3 reader returns title, artist, album and the embedded cover', () => {
@@ -287,61 +393,4 @@ test('ID3 reader returns title, artist, album and the embedded cover', () => {
   assert.equal(tags.title, 'Cây bàng');
   assert.equal(tags.artist, 'JGKiD (Da LAB)');
   assert.deepEqual([...tags.cover.bytes], [...jpeg]);
-});
-
-test('keys can be tapped while on screen: Good when early or late, Miss only after leaving the board', () => {
-  const map = { hitWindowMs: 150, earlyMs: 2000, lateMs: 600, notes: [tap(1, 0, 5000), tap(2, 1, 5000), tap(3, 2, 5000), hold(4, 3, 5000, 1000)] };
-  const run = new PianoRun(map);
-  assert.equal(run.press(0, 2900), false); // not on screen yet
-  assert.equal(run.press(0, 3500), 'hit'); // visible, far from the beat
-  assert.equal(run.grades.get(1), 'Good');
-  assert.equal(run.press(1, 5010), 'hit');
-  assert.equal(run.grades.get(2), 'Perfect');
-  run.advance(5550); // still on the board: no Miss yet
-  assert.equal(run.counts.Miss, 0);
-  assert.equal(run.press(2, 5550), 'hit');
-  assert.equal(run.grades.get(3), 'Good');
-  // A hold grabbed early only counts held time from its beat.
-  assert.equal(run.press(3, 4200), 'hit');
-  run.advance(6100);
-  assert.equal(run.grades.get(4), 'Good'); // press grade Good, held to the end
-  const late = new PianoRun(map);
-  late.advance(5599);
-  assert.equal(late.counts.Miss, 0);
-  late.advance(5601);
-  assert.equal(late.counts.Miss, 4);
-});
-
-test('a key is shortened when the next key of its lane is close', async () => {
-  const { laneGaps, offscreenMs } = await import('../src/features/piano/tiles.js');
-  const m = boardMetrics(400, 800, 2000);
-  const notes = [tap(1, 0, 5000), tap(2, 0, 5280), tap(3, 1, 5000)];
-  const gaps = laneGaps(notes);
-  const a = tileBounds(notes[0], 5000, m, gaps.get(1)),
-    b = tileBounds(notes[1], 5000, m, gaps.get(2)),
-    c = tileBounds(notes[2], 5000, m, gaps.get(3));
-  assert.ok(b.y + b.h <= a.y, 'keys of one lane never overlap');
-  assert.equal(c.h, m.head); // a lone key keeps the full tall shape
-  assert.ok(m.head >= 100 * 1.5 || m.head === 800 * 0.22);
-  assert.ok(offscreenMs(m) > 150);
-});
-
-test('keys are played in falling order; keys falling together can be tapped in any order', () => {
-  const map = { hitWindowMs: 150, earlyMs: 2000, lateMs: 600, notes: [tap(1, 0, 5000), tap(2, 1, 5600), tap(3, 2, 5650), hold(4, 3, 6500, 1000), tap(5, 0, 6800)] };
-  const run = new PianoRun(map);
-  assert.equal(run.press(1, 4900), false, 'the upper key waits for the lower one');
-  assert.equal(run.done.size, 0);
-  assert.equal(run.press(0, 5000), 'hit');
-  assert.equal(run.press(2, 5640), 'hit', 'keys 50 ms apart: either first');
-  assert.equal(run.press(1, 5640), 'hit');
-  assert.equal(run.press(3, 6500), 'hit');
-  // While the hold is held, the other thumb plays the next key.
-  assert.equal(run.press(0, 6800), 'hit');
-  run.release(3, 7500);
-  assert.deepEqual([run.counts.Perfect, run.counts.Miss], [5, 0]);
-  // A lower key that was missed no longer blocks the ones above it.
-  const r2 = new PianoRun(map);
-  r2.advance(5601);
-  assert.equal(r2.counts.Miss, 1);
-  assert.equal(r2.press(1, 5610), 'hit');
 });

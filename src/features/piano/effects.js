@@ -3,12 +3,13 @@
 // Effects run on wall-clock time (ms) and never touch scoring.
 export const GRADE_COLORS = {
   Perfect: '#f6cf67',
-  Great: '#7fd3b4',
-  Good: '#8fb8ec',
+  Good: '#7fd3b4',
+  Bad: '#8fb8ec',
   Miss: '#ef5a4f',
+  Wrong: '#ef5a4f',
 };
 const CONFETTI = ['#f6cf67', '#ef765f', '#7fd3b4', '#b99be0', '#8fb8ec'];
-const GRADE_TEXT = { Perfect: 'Perfect!', Great: 'Great', Good: 'Good', Miss: 'Miss' };
+const GRADE_TEXT = { Perfect: 'Perfect!', Good: 'Good', Bad: 'Bad', Miss: 'Miss' };
 const COMBO_STEPS = [10, 25, 50, 100, 150, 200, 300, 400, 500];
 
 export function createEffects({ reduced = false } = {}) {
@@ -54,7 +55,7 @@ export function createEffects({ reduced = false } = {}) {
       if (ghost) ghosts.push({ ...rect, born: now, life: 220 });
       rings.push({ x, y, born: now, life: 380, color, max: m.lane * 0.75 });
       lanes.push({ lane, born: now, life: 260, color });
-      burst(x, y, grade === 'Perfect' ? null : color, grade === 'Perfect' ? 16 : grade === 'Great' ? 11 : 7, scale, now);
+      burst(x, y, grade === 'Perfect' ? null : color, grade === 'Perfect' ? 16 : grade === 'Good' ? 11 : 7, scale, now);
       texts.push({ text: GRADE_TEXT[grade], x, y: Math.max(m.head * 0.5, y - m.head * 0.8), born: now, life: 650, color, size: m.lane * 0.2 });
     },
     miss(rect, lane, m, now) {

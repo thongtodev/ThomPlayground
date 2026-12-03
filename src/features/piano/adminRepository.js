@@ -1,12 +1,15 @@
 // Admin data access for the piano library. Two back-ends with one interface:
 //  * local  – the bundled library in public/piano, written by the dev/preview
 //             server middleware (scripts/piano-local-admin.mjs);
-//  * cloud  – Supabase tables/RPCs (migrations/1.70.28-piano-vocal-v2.sql).
+//  * cloud  – Supabase tables/RPCs (migrations/1.70.28 … 1.70.30-piano-verses.sql).
+// A song is served as a pack: { revision, verses, star (Verse 1), crown (Verse 2) }.
+// Admin saves both charts as a draft and makes it live with publishDraft.
 // The back-end follows the configuration players are using right now.
 import { CLOUD, request, SUPABASE_URL } from '../../infrastructure/supabase/client.js';
 import { validSession } from '../../services/adminAuthService.js';
 import { localLibrary } from './repository.js';
-import { finalizeChart, validateChart } from '../../../audio-worker/chart.mjs';
+import { finalizeChart, SCHEMA_VERSION } from '../../../audio-worker/chart.mjs';
+import { validatePack } from '../../../audio-worker/verse.mjs';
 
 const LOCAL = '/__piano-admin/';
 async function local(path, { method = 'GET', body, raw, headers = {} } = {}) {
@@ -44,13 +47,12 @@ export function createLocalAdmin() {
     },
     async open(song) {
       const d = await local('song/' + song.id);
-      return { entry: { ...d.entry, bundled: true }, published: d.published, draft: d.draft, job: d.job };
+      return { entry: { ...d.entry, bundled: true }, published: d.published, draft: d.draft, analysis: d.analysis, job: d.job };
     },
     audioUrl: async (song) => '/piano/' + song.id + '/audio.mp3',
     saveMeta: (song, base, change) => local('song/' + song.id + '/meta', { method: 'POST', body: { base, ...change } }),
-    saveSections: (song, base, sections) => local('song/' + song.id + '/sections', { method: 'POST', body: { base, sections } }),
-    saveChart: (song, baseRevision, chart, from) =>
-      local('song/' + song.id + '/chart', { method: 'POST', body: { baseRevision, chart, from } }),
+    /** base: revision of the pack the edit started from (draft, else published). */
+    saveDraft: (song, base, { star, crown }) => local('song/' + song.id + '/draft', { method: 'POST', body: { base, star, crown } }),
     publishDraft: (song, draftRevision) => local('song/' + song.id + '/publish-draft', { method: 'POST', body: { draftRevision } }),
     discardDraft: (song) => local('song/' + song.id + '/discard-draft', { method: 'POST', body: {} }),
     regenerate: (song) => local('song/' + song.id + '/regenerate', { method: 'POST' }),
@@ -60,13 +62,16 @@ export function createLocalAdmin() {
 }
 
 export function createCloudAdmin() {
-  const chartOf = async (id, revision) => {
+  const packOf = async (id, revision) => {
     if (!revision) return null;
     const rows = await request(
-      '/rest/v1/piano_beatmaps?select=chart&song_id=eq.' + id + '&revision=eq.' + revision + '&difficulty=eq.vocal',
+      '/rest/v1/piano_beatmaps?select=difficulty,chart&song_id=eq.' + id + '&revision=eq.' + revision + '&difficulty=in.(star,crown)',
       { token: token() },
     );
-    return rows[0]?.chart ? { ...rows[0].chart, serverRevision: revision } : null;
+    const star = rows.find((r) => r.difficulty === 'star')?.chart,
+      crown = rows.find((r) => r.difficulty === 'crown')?.chart;
+    if (!star || !crown) return null;
+    return { schemaVersion: SCHEMA_VERSION, audioHash: id, revision, verses: [[star.startMs, star.endMs], [crown.startMs, crown.endMs]], star, crown };
   };
   return {
     kind: 'cloud',
@@ -89,8 +94,12 @@ export function createCloudAdmin() {
       }));
     },
     async open(song) {
-      const [published, draft] = await Promise.all([chartOf(song.id, song.revision), chartOf(song.id, song.draft)]);
-      return { entry: song, published, draft };
+      const [published, draft, job] = await Promise.all([
+        packOf(song.id, song.revision),
+        packOf(song.id, song.draft),
+        request('/rest/v1/piano_jobs?select=analysis&id=eq.' + song.id, { token: token() }),
+      ]);
+      return { entry: song, published, draft, analysis: job[0]?.analysis || null };
     },
     async audioUrl(song) {
       const { signedURL } = await rpc_sign(song.id);
@@ -98,14 +107,12 @@ export function createCloudAdmin() {
     },
     saveMeta: (song, base, change) =>
       rpc('piano_admin_meta', { h: song.id, base, edits: pick(change, ['title', 'artist', 'album']), show: change.visible ?? null }),
-    saveSections: (song, base, sections) =>
-      rpc('piano_save_sections', { h: song.id, r: song.revision, parts: sections, previous: song.sections || [] }),
-    async saveChart(song, baseRevision, chart, from) {
-      const { serverRevision, quality, ...rest } = chart;
-      const final = finalizeChart({ ...rest, source: 'admin', review: { needed: false, reasons: [] } });
-      const check = validateChart(final, { audioHash: song.id, durationMs: final.durationMs });
+    async saveDraft(song, base, { star, crown }) {
+      const stamp = (c) => finalizeChart({ ...c, source: 'admin', review: { needed: false, reasons: [] } });
+      const pack = { schemaVersion: SCHEMA_VERSION, audioHash: song.id, star: stamp(star), crown: stamp(crown) };
+      const check = validatePack(pack, { audioHash: song.id, durationMs: song.durationMs });
       if (!check.passed) throw Error('Beatmap chưa đạt kiểm tra: ' + check.errors.join('; '));
-      return rpc('piano_save_chart', { h: song.id, base: from === 'draft' ? song.draft : song.revision, chart: final });
+      return rpc('piano_save_verses', { h: song.id, base, charts: [pack.star, pack.crown] });
     },
     publishDraft: (song) => rpc('piano_publish_draft', { h: song.id, d: song.draft }),
     discardDraft: (song) => rpc('piano_discard_draft', { h: song.id, d: song.draft }),

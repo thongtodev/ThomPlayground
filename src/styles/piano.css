@@ -141,24 +141,66 @@
   color: var(--ds-focus);
   letter-spacing: 0.1em;
 }
-.piano-parts {
-  border-top: 1px solid var(--ds-border);
-  padding: 4px 12px 10px 80px;
-}
-.piano-parts-toggle {
-  border: 0 !important;
-  background: transparent !important;
-  color: var(--ds-focus) !important;
-  padding: 6px 0 !important;
-  font-weight: 700;
-}
-.piano-parts-list {
+/* Verse 1 (Star) / Verse 2 (Crown) buttons under each song */
+.piano-verses {
   display: grid;
-  gap: 6px;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  border-top: 1px solid var(--ds-border);
+  padding: 8px 12px 10px;
 }
-.piano-parts-list button {
+.piano-verse {
+  display: grid;
+  gap: 2px;
   text-align: left;
   background: #2a2240;
+  min-height: 52px;
+}
+.piano-verse span {
+  font-size: 13px;
+  font-weight: 700;
+}
+.piano-verse b {
+  font-size: 17px;
+  letter-spacing: 2px;
+  color: #ffe08a;
+}
+.piano-verse.crown b {
+  color: #f6cf67;
+}
+.piano-verse.locked {
+  opacity: 0.7;
+}
+.piano-verse.locked b {
+  color: #8c8399;
+}
+@media (max-width: 420px) {
+  .piano-verses {
+    grid-template-columns: 1fr;
+  }
+}
+.piano-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+}
+.piano-badge.ap,
+.piano-badge.fc {
+  background: #7fe3ff;
+  color: #11202a;
+}
+.piano-badge.unlock {
+  background: #f6cf67;
+  color: #2a1d05;
+}
+.piano-result-grid small {
+  font-size: 0.55em;
+  opacity: 0.7;
+}
+.piano-star-rail.crown .tkc-score-track-fill {
+  background: linear-gradient(90deg, #f6cf67, #ffb347);
 }
 .piano-empty {
   margin: 16px 0;
@@ -269,14 +311,14 @@
 .grade-Perfect {
   color: #ffe08a;
 }
-.grade-Great {
+.grade-Good {
   color: #9fe3c6;
 }
-.grade-Good {
+.grade-Bad {
   color: #a9c8ed;
 }
 .grade-Miss,
-.grade-Trượt {
+.grade-Wrong {
   color: #ff9d8c;
 }
 /* Board */
@@ -478,4 +520,26 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
+}
+.piano-intro {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  transform: translate(-50%, -50%);
+  max-width: 90%;
+  padding: 12px 20px;
+  border-radius: 14px;
+  background: rgba(20, 16, 40, 0.88);
+  color: #ffd76a;
+  font-weight: 800;
+  font-size: 18px;
+  text-align: center;
+  pointer-events: none;
+  animation: piano-intro-in 0.35s ease-out;
+}
+@keyframes piano-intro-in {
+  from { opacity: 0; transform: translate(-50%, -40%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .piano-intro { animation: none; }
 }

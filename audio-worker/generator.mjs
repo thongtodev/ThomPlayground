@@ -1,29 +1,19 @@
-// Vocal beatmap generator.
+// Vocal analysis for the verse beatmaps.
 //
 // Question 1 – "where is somebody singing or rapping?"
 //   Vocal-stem energy (relative to the song's own vocal level) and the vocal
 //   to accompaniment ratio give frame-level voice activity. Runs are joined
 //   into phrases (lines) split by breaths/pauses, and phrases into vocal
 //   sections. The voice classifier rejects stem bleed (guitar solos, synths).
-// Question 2 – "inside those lines, when should the player tap?"
-//   Syllable attacks on the vocal stem (spectral flux + loudness rise). Every
-//   line entry gets a note; stressed/louder syllables and syllables on the
-//   beat grid are preferred; rap lines are thinned to a two-thumb rate.
-//   Sustained, pitch-stable vowels become holds.
-// Then lanes follow the melody (up = right, down = left), repeated lines reuse
-// their earlier lane pattern, and the result is validated.
-import {
-  GENERATOR_VERSION,
-  SCHEMA_VERSION,
-  LANES,
-  MIN_GAP_MS,
-  SAME_LANE_GAP_MS,
-  MAX_NOTES_PER_2S,
-  finalizeChart,
-  validateChart,
-} from './chart.mjs';
+// Question 2 – "inside those lines, where are the syllables?"
+//   Syllable attacks on the vocal stem (spectral flux + loudness rise), with
+//   their stress, pitch, how long the vowel is sustained and whether its pitch
+//   glides. This summary (a few kB) is stored with the song; the Star and
+//   Crown charts are built from it by verse.mjs, in the worker or in Admin.
+import { generatePack } from './verse.mjs';
 import { percentile, smooth } from './dsp.mjs';
 
+export const ANALYSIS_VERSION = 1;
 const P = {
   activeDb: -30, // vocal frame energy vs the song's loud vocal level (p95)
   ratioDb: -14, // vocal vs accompaniment, voice band
@@ -32,13 +22,8 @@ const P = {
   phraseGapMs: 200, // a pause this long ends a line
   sectionGapMs: 3000, // lines closer than this belong to one vocal section
   minPhraseMs: 180,
-  minGap: 190, // preferred minimum spacing (validator allows 150)
-  maxPerSecond: 4.2,
-  keepAllRate: 1.3, // syllables/s below which every clear syllable is kept
-  thinning: 0.33, // share of syllables kept above that rate
-  holdMinMs: 460,
+  holdMinMs: 400, // shortest sustain reported (each level has its own minimum)
   holdMaxMs: 3200,
-  snapMs: 32,
   latencyMs: 12, // flux peaks lag the physical attack slightly
 };
 
@@ -174,120 +159,6 @@ export function detectOnsets(a, phrases, level) {
   return out;
 }
 
-function nearestBeat(beats, t) {
-  let lo = 0,
-    hi = beats.length - 1;
-  while (lo < hi) {
-    const mid = (lo + hi) >> 1;
-    if (beats[mid] < t) lo = mid + 1;
-    else hi = mid;
-  }
-  return lo;
-}
-/** Beat and half-beat grid position. Returns { snap, weight }. */
-function gridOf(beats, t) {
-  if (beats.length < 2) return { snap: t, weight: 1 };
-  const i = nearestBeat(beats, t),
-    cands = [];
-  for (const j of [i - 1, i]) {
-    if (j < 0 || j + 1 >= beats.length) continue;
-    const a = beats[j],
-      b = beats[j + 1];
-    cands.push([a, 1.6], [(a + b) / 2, 1.2], [b, 1.6]);
-  }
-  let best = null;
-  for (const [g, w] of cands) if (!best || Math.abs(g - t) < Math.abs(best[0] - t)) best = [g, w];
-  if (!best || Math.abs(best[0] - t) > P.snapMs) return { snap: t, weight: 1 };
-  return { snap: Math.round(best[0]), weight: best[1] };
-}
-
-/** Choose playable notes per line. */
-export function selectNotes(a, phrases, onsets) {
-  const beats = a.beats.times,
-    chosen = [];
-  phrases.forEach(([start, end], p) => {
-    const cands = onsets
-      .filter((o) => o.phrase === p)
-      .map((o) => {
-        const g = gridOf(beats, o.t);
-        return { ...o, t: Math.min(end - 40, Math.max(start, g.snap)), score: o.strength * g.weight };
-      });
-    // The entry of every line is always playable: earliest attack near the start.
-    let entry = cands.find((c) => c.t - start < 260);
-    if (!entry) entry = { t: start + 20, f: -1, phrase: p, strength: 1, score: Infinity, synthetic: true };
-    entry.score = Infinity;
-    if (!cands.includes(entry)) cands.unshift(entry);
-    // How many taps this line deserves: slow lines keep nearly every syllable,
-    // fast (rap) lines keep the main pulse only, so two thumbs can follow.
-    const seconds = Math.max(0.25, (end - start) / 1000),
-      syllableRate = cands.length / seconds,
-      target =
-        syllableRate <= P.keepAllRate
-          ? syllableRate
-          : Math.min(P.maxPerSecond, P.keepAllRate + (syllableRate - P.keepAllRate) * P.thinning),
-      budget = Math.max(1, Math.round(target * seconds));
-    const picked = [];
-    const ok = (c) =>
-      picked.every((x) => Math.abs(x.t - c.t) >= P.minGap) &&
-      picked.filter((x) => Math.abs(x.t - c.t) < 1000).length < P.maxPerSecond * 2 - 1;
-    // Weak attacks in a line are dropped (relative to the line's strongest).
-    const top = Math.max(1e-9, ...cands.filter((c) => Number.isFinite(c.score)).map((c) => c.score));
-    for (const c of [...cands].sort((x, y) => y.score - x.score || x.t - y.t)) {
-      if (picked.length >= budget) break;
-      if (Number.isFinite(c.score) && c.score < top * 0.18) continue;
-      if (ok(c)) picked.push(c);
-    }
-    picked.sort((x, y) => x.t - y.t);
-    for (const c of picked) chosen.push({ ...c, end });
-  });
-  // Global density limit (lines can be adjacent).
-  const out = [];
-  for (const c of chosen) {
-    if (out.length && c.t - out.at(-1).t < P.minGap) continue;
-    const recent = out.filter((x) => c.t - x.t < 2000).length;
-    if (recent >= MAX_NOTES_PER_2S - 1) continue;
-    out.push(c);
-  }
-  return out;
-}
-
-/** Sustained, pitch-stable vowels become holds. Never across the next note. */
-export function assignHolds(a, notes, level) {
-  const frameAt = (t) => Math.max(0, Math.min(a.frames - 1, Math.round((t - a.timeOf(0)) / a.frameMs)));
-  notes.forEach((n, i) => {
-    const next = notes[i + 1]?.t ?? Infinity,
-      limit = Math.min(n.end - 30, next - 180, n.t + P.holdMaxMs),
-      f0 = frameAt(n.t);
-    let peak = -Infinity,
-      attack = 0;
-    for (let f = f0; f < Math.min(a.frames, f0 + Math.round(150 / a.frameMs)); f++) peak = Math.max(peak, level[f]);
-    for (let f = Math.max(0, f0 - 2); f < Math.min(a.frames, f0 + 3); f++) attack = Math.max(attack, a.vocFlux[f]);
-    let f = f0 + Math.round(60 / a.frameMs);
-    const pitches = [];
-    let sal = 0,
-      count = 0;
-    for (; f < a.frames && a.timeOf(f) < limit; f++) {
-      if (level[f] < Math.max(P.activeDb + 2, peak - 10)) break;
-      if (a.vocFlux[f] > 0 && f > f0 + Math.round(120 / a.frameMs)) {
-        // A strong new attack means a new syllable: the vowel ended.
-        let m = 0;
-        for (let k = f - 8; k < f; k++) m += a.vocFlux[Math.max(0, k)];
-        if (a.vocFlux[f] > (m / 8) * 2.6 && a.vocFlux[f] > attack * 0.25) break;
-      }
-      if (Number.isFinite(a.pitch[f])) pitches.push(a.pitch[f]);
-      sal += a.salience[f];
-      count++;
-    }
-    const endT = Math.min(limit, a.timeOf(f)),
-      duration = endT - n.t - 40;
-    if (duration < P.holdMinMs || pitches.length < 8) return;
-    const sorted = [...pitches].sort((x, y) => x - y),
-      med = sorted[sorted.length >> 1],
-      mad = [...pitches.map((x) => Math.abs(x - med))].sort((x, y) => x - y)[pitches.length >> 1];
-    if (mad <= 1 && sal / count > 0.1) n.hold = Math.round(Math.min(duration, P.holdMaxMs) / 10) * 10;
-  });
-}
-
 function notePitch(a, t) {
   const f0 = Math.max(0, Math.round((t - a.timeOf(0)) / a.frameMs) + 2),
     ps = [];
@@ -298,110 +169,86 @@ function notePitch(a, t) {
   return ps[ps.length >> 1];
 }
 
-/** Melody-following lanes with phrase pattern reuse. Deterministic. */
-export function assignLanes(a, notes, phrases, seed) {
-  for (const n of notes) n.pitch = notePitch(a, n.t);
-  const laneEnd = Array(LANES).fill(-Infinity),
-    patterns = [];
-  const usable = (l, n) => n.t - laneEnd[l] >= SAME_LANE_GAP_MS + 20;
-  const place = (n, l) => {
-    n.lane = l;
-    laneEnd[l] = n.t + (n.hold || 0);
-  };
-  let lane = seed % LANES,
-    toggle = seed & 4 ? 1 : -1,
-    lastPitch = null,
-    sameRun = 0;
-  const groups = [];
-  for (const n of notes) {
-    if (groups.at(-1)?.[0].phrase !== n.phrase) groups.push([]);
-    groups.at(-1).push(n);
-  }
-  for (const group of groups) {
-    const iois = group.slice(1).map((n, i) => n.t - group[i].t),
-      contour = group
-        .slice(1)
-        .map((n, i) => (n.pitch == null || group[i].pitch == null ? 0 : Math.sign(Math.round(n.pitch - group[i].pitch))));
-    // A repeated line (same rhythm and contour) reuses its earlier lane pattern.
-    const twin = patterns.find(
-      (p) =>
-        iois.length >= 2 &&
-        p.iois.length === iois.length &&
-        p.iois.every((x, i) => Math.abs(x - iois[i]) < 90) &&
-        p.contour.filter((c, i) => c === contour[i]).length >= contour.length * 0.6,
-    );
-    if (twin && group.every((n, i) => n.t - laneEnd[twin.lanes[i]] >= SAME_LANE_GAP_MS + 20 || i > 0)) {
-      group.forEach((n, i) => place(n, twin.lanes[i]));
-      lane = group.at(-1).lane;
-      lastPitch = group.at(-1).pitch ?? lastPitch;
-      sameRun = 0;
-      patterns.push({ iois, contour, lanes: twin.lanes });
-      continue;
+
+const median = (xs) => {
+  const s = [...xs].sort((x, y) => x - y);
+  return s[s.length >> 1];
+};
+
+/**
+ * How long the vowel after an attack is sustained, and how much its pitch
+ * moves meanwhile. A stable pitch → hold; a steady glide → slide candidate.
+ */
+export function measureSustain(a, level, t, lineEnd) {
+  const frameAt = (ms) => Math.max(0, Math.min(a.frames - 1, Math.round((ms - a.timeOf(0)) / a.frameMs)));
+  const limit = Math.min(lineEnd - 30, t + P.holdMaxMs),
+    f0 = frameAt(t);
+  let peak = -Infinity,
+    attack = 0;
+  for (let f = f0; f < Math.min(a.frames, f0 + Math.round(150 / a.frameMs)); f++) peak = Math.max(peak, level[f]);
+  for (let f = Math.max(0, f0 - 2); f < Math.min(a.frames, f0 + 3); f++) attack = Math.max(attack, a.vocFlux[f]);
+  let f = f0 + Math.round(60 / a.frameMs);
+  const pitches = [];
+  let sal = 0,
+    count = 0;
+  for (; f < a.frames && a.timeOf(f) < limit; f++) {
+    if (level[f] < Math.max(P.activeDb + 2, peak - 10)) break;
+    if (a.vocFlux[f] > 0 && f > f0 + Math.round(120 / a.frameMs)) {
+      // A strong new attack means a new syllable: the vowel ended.
+      let m = 0;
+      for (let k = f - 8; k < f; k++) m += a.vocFlux[Math.max(0, k)];
+      if (a.vocFlux[f] > (m / 8) * 2.6 && a.vocFlux[f] > attack * 0.25) break;
     }
-    for (const n of group) {
-      let step;
-      const d = n.pitch != null && lastPitch != null ? n.pitch - lastPitch : 0;
-      if (Math.abs(d) >= 0.75) step = Math.sign(d) * (Math.abs(d) >= 5 ? 2 : 1);
-      else {
-        step = toggle; // repeated pitch: rock between two neighbouring lanes
-        toggle = -toggle;
-      }
-      let target = lane + step;
-      if (target < 0 || target >= LANES) target = lane - step;
-      target = Math.max(0, Math.min(LANES - 1, target));
-      if (target === lane && sameRun >= 1) target = lane + (lane < 2 ? 1 : -1);
-      if (!usable(target, n)) {
-        const order = [target, lane + toggle, lane - toggle, lane + 2, lane - 2, lane + 1, lane - 1, lane]
-          .filter((l) => l >= 0 && l < LANES);
-        target =
-          order.find((l) => usable(l, n)) ??
-          [0, 1, 2, 3].reduce((best, l) => (laneEnd[l] < laneEnd[best] ? l : best), 0);
-      }
-      sameRun = target === lane ? sameRun + 1 : 0;
-      place(n, target);
-      lane = target;
-      if (n.pitch != null) lastPitch = n.pitch;
-    }
-    patterns.push({ iois, contour, lanes: group.map((n) => n.lane) });
+    if (Number.isFinite(a.pitch[f])) pitches.push(a.pitch[f]);
+    sal += a.salience[f];
+    count++;
   }
+  const duration = Math.min(limit, a.timeOf(f)) - t - 40;
+  if (duration < P.holdMinMs || pitches.length < 8 || sal / count <= 0.1) return { holdMs: 0, glide: 0 };
+  // Pitch stability around a straight line (a glide is a steady line too).
+  const third = Math.max(2, Math.floor(pitches.length / 3)),
+    first = median(pitches.slice(0, third)),
+    last = median(pitches.slice(-third)),
+    glide = last - first;
+  const residual = median(pitches.map((p, i) => Math.abs(p - (first + (glide * i) / Math.max(1, pitches.length - 1)))));
+  if (residual > 1) return { holdMs: 0, glide: 0 };
+  return { holdMs: Math.round(Math.min(duration, P.holdMaxMs) / 10) * 10, glide: Math.abs(glide) >= 1 ? +glide.toFixed(1) : 0 };
 }
 
-export function approachFor(notes, phrases) {
-  const voiced = phrases.reduce((s, [a, b]) => s + b - a, 0) / 1000 || 1,
-    rate = notes.length / voiced;
-  return Math.max(1700, Math.min(2200, Math.round((2350 - 160 * rate) / 50) * 50));
-}
-
-/** Build the master chart (clock = start of the MP3). */
-export function generateChart(a, audioHash) {
+/** The compact vocal analysis kept with the song (input of verse.mjs). */
+export function summarizeVocals(a, audioHash) {
   const { phrases, vocals, level } = detectPhrases(a);
-  const onsets = detectOnsets(a, phrases, level);
-  const notes = selectNotes(a, phrases, onsets);
-  assignHolds(a, notes, level);
-  assignLanes(a, notes, phrases, parseInt(audioHash.slice(0, 8), 16) >>> 0);
-  const chart = finalizeChart({
-    schemaVersion: SCHEMA_VERSION,
-    generatorVersion: GENERATOR_VERSION,
-    songId: audioHash,
+  const onsets = detectOnsets(a, phrases, level).map((o) => {
+    const pitch = notePitch(a, o.t),
+      { holdMs, glide } = measureSustain(a, level, o.t, phrases[o.phrase][1]);
+    return [Math.round(o.t), +o.strength.toFixed(3), o.phrase, pitch == null ? null : +pitch.toFixed(2), holdMs, glide];
+  });
+  return {
+    version: ANALYSIS_VERSION,
     audioHash,
-    difficulty: 'vocal',
     durationMs: a.durationMs,
-    startMs: 0,
-    endMs: a.durationMs,
-    approachMs: approachFor(notes, phrases),
-    hitWindowMs: 150,
     bpm: a.beats.bpm,
-    beats: a.beats.times,
+    beats: Array.from(a.beats.times, (b) => Math.round(b)),
     vocals,
     phrases,
-    notes: notes.map((n) => ({ lane: n.lane, atMs: n.t, durationMs: n.hold || 0 })),
-    source: 'generator',
-  });
-  const quality = validateChart(chart, { audioHash, durationMs: a.durationMs });
-  const reasons = [...quality.errors];
-  const voicedShare = quality.stats.voicedMs / a.durationMs;
+    onsets,
+  };
+}
+
+/**
+ * Analysis summary + both verse charts. `verses` keeps the segments an Admin
+ * chose (re-generation); without it the AI suggestion is used.
+ */
+export function generateSong(a, audioHash, verses = null) {
+  const analysis = summarizeVocals(a, audioHash);
+  const { pack, quality } = generatePack(analysis, verses);
+  const voicedMs = analysis.phrases.reduce((s, [x, y]) => s + y - x, 0),
+    voicedShare = voicedMs / a.durationMs,
+    reasons = [...quality.reasons];
   if (voicedShare < 0.08) reasons.push('Tín hiệu giọng hát quá yếu hoặc quá ngắn');
-  if (chart.notes.length < Math.max(8, quality.stats.voicedMs / 2000)) reasons.push('Quá ít nốt nhận diện được từ giọng hát');
-  chart.review = { needed: reasons.length > 0, reasons };
-  return { chart, quality: { ...quality, passed: quality.passed && !reasons.length, reasons, voicedShare: +voicedShare.toFixed(3) } };
+  return {
+    analysis,
+    pack,
+    quality: { ...quality, passed: quality.passed && !reasons.length, reasons: [...new Set(reasons)], voicedShare: +voicedShare.toFixed(3) },
+  };
 }

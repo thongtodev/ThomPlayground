@@ -1,113 +1,1119 @@
-/* Admin shell: grouped navigation beside the content (desktop), a sticky
-   scrollable strip on phones. Replaces the 18-tile grid that pushed every
-   panel below the fold. */
+/* ==========================================================================
+   Thơm Admin — console layout and one visual language for every panel.
+   Everything is scoped under .adm so the playground's own styles stay as they
+   are; the legacy panel classes are re-skinned here rather than rewritten.
+   ========================================================================== */
 
-.admin-page:has(.admin-shell) {
-  max-width: 1320px;
-}
-
-.admin-shell {
+.adm {
+  --a-bg: #15111a;
+  --a-side: #1b1621;
+  --a-surface: #211b29;
+  --a-raised: #2a2333;
+  --a-field: #18131e;
+  --a-line: rgba(255, 255, 255, .08);
+  --a-line-strong: rgba(255, 255, 255, .16);
+  --a-text: #f3eef6;
+  --a-muted: #a99db4;
+  --a-faint: #7d7088;
+  --a-accent: #f3d37d;
+  --a-accent-ink: #2a2030;
+  --a-accent-soft: rgba(243, 211, 125, .12);
+  --a-danger: #f08a8a;
+  --a-danger-soft: rgba(240, 138, 138, .12);
+  --a-ok: #86d9ae;
+  --a-ok-soft: rgba(134, 217, 174, .12);
+  --a-r: 12px;
+  --a-r-lg: 16px;
+  --a-side-w: 264px;
   display: grid;
-  grid-template-columns: 236px minmax(0, 1fr);
-  gap: 26px;
-  align-items: start;
-  margin-top: 18px;
+  grid-template-columns: var(--a-side-w) minmax(0, 1fr);
+  min-height: 100vh;
+  background: var(--a-bg);
+  color: var(--a-text);
+  font-size: 14px;
+  line-height: 1.5;
 }
 
-.admin-content {
-  min-width: 0;
-  scroll-margin-top: 12px;
-}
+/* ---------- Sidebar ---------- */
 
-.admin-content > .admin-section-heading {
-  margin-top: 0;
-}
-
-.admin-shell .admin-game-nav {
+.adm-sidebar {
   position: sticky;
-  top: 12px;
+  top: 0;
+  height: 100vh;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  min-height: 0;
+  background: var(--a-side);
+  border-right: 1px solid var(--a-line);
+}
+
+.adm-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 20px 18px 16px;
+}
+
+.adm-brand > span:nth-child(2) {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+  flex: 1;
+}
+
+.adm-brand b {
+  font-size: 15px;
+  letter-spacing: -.01em;
+}
+
+.adm-brand small {
+  color: var(--a-muted);
+  font-size: 12px;
+}
+
+.adm-brand-mark {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--a-accent);
+  color: var(--a-accent-ink);
+  flex: none;
+}
+
+.adm .admin-game-nav {
+  position: static;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  flex: 1;
+  min-height: 0;
+  max-height: none;
   margin: 0;
-  max-height: calc(100vh - 24px);
+  padding: 6px 12px 16px;
   overflow-y: auto;
-  padding: 12px 10px;
-  border: 1px solid #4b3d55;
-  border-radius: 18px;
-  background: #241d2c;
+  border: 0;
+  border-radius: 0;
+  background: none;
   scrollbar-width: thin;
+  scrollbar-color: var(--a-line-strong) transparent;
 }
 
-.admin-nav-group {
+.adm .admin-nav-group {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 1px;
 }
 
-.admin-nav-label {
-  padding: 2px 8px 6px;
-  color: #b9a7c2;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-}
-
-.admin-shell .admin-game-nav-item {
-  min-height: 40px;
-  padding: 6px 8px;
-  gap: 9px;
-  border: 1px solid transparent;
-  border-radius: 11px;
-  background: transparent;
-  font-size: 13px;
+.adm .admin-nav-label {
+  padding: 0 10px 6px;
+  color: var(--a-faint);
+  font-size: 11px;
   font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  writing-mode: horizontal-tb;
+  rotate: none;
 }
 
-.admin-shell .admin-game-nav-item:hover {
-  background: #3a2f45;
+.adm .admin-game-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  width: 100%;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--a-muted);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: left;
+  white-space: normal;
+  transition: background .12s, color .12s;
 }
 
-.admin-shell .admin-game-nav-item.selected {
-  background: #f3d37d;
-  border-color: #f3d37d;
-  color: #2b2133;
+.adm .admin-game-nav-item:hover {
+  background: rgba(255, 255, 255, .05);
+  color: var(--a-text);
 }
 
-.admin-shell .admin-game-nav-item:focus-visible {
-  outline: 2px solid #f3d37d;
+.adm .admin-game-nav-item.selected {
+  background: var(--a-accent-soft);
+  color: var(--a-accent);
+  border: 0;
+}
+
+.adm .admin-game-nav-item:focus-visible,
+.adm button:focus-visible,
+.adm a:focus-visible,
+.adm summary:focus-visible {
+  outline: 2px solid var(--a-accent);
   outline-offset: 2px;
 }
 
-.admin-shell .admin-game-nav-icon {
-  width: 28px;
-  height: 28px;
-  border-radius: 9px;
+.adm .admin-game-nav-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 0;
+  background: none;
+  font-size: 18px;
 }
 
-/* Achievements: one compact row per badge, opened to edit. */
-.admin-reward-list {
+.adm .admin-game-nav-item.selected .admin-game-nav-icon {
+  background: none;
+}
+
+.adm-sidebar-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px;
+  border-top: 1px solid var(--a-line);
+}
+
+.adm-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--a-muted);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.adm-link:hover {
+  background: rgba(255, 255, 255, .05);
+  color: var(--a-text);
+}
+
+.adm-icon-button {
+  width: 38px;
+  height: 38px;
+  display: none;
+  place-items: center;
+  flex: none;
+  border: 1px solid var(--a-line-strong);
+  border-radius: 10px;
+  background: var(--a-surface);
+  color: var(--a-text);
+  cursor: pointer;
+}
+
+.adm-scrim {
+  display: none;
+}
+
+/* ---------- Main column ---------- */
+
+.adm-main {
+  min-width: 0;
+  padding: 0 40px 64px;
+  scroll-margin-top: 0;
+}
+
+.adm-pagehead {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 -40px 28px;
+  padding: 18px 40px;
+  background: rgba(21, 17, 26, .86);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--a-line);
+}
+
+.adm-pagehead-icon {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 12px;
+  background: var(--a-raised);
+  color: var(--a-accent);
+}
+
+.adm-pagehead-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.adm-pagehead h1 {
+  margin: 0;
+  font-size: 21px;
+  line-height: 1.25;
+  letter-spacing: -.015em;
+}
+
+.adm-pagehead p {
+  margin: 2px 0 0;
+  color: var(--a-muted);
+  font-size: 13px;
+}
+
+.adm-pill {
+  flex: none;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--a-raised);
+  color: var(--a-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.adm-body {
+  max-width: 1120px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ---------- Cards ---------- */
+
+.adm .admin-feature-section,
+.adm .uno-admin,
+.adm .admin-preview-block,
+.adm .admin-sidebar,
+.adm .admin-choice-panel {
+  margin: 0;
+  padding: 24px;
+  border: 1px solid var(--a-line);
+  border-radius: var(--a-r-lg);
+  background: var(--a-surface);
+  box-shadow: none;
+  color: var(--a-text);
+}
+
+.adm .admin-feature-section h2,
+.adm .uno-admin h2,
+.adm .admin-library-heading h2,
+.adm .admin-sidebar h2 {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  color: var(--a-text);
+}
+
+.adm .admin-feature-section h3,
+.adm .game-album-subtitle {
+  margin: 20px 0 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--a-text);
+}
+
+.adm .admin-feature-section > p,
+.adm .admin-feature-heading p,
+.adm .uno-admin > p,
+.adm .admin-library-heading p,
+.adm .game-album-tip,
+.adm .admin-file-note,
+.adm .admin-choice-note,
+.adm .piano-hint,
+.adm .tkc-admin-note,
+.adm .tkc-admin-crop-hint {
+  margin: 0 0 16px;
+  color: var(--a-muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.adm .admin-feature-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.adm .eyebrow {
+  color: var(--a-faint);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+
+/* ---------- Buttons ---------- */
+
+.adm .primary-button,
+.adm .secondary-button,
+.adm .admin-logout,
+.adm .text-button,
+.adm .admin-upload,
+.adm .admin-bulk-delete,
+.adm .piano-admin button,
+.adm .uno-admin button,
+.adm .game-album-crop-button,
+.adm .tkc-admin-reset {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 8px 15px;
+  border: 1px solid var(--a-line-strong);
+  border-radius: 10px;
+  background: var(--a-raised);
+  color: var(--a-text);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  box-shadow: none;
+  transform: none;
+  cursor: pointer;
+  transition: background .12s, border-color .12s, opacity .12s;
+}
+
+.adm .secondary-button:hover,
+.adm .admin-logout:hover,
+.adm .piano-admin button:hover,
+.adm .uno-admin button:hover,
+.adm .game-album-crop-button:hover {
+  background: #342b3f;
+  border-color: rgba(255, 255, 255, .24);
+}
+
+.adm .primary-button,
+.adm .admin-upload,
+.adm .piano-admin .piano-primary {
+  border-color: var(--a-accent);
+  background: var(--a-accent);
+  color: var(--a-accent-ink);
+}
+
+.adm .primary-button:hover,
+.adm .admin-upload:hover,
+.adm .piano-admin .piano-primary:hover {
+  background: #f7de9c;
+  border-color: #f7de9c;
+}
+
+.adm .text-button {
+  border-color: transparent;
+  background: none;
+  color: var(--a-muted);
+}
+
+.adm .admin-bulk-delete,
+.adm .admin-reward-actions .admin-logout {
+  border-color: rgba(240, 138, 138, .35);
+  background: var(--a-danger-soft);
+  color: var(--a-danger);
+}
+
+.adm button:disabled,
+.adm .admin-upload.disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+/* ---------- Fields ---------- */
+
+.adm input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),
+.adm select,
+.adm textarea {
+  box-sizing: border-box;
+  min-height: 40px;
+  max-width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--a-line-strong);
+  border-radius: 10px;
+  background: var(--a-field);
+  color: var(--a-text);
+  font: inherit;
+  font-size: 14px;
+  box-shadow: none;
+  transition: border-color .12s, box-shadow .12s;
+}
+
+.adm input::placeholder,
+.adm textarea::placeholder {
+  color: var(--a-faint);
+}
+
+.adm input:focus,
+.adm select:focus,
+.adm textarea:focus {
+  outline: none;
+  border-color: var(--a-accent);
+  box-shadow: 0 0 0 3px var(--a-accent-soft);
+}
+
+.adm [aria-invalid=true] {
+  border-color: var(--a-danger) !important;
+}
+
+.adm input[type=range] {
+  accent-color: var(--a-accent);
+}
+
+.adm input[type=checkbox] {
+  accent-color: var(--a-accent);
+  width: 16px;
+  height: 16px;
+}
+
+.adm .admin-reward-edit label,
+.adm .radio-settings label,
+.adm .admin-feature-section label:not(.admin-upload),
+.adm .terminology-field {
+  color: var(--a-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+/* ---------- Messages ---------- */
+
+.adm .admin-error,
+.adm .admin-success,
+.adm .game-album-crop-notice,
+.adm .piano-admin-msg,
+.adm .admin-loading {
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--a-r);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.adm .admin-error {
+  border-color: rgba(240, 138, 138, .3);
+  background: var(--a-danger-soft);
+  color: #ffc4c4;
+}
+
+.adm small.admin-error,
+.adm .admin-sticky-actions .admin-error {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--a-danger);
+  font-size: 12px;
+}
+
+.adm .admin-success,
+.adm .game-album-crop-notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-color: rgba(134, 217, 174, .3);
+  background: var(--a-ok-soft);
+  color: #c4f0d8;
+}
+
+.adm .admin-loading,
+.adm .piano-admin-msg {
+  background: var(--a-surface);
+  border-color: var(--a-line);
+  color: var(--a-muted);
+}
+
+/* ---------- Game availability ---------- */
+
+.adm .game-toggle-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.adm .game-toggle-row {
+  min-height: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--a-line);
+  border-radius: var(--a-r);
+  background: var(--a-raised);
+}
+
+.adm .game-toggle-row.disabled {
+  opacity: .7;
+}
+
+.adm .game-toggle-name b {
+  font-size: 14px;
+}
+
+.adm .game-toggle-name small {
+  color: var(--a-muted);
+  font-size: 12px;
+}
+
+/* ---------- Achievements ---------- */
+
+.adm .admin-reward-filter {
+  margin: 12px 0 14px;
+}
+
+.adm .admin-reward-filter label {
+  gap: 8px;
+  color: var(--a-muted);
+  font-size: 13px;
+}
+
+.adm .admin-reward-item {
+  border: 1px solid var(--a-line);
+  border-radius: var(--a-r);
+  background: var(--a-raised);
+}
+
+.adm .admin-reward-item[open] {
+  border-color: var(--a-line-strong);
+}
+
+.adm .admin-reward-item.invalid {
+  border-color: rgba(240, 138, 138, .55);
+}
+
+.adm .admin-reward-item > summary small {
+  color: var(--a-muted);
+}
+
+.adm .admin-sticky-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 16px -24px -24px;
+  padding: 14px 24px;
+  border-top: 1px solid var(--a-line);
+  border-radius: 0 0 var(--a-r-lg) var(--a-r-lg);
+  background: rgba(33, 27, 41, .94);
+  backdrop-filter: blur(8px);
+}
+
+.adm .admin-feature-actions,
+.adm .terminology-actions,
+.adm .crop-actions,
+.adm .tkc-admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+/* ---------- Collapsible groups (slots, galleries, albums, terminology) ---------- */
+
+.adm .admin-slot-group,
+.adm .admin-gallery-group,
+.adm .puzzle-album-group,
+.adm .terminology-group {
+  border: 1px solid var(--a-line);
+  border-radius: var(--a-r);
+  background: var(--a-raised);
+  overflow: hidden;
+}
+
+.adm .admin-slot-group > summary,
+.adm .admin-gallery-group > summary,
+.adm .puzzle-album-group > summary,
+.adm .terminology-group > summary {
+  padding: 12px 14px;
+  color: var(--a-text);
+  font-size: 13.5px;
+  font-weight: 650;
+  background: none;
+}
+
+.adm .admin-gallery-group-count,
+.adm .puzzle-album-group-count,
+.adm .admin-slot-group small,
+.adm .terminology-group summary small {
+  color: var(--a-muted);
+  font-weight: 600;
+}
+
+.adm .admin-gallery-groups,
+.adm .puzzle-album-groups {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.admin-reward-item {
-  border: 1px solid #4b3d55;
-  border-radius: 14px;
-  background: #2a2232;
+/* ---------- Image assets workspace ---------- */
+
+.adm .admin-layout {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+  margin: 0;
 }
 
-.admin-reward-item[open] {
-  border-color: #8c7397;
+.adm .admin-sidebar {
+  position: sticky;
+  top: 98px;
+  padding: 16px;
 }
 
-.admin-reward-item.invalid {
-  border-color: #e0707b;
+.adm .admin-slot {
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--a-muted);
 }
 
-.admin-reward-item > summary {
+.adm .admin-slot:hover {
+  background: rgba(255, 255, 255, .05);
+  color: var(--a-text);
+}
+
+.adm .admin-slot.chosen {
+  background: var(--a-accent-soft);
+  color: var(--a-accent);
+}
+
+.adm .admin-slot small {
+  color: var(--a-faint);
+}
+
+.adm .admin-workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.adm .admin-preview-block {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 22px;
+  align-items: center;
+}
+
+.adm .admin-preview-image {
+  border: 1px solid var(--a-line);
+  border-radius: var(--a-r);
+  background-color: var(--a-field);
+}
+
+.adm .admin-preview-copy h2 {
+  margin: 2px 0 6px;
+  font-size: 18px;
+}
+
+.adm .admin-preview-copy p,
+.adm .admin-current {
+  color: var(--a-muted);
+  font-size: 13px;
+}
+
+.adm .admin-current strong {
+  color: var(--a-text);
+}
+
+.adm .admin-preview-copy .secondary-button {
+  margin: 12px 8px 0 0;
+}
+
+.adm .admin-library-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.adm .admin-gallery-scopes,
+.adm .admin-gallery-filters,
+.adm .piano-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  width: fit-content;
+  padding: 3px;
+  border: 1px solid var(--a-line);
+  border-radius: 11px;
+  background: var(--a-field);
+}
+
+.adm .admin-gallery-scopes button,
+.adm .admin-gallery-filters button,
+.adm .piano-admin .piano-chips button {
+  min-height: 32px;
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--a-muted);
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.adm .admin-gallery-scopes button.active,
+.adm .admin-gallery-filters button.active,
+.adm .piano-admin .piano-chips button[aria-pressed=true] {
+  background: var(--a-raised);
+  color: var(--a-text);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .06) inset, 0 1px 3px rgba(0, 0, 0, .35);
+}
+
+.adm .admin-bulk-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--a-line);
+  border-radius: var(--a-r);
+  background: var(--a-surface);
+}
+
+.adm .admin-bulk-count {
+  margin-left: auto;
+  color: var(--a-muted);
+}
+
+.adm .admin-gallery {
+  gap: 12px;
+  padding: 12px;
+}
+
+.adm .admin-image-card {
+  border: 1px solid var(--a-line);
+  border-radius: var(--a-r);
+  background: var(--a-surface);
+  box-shadow: none;
+}
+
+.adm .admin-image-card.active {
+  outline: 2px solid var(--a-accent);
+  outline-offset: 0;
+}
+
+.adm .admin-image-select {
+  background: none;
+  color: var(--a-text);
+}
+
+.adm .admin-thumb {
+  border-radius: 9px;
+  background-color: var(--a-field);
+}
+
+.adm .admin-image-state,
+.adm .admin-image-usages,
+.adm .admin-image-category-control span {
+  color: var(--a-muted);
+  font-size: 12px;
+}
+
+.adm .admin-image-usages {
+  border-color: var(--a-line);
+}
+
+.adm .admin-image-delete {
+  border: 1px solid var(--a-line-strong);
+  border-radius: 9px;
+  background: var(--a-raised);
+  color: var(--a-muted);
+}
+
+.adm .admin-image-delete:not(:disabled):hover {
+  background: var(--a-danger-soft);
+  color: var(--a-danger);
+}
+
+.adm .admin-usage-note {
+  border: 1px solid var(--a-line);
+  border-radius: var(--a-r);
+  background: var(--a-raised);
+}
+
+.adm .admin-gallery-empty {
+  padding: 28px;
+  border: 1px dashed var(--a-line-strong);
+  border-radius: var(--a-r);
+  color: var(--a-muted);
+  text-align: center;
+}
+
+/* ---------- Albums, UNO, Thơm Lấp Lánh, terminology, Piano ---------- */
+
+.adm .game-album-preview-item,
+.adm .puzzle-album-option,
+.adm .tkc-admin-tile,
+.adm .tkc-admin-world-toggle,
+.adm .terminology-preview {
+  border: 1px solid var(--a-line);
+  border-radius: var(--a-r);
+  background: var(--a-raised);
+  color: var(--a-text);
+}
+
+.adm .puzzle-album-option.active,
+.adm .tkc-admin-tile.selected {
+  border-color: var(--a-accent);
+  box-shadow: 0 0 0 1px var(--a-accent) inset;
+}
+
+.adm .tkc-admin-world {
+  border: 0;
+  background: none;
+}
+
+.adm .tkc-admin-editor {
+  border: 1px solid var(--a-line);
+  border-radius: var(--a-r-lg);
+  background: var(--a-raised);
+}
+
+.adm .tkc-admin-count {
+  border-radius: 999px;
+  background: var(--a-raised);
+  color: var(--a-muted);
+}
+
+.adm .terminology-preview {
+  padding: 14px 16px;
+}
+
+.adm .piano-admin-list button {
+  min-height: 0;
+  border-color: var(--a-line);
+  background: var(--a-raised);
+}
+
+.adm .piano-admin-list button[aria-current=true] {
+  outline: 0;
+  border-color: var(--a-accent);
+  background: var(--a-accent-soft);
+}
+
+.adm .piano-admin-list small {
+  color: var(--a-muted);
+}
+
+.adm .piano-audio-bar,
+.adm .piano-inspector,
+.adm .piano-section-row {
+  border-color: var(--a-line);
+  background: var(--a-raised);
+}
+
+.adm .piano-audio-bar {
+  top: 82px;
+}
+
+/* ---------- Crop dialog (portal, outside .adm) ---------- */
+
+.crop-modal-backdrop {
+  background: rgba(10, 8, 13, .72);
+  backdrop-filter: blur(4px);
+}
+
+/* ---------- Sign-in ---------- */
+
+.adm.adm-auth {
+  display: grid;
+  grid-template-columns: 1fr;
+  place-items: center;
+  padding: 24px;
+}
+
+.adm .admin-login {
+  width: min(400px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 32px 28px;
+  border: 1px solid var(--a-line);
+  border-radius: 20px;
+  background: var(--a-surface);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .35);
+  text-align: left;
+}
+
+.adm .admin-login h1 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.adm .admin-login > p {
+  margin: -6px 0 0;
+  color: var(--a-muted);
+}
+
+.adm .admin-logo {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  border-radius: 13px;
+  background: var(--a-accent);
+  color: var(--a-accent-ink);
+}
+
+.adm .admin-login form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.adm .admin-login label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--a-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.adm .admin-login .primary-button {
+  min-height: 44px;
+  margin-top: 4px;
+}
+
+.adm .admin-login .adm-link {
+  align-self: center;
+}
+
+/* ---------- Narrow screens: drawer navigation ---------- */
+
+@media (max-width: 1100px) {
+  .adm-main {
+    padding: 0 24px 56px;
+  }
+  .adm-pagehead {
+    margin: 0 -24px 22px;
+    padding: 14px 24px;
+  }
+  .adm .admin-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .adm .admin-sidebar {
+    position: static;
+  }
+}
+
+@media (max-width: 900px) {
+  .adm {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .adm-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 60;
+    width: min(300px, 86vw);
+    translate: -100% 0;
+    transition: translate .2s ease;
+    box-shadow: 0 0 40px rgba(0, 0, 0, .5);
+  }
+  .adm.nav-open .adm-sidebar {
+    translate: 0 0;
+  }
+  .adm-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    background: rgba(8, 6, 11, .6);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s;
+  }
+  .adm.nav-open .adm-scrim {
+    display: block;
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .adm-icon-button {
+    display: grid;
+  }
+  .adm-pagehead-icon,
+  .adm-pill {
+    display: none;
+  }
+  .adm .admin-preview-block {
+    grid-template-columns: 130px minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+
+@media (max-width: 600px) {
+  .adm-main {
+    padding: 0 14px 48px;
+  }
+  .adm-pagehead {
+    margin: 0 -14px 16px;
+    padding: 10px 14px;
+    gap: 12px;
+  }
+  .adm-pagehead h1 {
+    font-size: 17px;
+  }
+  .adm-pagehead p {
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .adm .admin-feature-section,
+  .adm .uno-admin,
+  .adm .admin-preview-block,
+  .adm .admin-sidebar,
+  .adm .admin-choice-panel {
+    padding: 16px;
+    border-radius: 14px;
+  }
+  .adm .admin-sticky-actions {
+    margin: 14px -16px -16px;
+    padding: 10px 16px;
+  }
+  .adm .admin-sticky-actions > button {
+    flex: 1 1 0;
+    padding: 8px 10px;
+    font-size: 12.5px;
+  }
+  .adm .admin-feature-heading,
+  .adm .admin-library-heading {
+    flex-direction: column;
+  }
+  .adm .admin-preview-block {
+    grid-template-columns: 1fr;
+  }
+  .adm .game-toggle-list {
+    grid-template-columns: 1fr;
+  }
+  .adm .admin-bulk-count {
+    margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adm-sidebar,
+  .adm-scrim {
+    transition: none;
+  }
+}
+
+/* ---------- Achievement rows (layout) ---------- */
+
+.adm .admin-reward-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.adm .admin-reward-item > summary {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -116,136 +1122,126 @@
   list-style: none;
 }
 
-.admin-reward-item > summary::-webkit-details-marker {
+.adm .admin-reward-item > summary::-webkit-details-marker {
   display: none;
 }
 
-.admin-reward-item > summary b {
+.adm .admin-reward-item > summary b {
   flex: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-weight: 650;
 }
 
-.admin-reward-item > summary small {
-  color: #b9a7c2;
+.adm .admin-reward-item > summary small {
   font-size: 12px;
   white-space: nowrap;
 }
 
-.admin-reward-item > summary::after {
-  content: '▾';
-  color: #b9a7c2;
+.adm .admin-reward-item > summary::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid var(--a-muted);
+  border-bottom: 1.5px solid var(--a-muted);
+  rotate: 45deg;
+  translate: 0 -2px;
   transition: rotate .15s;
 }
 
-.admin-reward-item[open] > summary::after {
-  rotate: 180deg;
+.adm .admin-reward-item[open] > summary::after {
+  rotate: 225deg;
+  translate: 0 2px;
 }
 
-.admin-reward-body {
+.adm .admin-reward-item .admin-reward-body.admin-reward-edit {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px 16px;
+  gap: 6px 16px;
   padding: 4px 14px 14px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
 }
 
-.admin-reward-body > .admin-reward-actions {
+.adm .admin-reward-body > .admin-reward-actions {
   grid-column: 1 / -1;
   display: flex;
   justify-content: flex-end;
 }
 
-.admin-sticky-actions {
-  position: sticky;
-  bottom: 0;
-  z-index: 2;
-  margin: 16px -4px 0;
-  padding: 12px 4px;
-  background: linear-gradient(#2a223200, #2a2232 30%);
-}
-
-@media (max-width: 980px) {
-  .admin-shell {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
-  }
-  .admin-shell .admin-game-nav {
-    top: 0;
-    z-index: 5;
-    flex-direction: row;
-    gap: 10px;
-    max-height: none;
-    overflow-x: auto;
-    overflow-y: hidden;
-    padding: 8px;
-    border-radius: 14px;
-    scroll-snap-type: x proximity;
-  }
-  .admin-nav-group {
-    flex-direction: row;
-    align-items: center;
-    flex: none;
-  }
-  .admin-nav-label {
-    padding: 0 4px 0 6px;
-    writing-mode: vertical-rl;
-    rotate: 180deg;
-    font-size: 9px;
-  }
-  .admin-shell .admin-game-nav-item {
-    flex: none;
-    white-space: nowrap;
-    scroll-snap-align: start;
-    min-height: 38px;
-  }
-  .admin-reward-body {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .admin-sticky-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-  .admin-sticky-actions > button {
-    flex: 1 1 0;
-    min-height: 42px;
-    margin: 0;
-    padding: 8px 10px;
-    font-size: 12px;
-  }
-}
-
-.admin-reward-filter {
+.adm .admin-reward-filter {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 10px 18px;
 }
 
-.admin-reward-filter > span {
-  color: #b9a7c2;
+.adm .admin-reward-filter > span {
+  color: var(--a-faint);
   font-size: 12px;
 }
 
-.admin-reward-filter input[type=search] {
-  min-height: 44px;
-  min-width: 200px;
-  border-radius: 10px;
-  background: #241d2e;
-  border: 1px solid #756080;
-  color: white;
-  padding: 10px;
-  font: inherit;
+@media (max-width: 600px) {
+  .adm .admin-reward-item .admin-reward-body.admin-reward-edit {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .adm .admin-reward-item > summary small {
+    display: none;
+  }
 }
 
-/* .admin-reward-edit gives the fields their usual look; the row is the card now. */
-.admin-reward-item .admin-reward-body.admin-reward-edit {
+/* ---------- Legacy layout fix-ups ---------- */
+
+.adm-body > button {
+  align-self: flex-start;
+}
+
+.adm .piano-admin-list button {
   display: grid;
-  padding: 4px 14px 14px;
-  border: 0;
-  background: none;
-  box-shadow: none;
-  border-radius: 0;
+  justify-items: start;
+  justify-content: stretch;
+  gap: 2px;
+  padding: 9px 12px;
+  text-align: left;
+}
+
+.adm .uno-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 10px;
+  margin: 0 0 12px;
+}
+
+.adm .admin-slot-group > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.adm .admin-slot-group > summary > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.adm .admin-slot-group > summary small {
+  white-space: nowrap;
+}
+
+.adm .admin-gallery-scopes,
+.adm .admin-gallery-filters,
+.adm .admin-file-note {
+  margin: 0;
+}
+
+.adm .admin-library-heading p {
+  margin-bottom: 0;
+}
+
+.adm .tkc-admin-heading p {
+  max-width: none;
 }

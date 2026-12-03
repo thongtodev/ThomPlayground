@@ -11,8 +11,8 @@ import path from 'node:path';
 import os from 'node:os';
 import { Worker } from 'node:worker_threads';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { validateChart, finalizeChart, SCHEMA_VERSION } from '../audio-worker/chart.mjs';
-import { validateSections } from '../src/features/piano/sections.js';
+import { finalizeChart, packRevision, SCHEMA_VERSION } from '../audio-worker/chart.mjs';
+import { validatePack } from '../audio-worker/verse.mjs';
 
 const ROOT = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 // Loaded at run time from disk: Vite bundles this config, and the worker's own
@@ -72,9 +72,9 @@ function body(req, limit = 2e6) {
   });
 }
 
-function runGenerator(file) {
+function runGenerator(file, verses = null) {
   return new Promise((resolve, reject) => {
-    const w = new Worker(path.join(ROOT, 'audio-worker', 'import.mjs'), { workerData: { file, cacheDir: CACHE } });
+    const w = new Worker(path.join(ROOT, 'audio-worker', 'import.mjs'), { workerData: { file, cacheDir: CACHE, verses } });
     w.once('message', (m) => (m.error ? reject(Error(m.error)) : resolve(m)));
     w.once('error', reject);
     w.once('exit', (code) => code && reject(Error('Bộ sinh dừng với mã ' + code)));
@@ -85,7 +85,7 @@ async function regenerate(id, file, entryOverride) {
   const { applyResult } = await workerModule('import.mjs');
   jobs.set(id, { state: 'running', started: Date.now() });
   try {
-    const result = await runGenerator(file);
+    const result = await runGenerator(file, (entryOverride ?? loadCatalog().find((s) => s.id === id))?.verseOverride || null);
     return await serial(() => {
       const list = loadCatalog(),
         entry = entryOverride ?? list.find((s) => s.id === result.id);
@@ -121,8 +121,9 @@ async function handle(req, res, url) {
     if (!entry) throw httpError(404, 'Không tìm thấy bài');
     return send(200, {
       entry,
-      published: readJson(path.join(dir, 'vocal.json')),
+      published: readJson(path.join(dir, 'beatmaps.json')),
       draft: readJson(path.join(dir, 'draft.json')),
+      analysis: readJson(path.join(dir, 'analysis.json')),
       job: jobs.get(parts[1]) || null,
     });
   }
@@ -169,69 +170,27 @@ async function handle(req, res, url) {
           return { entry: updateEntry(id, change) };
         }),
       );
-    case 'sections':
-      return send(
-        200,
-        await serial(() => {
-          const entry = loadCatalog().find((s) => s.id === id);
-          if ((entry?.updatedAt || 0) !== data.base) throw httpError(409, 'Bài vừa được sửa ở phiên khác. Tải lại để xem bản mới.');
-          const chart = readJson(path.join(dir, 'vocal.json'));
-          if (!chart) throw httpError(400, 'Bài chưa có beatmap đang phục vụ');
-          let sections;
-          try {
-            sections = validateSections(Array.isArray(data.sections) ? data.sections : [], chart);
-          } catch (e) {
-            throw httpError(400, e.message);
-          }
-          return { entry: updateEntry(id, { sections }) };
-        }),
-      );
-    case 'chart':
+    case 'draft':
+      // Admin saves both charts (moved segments, re-generated or edited notes) as a draft.
       return send(
         200,
         await serial(() => {
           const entry = loadCatalog().find((s) => s.id === id),
-            current = readJson(path.join(dir, 'vocal.json')),
-            base = data.from === 'draft' ? readJson(path.join(dir, 'draft.json')) : current;
+            published = readJson(path.join(dir, 'beatmaps.json')),
+            draft = readJson(path.join(dir, 'draft.json'));
           if (!entry) throw httpError(404, 'Không tìm thấy bài');
-          if ((base?.revision || null) !== (data.baseRevision || null))
+          if ((data.base || null) !== (draft?.revision || published?.revision || null))
             throw httpError(409, 'Beatmap vừa được thay đổi ở phiên khác. Tải lại để xem bản mới.');
-          const durationMs = (current || base)?.durationMs;
-          const chart = finalizeChart({
-            ...data.chart,
-            schemaVersion: SCHEMA_VERSION,
-            songId: id,
-            audioHash: id,
-            durationMs,
-            source: 'admin',
-            review: { needed: false, reasons: [] },
-          });
-          delete chart.quality;
-          const quality = validateChart(chart, { audioHash: id, durationMs });
+          const stamp = (c) =>
+            finalizeChart({ ...c, schemaVersion: SCHEMA_VERSION, songId: id, audioHash: id, durationMs: entry.durationMs, source: 'admin', review: { needed: false, reasons: [] } });
+          const star = stamp(data.star || {}),
+            crown = stamp(data.crown || {});
+          const pack = { schemaVersion: SCHEMA_VERSION, audioHash: id, verses: [[star.startMs, star.endMs], [crown.startMs, crown.endMs]], star, crown };
+          pack.revision = packRevision(star, crown);
+          const quality = validatePack(pack, { audioHash: id, durationMs: entry.durationMs });
           if (!quality.passed) throw httpError(400, 'Beatmap chưa đạt kiểm tra: ' + quality.errors.join('; '));
-          writeJson(path.join(dir, 'vocal.json'), chart);
-          if (data.from === 'draft') fs.rmSync(path.join(dir, 'draft.json'), { force: true });
-          const sections = (entry.sections || []).filter((s) => {
-            try {
-              validateSections([s], chart);
-              return true;
-            } catch {
-              return false;
-            }
-          });
-          return {
-            entry: updateEntry(id, {
-              revision: chart.revision,
-              manual: true,
-              review: [],
-              draft: fs.existsSync(path.join(dir, 'draft.json')) ? entry.draft : null,
-              sections,
-              generatorVersion: chart.generatorVersion,
-            }),
-            chart,
-            quality,
-            droppedSections: (entry.sections || []).length - sections.length,
-          };
+          writeJson(path.join(dir, 'draft.json'), { ...pack, quality: { passed: true, source: 'admin', warnings: quality.warnings } });
+          return { entry: updateEntry(id, { draft: pack.revision, verseOverride: pack.verses }), draft: pack };
         }),
       );
     case 'publish-draft':
@@ -241,19 +200,21 @@ async function handle(req, res, url) {
           const draft = readJson(path.join(dir, 'draft.json')),
             entry = loadCatalog().find((s) => s.id === id);
           if (!draft || draft.revision !== data.draftRevision) throw httpError(409, 'Bản nháp đã thay đổi. Tải lại để xem bản mới.');
-          const { quality: _q, ...chart } = draft;
-          const quality = validateChart(chart, { audioHash: id, durationMs: chart.durationMs });
+          const { quality: _q, ...pack } = draft;
+          const quality = validatePack(pack, { audioHash: id, durationMs: entry?.durationMs });
           if (!quality.passed) throw httpError(400, 'Bản nháp chưa đạt kiểm tra: ' + quality.errors.join('; '));
-          writeJson(path.join(dir, 'vocal.json'), { ...chart, review: { needed: false, reasons: [] } });
+          writeJson(path.join(dir, 'beatmaps.json'), pack);
           fs.rmSync(path.join(dir, 'draft.json'), { force: true });
           return {
             entry: updateEntry(id, {
-              revision: chart.revision,
-              manual: chart.source === 'admin',
+              revision: pack.revision,
+              verses: pack.verses,
+              mode: 'verses',
+              manual: [pack.star, pack.crown].some((c) => c.source === 'admin'),
               draft: null,
               review: [],
               visible: entry?.visible !== false,
-              generatorVersion: chart.generatorVersion,
+              generatorVersion: pack.star.generatorVersion,
             }),
           };
         }),

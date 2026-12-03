@@ -2,7 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { request } from '../../infrastructure/supabase/client.js';
 import { useTerminology } from '../../mvc/terminology/views/TerminologyProvider.jsx';
 import { unit } from '../../mvc/terminology/controller/terminologyController.js';
-export default function SongRanking({ song, level }) {
+import { tierText } from './stars.js';
+
+/** Ranking of one verse chart (Verse 1 stars / Verse 2 crowns). */
+export default function SongRanking({ song, verse, rev }) {
   const dep = unit('dep', useTerminology());
   const [order, setOrder] = useState('score'),
     [rows, setRows] = useState([]),
@@ -11,12 +14,12 @@ export default function SongRanking({ song, level }) {
     let live = true;
     setError('');
     request(
-      '/rest/v1/piano_star_scores?select=player_name,score,accuracy,combo&song_id=eq.' +
+      '/rest/v1/piano_verse_scores?select=player_name,score,accuracy,combo,tier,full_combo,all_perfect&song_id=eq.' +
         song.id +
-        '&revision=eq.' +
-        song.revision +
-        '&stage_key=eq.' +
-        level +
+        '&verse=eq.' +
+        verse +
+        '&chart_rev=eq.' +
+        encodeURIComponent(rev) +
         '&order=' +
         order +
         '.desc,updated_at.asc&limit=20',
@@ -26,15 +29,12 @@ export default function SongRanking({ song, level }) {
     return () => {
       live = false;
     };
-  }, [song.id, song.revision, level, order]);
+  }, [song.id, verse, rev, order]);
+  const level = verse === 2 ? 'crown' : 'star';
   return (
     <section>
-      <h3>Xếp hạng bài này</h3>
-      <select
-        value={order}
-        onChange={(e) => setOrder(e.target.value)}
-        aria-label="Xếp hạng theo"
-      >
+      <h3>Xếp hạng Verse {verse}</h3>
+      <select value={order} onChange={(e) => setOrder(e.target.value)} aria-label="Xếp hạng theo">
         <option value="score">Tổng {dep}</option>
         <option value="accuracy">Độ chính xác</option>
         <option value="combo">Combo cao nhất</option>
@@ -45,8 +45,8 @@ export default function SongRanking({ song, level }) {
         <ol>
           {rows.map((r, i) => (
             <li key={i}>
-              {r.player_name} · {r.score} {dep} · {Number(r.accuracy).toFixed(1)}% ·
-              Combo {r.combo}
+              {r.player_name} · {r.score} {dep} · {tierText(level, r.tier)} · {Number(r.accuracy).toFixed(1)}% · Combo {r.combo}
+              {r.all_perfect ? ' · All Perfect' : r.full_combo ? ' · Full Combo' : ''}
             </li>
           ))}
         </ol>

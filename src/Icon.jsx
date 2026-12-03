@@ -42,6 +42,9 @@ function Shape({name}) {
     case 'clock': return <><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></>;
     case 'check': return <><path d="m5 12 4 4L19 6"/></>;
     case 'close': return <><path d="m6 6 12 12M18 6 6 18"/></>;
+    case 'menu': return <><path d="M4 6h16M4 12h16M4 18h16"/></>;
+    case 'download': return <><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></>;
+    case 'search': return <><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></>;
     case 'medal': case 'award': return <><circle cx="12" cy="8" r="5"/><path d="m8.5 12-2 9 5.5-3 5.5 3-2-9"/></>;
     case 'crown': return <><path d="m3 7 5 4 4-7 4 7 5-4-2 12H5L3 7Z"/><path d="M5 21h14"/></>;
     case 'gem': return <><path d="m6 3 12 0 4 6-10 12L2 9l4-6Z"/><path d="m2 9 20 0M6 3l6 18 6-18"/></>;

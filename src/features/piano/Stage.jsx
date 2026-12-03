@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { PianoRun } from './engine.js';
-import { earnedStars, STAR_THRESHOLDS } from './stars.js';
+import { thresholdsOf, tierName } from './stars.js';
 import StarRail from '../../components/StarRail.jsx';
 import { boardMetrics, tileBounds as bounds, insideTile, laneGaps, offscreenMs } from './tiles.js';
-import { leadInMs } from './sections.js';
+import { leadInMs } from './verses.js';
+import { slideLaneAt } from '../../../audio-worker/chart.mjs';
 import { createEffects } from './effects.js';
 import Icon from '../../Icon';
 
@@ -23,20 +24,35 @@ const COLORS = {
   missed: 'rgba(60,52,78,.45)',
   beatLine: 'rgba(255,255,255,.7)',
   press: 'rgba(255,255,255,.28)',
+  chord: '#ffcf4a',
+  slide: '#2c1d4f',
+  slideEdge: '#b99cff',
+  rapid: '#7fe3ff',
 };
 
 export const HEARTS = 5;
 
+/** id → every key of its chord (notes sharing one beat: Double or Triple). */
+export function chordPartners(notes) {
+  const out = new Map(),
+    byBeat = new Map();
+  for (const n of notes) (byBeat.get(n.atMs) || byBeat.set(n.atMs, []).get(n.atMs)).push(n);
+  for (const group of byBeat.values()) if (group.length > 1) for (const n of group) out.set(n.id, group);
+  return out;
+}
+
 /**
- * lives: misses allowed before the run ends (null = unlimited, e.g. Admin test play).
+ * lives: missed beats allowed before the run ends (a missed chord costs one heart) (null = unlimited, e.g. Admin test play).
  * Audio latency is corrected automatically from the device (no player setting).
  */
-export default function Stage({ song, map, ctx, buffer, onFinish, onBack, onHome, onReplay, lives = HEARTS }) {
+const INTRO_MS = 2500; // get-ready time when a stage follows another one (Verse 1 → Verse 2)
+
+export default function Stage({ song, map, ctx, buffer, onFinish, onBack, onHome, onReplay, lives = HEARTS, level = 'star', intro = '' }) {
   const canvas = useRef(null),
     controls = useRef(null),
     [paused, setPaused] = useState(false),
     [started, setStarted] = useState(false),
-    [hud, setHud] = useState({ score: 0, combo: 0, pct: 0, rate: 0, misses: 0 });
+    [hud, setHud] = useState({ score: 0, combo: 0, pct: 0, rate: 0, misses: 0, wrong: 0 });
   const correction = useRef(0);
   correction.current = Math.round(((ctx.outputLatency || 0) + (ctx.baseLatency || 0)) * 1000);
 
@@ -46,12 +62,14 @@ export default function Stage({ song, map, ctx, buffer, onFinish, onBack, onHome
       run = new PianoRun(map),
       owners = new Map(),
       missAt = new Map(),
+      // Chords (Double/Triple): keys sharing one beat are drawn joined by a gold bar.
+      partner = chordPartners(map.notes),
       reduced = matchMedia('(prefers-reduced-motion: reduce)').matches,
       fx = createEffects({ reduced }),
       pressedLanes = new Set(),
       gaps = laneGaps(map.notes),
       tileBounds = (n, t, m) => bounds(n, t, m, gaps.get(n.id)),
-      lead = leadInMs(map);
+      lead = Math.max(leadInMs(map), intro ? INTRO_MS : 0);
     // Tiles are tappable from the moment they appear until they fall off the board.
     run.early = Math.max(run.window, map.approachMs);
     let source = null,
@@ -64,17 +82,25 @@ export default function Stage({ song, map, ctx, buffer, onFinish, onBack, onHome
       basePos = 0,
       first = 0,
       lastHud = -Infinity,
-      wrong = 0,
       outOfHearts = false,
+      heartsLost = 0, // missed beats: both keys of a missed chord cost one heart
       metrics = boardMetrics(1, 1, map.approachMs);
     // Every judgement (taps, hold ends, misses) drives the board effects.
-    run.onJudge = (note, grade, t) => {
-      const wall = performance.now(),
-        rect = tileBounds(note, Math.max(note.atMs, Math.min(t, note.atMs + run.late)), metrics);
+    run.onJudge = (note, grade, t, kind) => {
+      const wall = performance.now();
+      if (kind === 'checkpoint') {
+        // Holds and slides score while held; only the combo shows it.
+        if (grade !== 'Miss') fx.combo(run.combo, metrics, wall);
+        return;
+      }
+      const rect = tileBounds(note, Math.max(note.atMs, Math.min(t, note.atMs + run.late)), metrics);
       if (grade === 'Miss') {
         missAt.set(note.id, wall);
         fx.miss(rect, note.lane, metrics, wall);
-        if (lives && run.counts.Miss >= lives) outOfHearts = true;
+        // A missed beat costs one heart, however many keys it has.
+        const group = partner.get(note.id) || [note];
+        if (!group.some((m) => m !== note && run.missed.has(m.id))) heartsLost++;
+        if (lives && heartsLost >= lives) outOfHearts = true;
       } else {
         fx.hit(rect, note.lane, grade, metrics, wall, { ghost: note.durationMs === 0 });
         fx.combo(run.combo, metrics, wall);
@@ -99,7 +125,7 @@ export default function Stage({ song, map, ctx, buffer, onFinish, onBack, onHome
       cancelAnimationFrame(raf);
       stopSource();
       run.advance(Infinity);
-      onFinish({ ...run.result(), wrong });
+      onFinish({ ...run.result(), completed: true });
     }
     /** Last heart lost: the run ends where it is (the rest of the song is not judged). */
     function fail(t) {
@@ -108,14 +134,14 @@ export default function Stage({ song, map, ctx, buffer, onFinish, onBack, onHome
       active = false;
       cancelAnimationFrame(raf);
       stopSource();
-      onFinish({ ...run.result(), wrong, failed: true, reachedMs: Math.max(0, Math.round(t)) });
+      onFinish({ ...run.result(), failed: true, completed: false, reachedMs: Math.max(0, Math.round(t)) });
     }
     function halt() {
       if (!active || stopped) return;
       position = clock();
       active = false;
       stopSource();
-      run.suspend(position - correction.current);
+      run.suspend();
       owners.clear();
       pressedLanes.clear();
       fx.clear();
@@ -166,7 +192,8 @@ export default function Stage({ song, map, ctx, buffer, onFinish, onBack, onHome
           combo: run.combo,
           pct: Math.min(100, Math.max(0, (100 * t) / map.durationMs)),
           rate: (100 * run.score) / (run.maxScore || 1),
-          misses: run.counts.Miss,
+          misses: heartsLost,
+          wrong: run.counts.Wrong,
           countdown: t < 0 ? Math.ceil(-t / 1000) : 0,
         });
       }
@@ -217,12 +244,61 @@ export default function Stage({ song, map, ctx, buffer, onFinish, onBack, onHome
         if (done && !missed) continue; // hit notes vanish into the hit effect
         const r = tileBounds(n, t, m);
         if (r.y > h || r.y + r.h < 0) continue;
+        const group = partner.get(n.id);
+        if (group && n.lane === Math.min(...group.map((x) => x.lane)) && !missed && !group.some((x) => run.done.has(x.id) && !run.missed.has(x.id))) {
+          // Joining bar at head height, drawn once (from the left key), under every key of the chord.
+          const right = group.reduce((x, y) => (y.lane > x.lane ? y : x)),
+            q = tileBounds(right, t, m),
+            y = r.y + r.h - Math.min(r.h, r.head) / 2,
+            bar = Math.max(4, r.head * 0.16);
+          g.fillStyle = COLORS.chord;
+          g.fillRect(r.x + r.w / 2, y - bar / 2, q.x - r.x, bar);
+        }
         const flashing = missed && wall - (missAt.get(n.id) ?? -1e9) < 260,
-          missColor = flashing ? COLORS.missFlash : COLORS.missed;
-        if (n.durationMs > 0) {
+          missColor = flashing ? COLORS.missFlash : COLORS.missed,
+          holding = hold && run.held(hold, t);
+        if (n.type === 'slide') {
+          // A slide: a purple ribbon from the start key to the lane it ends in.
+          // While played, the head rides the hit line along the ribbon.
+          const centreY = (time) => m.hitY + (t - time) * m.speed,
+            centreX = (time) => (slideLaneAt(n, time) + 0.5) * m.lane,
+            from = hold ? Math.max(t, n.atMs) : n.atMs,
+            end = n.atMs + n.durationMs;
+          g.lineCap = 'round';
+          g.lineWidth = r.w * 0.42;
+          g.strokeStyle = missed ? missColor : holding ? COLORS.heldBottom : COLORS.slideEdge;
+          g.beginPath();
+          g.moveTo(centreX(from), centreY(from));
+          g.lineTo(centreX(end), centreY(end));
+          g.stroke();
+          g.lineWidth = r.w * 0.26;
+          g.strokeStyle = missed ? missColor : holding ? COLORS.heldTop : COLORS.slide;
+          g.stroke();
+          g.lineCap = 'butt';
+          // Arrow at the far end shows where the finger goes.
+          const ex = centreX(end),
+            ey = centreY(end),
+            dir = Math.sign(n.toLane - n.lane),
+            k = r.w * 0.16;
+          g.fillStyle = missed ? missColor : '#fff';
+          g.beginPath();
+          g.moveTo(ex + dir * k, ey);
+          g.lineTo(ex - dir * k * 0.6, ey - k);
+          g.lineTo(ex - dir * k * 0.6, ey + k);
+          g.fill();
+          const hx = centreX(from) - r.w / 2,
+            hy = centreY(from) - r.head / 2;
+          g.fillStyle = missed ? missColor : holding ? COLORS.heldBottom : COLORS.slide;
+          g.fillRect(hx, hy, r.w, r.head);
+          if (!missed) {
+            g.strokeStyle = COLORS.slideEdge;
+            g.lineWidth = Math.max(2, r.w * 0.04);
+            g.strokeRect(hx + 1, hy + 1, r.w - 2, r.head - 2);
+          }
+          if (holding && !frozen) fx.holding(Math.round(slideLaneAt(n, t)), m, wall);
+        } else if (n.durationMs > 0) {
           // A long black bar; while held it lights up and is consumed at the hit line.
           const bottom = hold ? Math.min(r.y + r.h, m.hitY + r.head / 2) : r.y + r.h,
-            holding = hold && hold.since != null,
             top = r.y,
             bodyH = Math.max(r.head * 0.5, bottom - top);
           if (holding) {
@@ -245,8 +321,22 @@ export default function Stage({ song, map, ctx, buffer, onFinish, onBack, onHome
           g.fillStyle = missed ? missColor : holding ? COLORS.heldBottom : COLORS.tile;
           g.fillRect(r.x, headY, r.w, r.head);
         } else {
-          g.fillStyle = missed ? missColor : COLORS.tile;
+          // A chord key already pressed lights up while it waits for the other key(s).
+          g.fillStyle = missed ? missColor : run.waiting(n.id) ? COLORS.heldBottom : COLORS.tile;
           g.fillRect(r.x, r.y, r.w, r.h);
+          if (n.type === 'rapid' && !missed) {
+            // Fast run: a bright edge on every key of the stream.
+            g.fillStyle = COLORS.rapid;
+            g.fillRect(r.x, r.y, r.w, Math.max(3, r.h * 0.1));
+          }
+        }
+        if (group && !missed) {
+          // Gold rim marks every key of a chord.
+          const rim = Math.max(2, r.w * 0.04),
+            headTop = r.y + r.h - Math.min(r.h, r.head);
+          g.strokeStyle = COLORS.chord;
+          g.lineWidth = rim;
+          g.strokeRect(r.x + rim / 2, headTop + rim / 2, r.w - rim, Math.min(r.h, r.head) - rim);
         }
       }
       // Hit line with a soft glow, then the effects on top.
@@ -271,9 +361,19 @@ export default function Stage({ song, map, ctx, buffer, onFinish, onBack, onHome
       pressedLanes.add(lane);
       const target = run.target(lane, t);
       // Same geometry as drawing, with slack below/above for thumbs near the line.
+      // A hold already in progress in this lane (re-grabbed after a pause, while
+      // the resume pre-roll redraws it higher up) takes a touch anywhere in its lane.
       const valid =
-        target && (!point || insideTile(tileBounds(target, t, metrics), point.x, point.y, metrics.head * 0.35));
-      const hit = valid && run.press(lane, t);
+        target &&
+        (!point || run.holds.has(lane) || insideTile(tileBounds(target, t, metrics), point.x, point.y, metrics.head * 0.35));
+      // Finger position in lanes (float) so slides can follow it.
+      const x = point ? point.x / metrics.lane - 0.5 : lane;
+      let hit = valid && run.press(lane, t, id, x);
+      if (!hit && run.slideNear(x, t)) {
+        // A finger joining a slide in progress (keyboard: the next key on its path).
+        run.contacts.set(id, x);
+        hit = 'slide';
+      }
       owners.set(id, { lane, hit: Boolean(hit) });
       if (hit) {
         // Taps get their effect from onJudge; a hold lights up as soon as it is grabbed.
@@ -284,8 +384,7 @@ export default function Stage({ song, map, ctx, buffer, onFinish, onBack, onHome
         return;
       }
       // A tap on an empty part of the board, or on a key above one that is still
-      // waiting, breaks the combo (no Miss is recorded).
-      wrong++;
+      // waiting: Wrong (−25 and the combo breaks).
       run.stray(t);
       fx.wrong(lane, performance.now());
     }
@@ -294,7 +393,8 @@ export default function Stage({ song, map, ctx, buffer, onFinish, onBack, onHome
       const { lane, hit } = owners.get(id);
       owners.delete(id);
       if (![...owners.values()].some((o) => o.lane === lane)) pressedLanes.delete(lane);
-      if (active && hit) run.release(lane, now());
+      if (active && hit) run.release(lane, now(), id);
+      else run.contacts.delete(id);
     }
     const laneOf = (e) => {
       const r = el.getBoundingClientRect();
@@ -313,6 +413,11 @@ export default function Stage({ song, map, ctx, buffer, onFinish, onBack, onHome
       });
     };
     const pointerUp = (e) => up('p' + e.pointerId);
+    const pointerMove = (e) => {
+      if (!owners.has('p' + e.pointerId)) return;
+      const r = el.getBoundingClientRect();
+      run.move('p' + e.pointerId, (4 * (e.clientX - r.left)) / r.width - 0.5);
+    };
     const keyboard = (e) => {
       const lane = KEYS.indexOf(e.code);
       if (lane < 0) return;
@@ -338,8 +443,9 @@ export default function Stage({ song, map, ctx, buffer, onFinish, onBack, onHome
     resize.observe(el);
     controls.current = { play, halt };
     // Read-only view for the browser smoke test (scripts/piano-e2e.mjs); dev server only.
-    if (import.meta.env.DEV) window.__pianoStage = { run, map, now, active: () => active };
+    if (import.meta.env.DEV) window.__pianoStage = { run, map, now, active: () => active, heartsLost: () => heartsLost };
     el.addEventListener('pointerdown', pointerDown);
+    el.addEventListener('pointermove', pointerMove);
     for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(ev, pointerUp);
     window.addEventListener('blur', halt);
     window.addEventListener('pagehide', halt);
@@ -358,6 +464,7 @@ export default function Stage({ song, map, ctx, buffer, onFinish, onBack, onHome
       cancelAnimationFrame(raf);
       resize.disconnect();
       el.removeEventListener('pointerdown', pointerDown);
+      el.removeEventListener('pointermove', pointerMove);
       for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) el.removeEventListener(ev, pointerUp);
       window.removeEventListener('blur', halt);
       window.removeEventListener('pagehide', halt);
@@ -369,9 +476,11 @@ export default function Stage({ song, map, ctx, buffer, onFinish, onBack, onHome
     };
   }, [map, ctx, buffer]);
 
-  // Star rail: the fill reaches the 3rd star at 95 % of the maximum score.
-  const top = STAR_THRESHOLDS[2],
-    stars = earnedStars(hud.rate),
+  // Tier rail (stars on Verse 1, crowns on Verse 2): full at the 3rd threshold.
+  const thresholds = thresholdsOf(level),
+    top = thresholds[2],
+    name = tierName(level),
+    tiers = thresholds.filter((need) => hud.rate >= need).length,
     hearts = lives ? Math.max(0, lives - hud.misses) : null;
   return (
     <section className="piano-stage" aria-label={'Đang chơi ' + song.title}>
@@ -397,15 +506,16 @@ export default function Stage({ song, map, ctx, buffer, onFinish, onBack, onHome
         </div>
       </header>
       <StarRail
-        className="piano-star-rail"
+        className={'piano-star-rail' + (level === 'crown' ? ' crown' : '')}
+        icon={level === 'crown' ? 'crown' : 'star'}
         progress={Math.min(100, (100 * hud.rate) / top)}
-        label="Sao đang đạt"
-        valueText={stars + ' trên 3 sao'}
-        milestones={STAR_THRESHOLDS.map((need, i) => ({
-          label: i + 1 + ' sao',
+        label={level === 'crown' ? 'Vương miện đang đạt' : 'Sao đang đạt'}
+        valueText={tiers + ' trên 3 ' + name}
+        milestones={thresholds.map((need, i) => ({
+          label: i + 1 + ' ' + name,
           caption: '',
-          title: i + 1 + ' sao: gom đủ ' + need + '% số dép tối đa của bài',
-          ariaLabel: i + 1 + ' sao' + (hud.rate >= need ? ' · đã đạt' : ''),
+          title: i + 1 + ' ' + name + ': ' + need + '%',
+          ariaLabel: i + 1 + ' ' + name + (hud.rate >= need ? ' · đã đạt' : ''),
           reached: hud.rate >= need,
           position: (100 * need) / top,
         }))}
@@ -417,6 +527,11 @@ export default function Stage({ song, map, ctx, buffer, onFinish, onBack, onHome
         </span>
       </div>
       <canvas ref={canvas} aria-label="Bốn làn phím. Trên máy tính dùng D F J K." />
+      {intro && hud.countdown > 0 && (
+        <div className="piano-intro" role="status">
+          {intro}
+        </div>
+      )}
       {paused && (
         <div className="piano-overlay" role="dialog" aria-label="Tạm dừng">
           <h2>Tạm dừng</h2>

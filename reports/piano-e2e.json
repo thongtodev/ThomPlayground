@@ -1,86 +1,75 @@
 {
   "song": {
-    "id": "85d91c9fc7b8d20128d1a5c9dbe5eb2dcb9aa561d0a5d2791964548b420da871",
-    "title": "Báo Hỷ",
-    "durationMs": 103654
+    "id": "7599461d703f6b4477163a261d7eb3f5a26d96e272daae8c922c26fdd22e5417",
+    "title": "CILU (Cuz I Luv U)",
+    "durationMs": 194182
   },
   "steps": [
     {
-      "name": "Radio dừng khi vào Piano (URL trực tiếp, Back/Forward, tải lại)"
-    },
-    {
-      "name": "Tìm không dấu",
-      "query": "bao hy",
-      "results": 1
-    },
-    {
-      "name": "Chạm bài → loading → vào chơi cả bài",
-      "notes": 131,
-      "approachMs": 2050
-    },
-    {
-      "name": "Chạm trên điện thoại",
-      "taps": 6,
-      "Perfect": 6,
-      "Great": 0,
-      "Good": 0,
-      "Miss": 0,
-      "combo": 6
-    },
-    {
-      "name": "Tạm dừng giữa nốt giữ rồi tiếp tục",
-      "hold": {
-        "atMs": 60348,
-        "durationMs": 1890,
-        "grade": "Perfect"
-      },
-      "missBefore": 0,
-      "missAfter": 0
-    },
-    {
-      "name": "Trượt 5 phím: mỗi lần mất 1 tim, hết tim thì dừng bài",
-      "afterFirstMiss": "Còn 4 trên 5 trái tim",
-      "result": "💔 Hết tim mất rồi, mình thử lại nha! Chim cá trượt 5 phím ở 1:06 / 1:43. Báo Hỷ ☆☆☆ Tổng dép 10500 Đã chơi 64% Combo ca"
-    },
-    {
-      "name": "Admin sửa nốt, chơi thử, lưu",
-      "noteMs": [
-        4981,
-        5001
-      ],
-      "revision": [
-        "r288d90c5e3c0d219",
-        "r398b9513d5c40cfb"
+      "name": "Admin dời mốc Verse 2 thêm 10 ms, nghe đoạn, tạo lại Star và Crown",
+      "verse2": [
+        108149,
+        108159
       ]
     },
     {
-      "name": "Verse thử",
-      "startMs": 4375,
-      "endMs": 24375
+      "name": "Admin sửa nốt Star, chơi thử, lưu nháp rồi xuất bản",
+      "noteMs": [
+        27480,
+        27500
+      ],
+      "revision": [
+        "p076ad544400140fc",
+        "p43d07782c4d15682"
+      ],
+      "star": 45,
+      "crown": 122
     },
     {
-      "name": "Người chơi khác chơi màn vừa tạo đến hết",
-      "notes": 31,
-      "result": "Xong bài rồi, chim cá ơi! Báo Hỷ · Verse thử ★★★ Kỷ lục mới nè! Tổng dép 3100 Chính xác 100.0% Combo cao nhất 31 Perfect 31 Great 0 Good 0 Miss 0 Kỷ lục cá nhân"
+      "name": "Verse 1 bằng bàn phím: 3 sao → vào thẳng Verse 2",
+      "keys": 45,
+      "counts": {
+        "Perfect": 47,
+        "Good": 0,
+        "Bad": 0,
+        "Miss": 0,
+        "Wrong": 0,
+        "combo": 47
+      },
+      "intro": "Mở khóa! ★★★ · Vào Verse 2 · Vương miện"
     },
     {
-      "name": "Chơi cả bài bằng bàn phím đến màn kết quả",
-      "notes": 131,
-      "stars": "3 trên 3 sao",
-      "result": "Xong bài rồi, chim cá ơi! Báo Hỷ ★★★ Kỷ lục mới nè! Tổng dép 13100 Chính xác 100.0% Combo cao nhất 131 Perfect 131 Great 0 Good 0 Miss 0 Kỷ lục cá nhân: 13100 dép Chơi lại Chọn bài khác Bảng xếp hạng"
+      "name": "Verse 2 (Crown) bằng bàn phím đến màn kết quả",
+      "keys": 122,
+      "types": [
+        "tap",
+        "rapid"
+      ],
+      "crowns": "3 trên 3 vương miện",
+      "counts": {
+        "Perfect": 122,
+        "Good": 0,
+        "Bad": 0,
+        "Miss": 0,
+        "Wrong": 0,
+        "combo": 122
+      },
+      "result": "Xong Verse 2! CILU (Cuz I Luv U) · Verse 2 ♛♛♛ Kỷ lục mới! All Perfect Dép 12200 Chính xác 100.0% Combo 122 Perfect 122 Good 0 Bad 0 Miss 0 Wrong 0 Verse 1: 4700 dép · ★★★ Kỷ lục cá nhân: 12200 dép · ♛♛♛ Chơi lại Chọn bà"
     },
     {
-      "name": "Kỷ lục tách theo bài, phiên bản map và màn",
+      "name": "Kỷ lục tách theo bài, Verse và phiên bản beatmap",
       "records": [
         [
-          "vocal",
-          "r398b9513d5c40cfb",
-          13100
+          2,
+          "r719098db1b2be8c3",
+          12200,
+          3
         ],
         [
-          "part-4375-24375",
-          "r398b9513d5c40cfb",
-          3100
+          1,
+          "r648e0be3868bf8e3",
+          4700,
+          3
         ]
       ]
     }

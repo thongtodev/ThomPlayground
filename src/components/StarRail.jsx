@@ -5,7 +5,11 @@ import React from 'react';
  * progress: 0–100 fill. milestones: [{ label, caption, reached, position (0–100), title?, ariaLabel? }].
  * Styles: src/styles/16-thom-diamond.css (.tkc-star-rail and friends).
  */
-export default function StarRail({ progress, milestones, label, valueText, className = '' }) {
+const SHAPES = {
+  star: 'M50 5 64 33 95 38 73 60 78 92 50 77 22 92 27 60 5 38 36 33Z',
+  crown: 'M8 78 14 26 34 50 50 14 66 50 86 26 92 78Z M10 84H90V94H10Z',
+};
+export default function StarRail({ progress, milestones, label, valueText, className = '', icon = 'star' }) {
   return (
     <div className={('tkc-star-rail ' + className).trim()}>
       <div
@@ -26,7 +30,7 @@ export default function StarRail({ progress, milestones, label, valueText, class
           title={m.title || `${m.label}: ${m.caption}`}
         >
           <svg className="tkc-score-star" viewBox="0 0 100 100" role="img" aria-label={m.ariaLabel || `${m.label}: ${m.caption}`}>
-            <path d="M50 5 64 33 95 38 73 60 78 92 50 77 22 92 27 60 5 38 36 33Z" />
+            <path d={SHAPES[icon] || SHAPES.star} />
           </svg>
           {m.caption && <small>{m.caption}</small>}
         </div>
