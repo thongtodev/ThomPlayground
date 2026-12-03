@@ -12,6 +12,9 @@ const LIBRARY = fileURLToPath(new URL('../public/piano/', import.meta.url));
 const url = process.env.SUPABASE_URL?.replace(/\/$/, ''),
   key = process.env.SUPABASE_SERVICE_ROLE_KEY;
 if (!url || !key) throw Error('Cần SUPABASE_URL và SUPABASE_SERVICE_ROLE_KEY trong audio-worker/.env');
+if (!/^https:\/\/[\w.-]+$/.test(url)) throw Error('SUPABASE_URL chưa đúng (dạng https://xxxx.supabase.co, không có dấu < >).');
+if (!/^(eyJ[\w-]+\.[\w-]+\.[\w-]+|sb_secret_[\w-]+)$/.test(key))
+  throw Error('SUPABASE_SERVICE_ROLE_KEY chưa đúng: dán key thật (bắt đầu bằng eyJ… hoặc sb_secret_…), không giữ chữ mẫu trong < >.');
 
 const headers = { apikey: key, Authorization: 'Bearer ' + key };
 async function call(path, init) {

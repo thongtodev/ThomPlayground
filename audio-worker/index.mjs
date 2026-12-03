@@ -23,6 +23,7 @@ if (!isMainThread) {
   const url = process.env.SUPABASE_URL?.replace(/\/$/, ''),
     key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) throw Error('Missing worker environment (SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)');
+  if (/[^\x21-\x7e]/.test(url + key)) throw Error('SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY still hold placeholder text: paste the real values.');
   async function api(path, body, method, contentType) {
     const res = await fetch(url + path, {
       method: method || (body ? 'POST' : 'GET'),
