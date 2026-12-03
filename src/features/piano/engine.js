@@ -3,18 +3,21 @@
 // Every key is worth scoring units: Tap/Rapid 1 per key (a Double is 2, a
 // Triple 3), Hold and Slide 1 for the start + 1 per checkpoint.
 //   MaxScore = units × 100
-//   Score    = max(0, 100·Perfect + 70·Good + 30·Bad − 25·Wrong), capped at MaxScore
+//   Score    = max(0, 100·Perfect + 70·Good + 10·Bad − 25·Wrong), capped at MaxScore
+//   A Bad or a Miss breaks the combo.
 //
 // A chord (Double/Triple) is one beat: it scores only when every key is
 // pressed together (within the timing window of the first press). A missing
 // key turns the whole beat into Miss.
 import { checkpointTimes, chartUnits, slideLaneAt, SUSTAINED } from '../../../audio-worker/chart.mjs';
 
-export const POINTS = { Perfect: 100, Good: 70, Bad: 30, Miss: 0 };
+export const POINTS = { Perfect: 100, Good: 70, Bad: 10, Miss: 0 };
 export const WRONG_PENALTY = 25;
 // Tapping at random: this many Wrong taps within SPAM_MS cost one heart.
 export const SPAM_WRONGS = 3;
 export const SPAM_MS = 1000;
+// A tap this long before a key's beat, but before its timing window, loses the key (Miss).
+export const EARLY_MISS_MS = 250;
 export const GRADES = ['Perfect', 'Good', 'Bad', 'Miss'];
 const SLIDE_TOLERANCE = 0.8; // lanes between the finger and the slide path
 
@@ -68,7 +71,7 @@ export class PianoRun {
   unit(note, grade, t, kind = 'start') {
     this.points += POINTS[grade];
     this.counts[grade]++;
-    this.combo = grade === 'Miss' ? 0 : this.combo + 1;
+    this.combo = grade === 'Miss' || grade === 'Bad' ? 0 : this.combo + 1;
     this.maxCombo = Math.max(this.maxCombo, this.combo);
     if (kind === 'start' || grade === 'Miss') {
       this.feedback = grade;
@@ -131,6 +134,29 @@ export class PianoRun {
     if (h && !h.broken) return h.note;
     const n = this.lanes[lane][this.index[lane]];
     return n && t >= n.atMs - this.early && t <= n.atMs + this.late && n.atMs <= this.lowest() + this.window * 0.66 ? n : null;
+  }
+  /**
+   * A tap in a lane shortly before its key's timing window (guessing, or tapping
+   * at random): the key is lost (Miss). Never inside the window of the key before
+   * it in the same lane, so fast runs stay safe. Returns true when a key was lost.
+   */
+  earlyMiss(lane, t) {
+    this.advance(t);
+    const h = this.holds.get(lane);
+    if (h && !h.broken) return false;
+    const i = this.index[lane],
+      n = this.lanes[lane][i],
+      prev = this.lanes[lane][i - 1];
+    if (!n || t >= n.atMs - this.early || t < n.atMs - EARLY_MISS_MS) return false;
+    if (n.atMs > this.lowest() + this.window * 0.66) return false;
+    if (prev && t <= prev.atMs + prev.durationMs + this.window) return false;
+    const chord = this.chordOf.get(n.id);
+    if (chord) this.failChord({ notes: chord, deadline: t });
+    else {
+      this.index[lane]++;
+      this.judge(n, 'Miss', t);
+    }
+    return true;
   }
   /** Beat of the lowest key still waiting to be tapped: keys are played in falling order. */
   lowest() {
@@ -276,7 +302,7 @@ export class PianoRun {
       Bad: c.Bad,
       Miss: c.Miss,
       Wrong: c.Wrong,
-      fullCombo: c.Miss === 0 && c.Wrong === 0 && c.Perfect + c.Good + c.Bad === this.units,
+      fullCombo: c.Miss === 0 && c.Bad === 0 && c.Wrong === 0 && c.Perfect + c.Good === this.units,
       allPerfect: c.Perfect === this.units && c.Wrong === 0,
     };
   }

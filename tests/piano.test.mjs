@@ -12,13 +12,13 @@ const tap = (id, lane, atMs) => ({ id, lane, atMs, type: 'tap', durationMs: 0 })
 const hold = (id, lane, atMs, durationMs) => ({ id, lane, atMs, type: 'hold', durationMs });
 const slide = (id, lane, toLane, atMs, durationMs) => ({ id, lane, toLane, atMs, type: 'slide', durationMs });
 
-test('timing grades: Perfect / Good / Bad by distance from the beat; points 100 / 70 / 30 / 0', () => {
+test('timing grades: Perfect / Good / Bad by distance from the beat; points 100 / 70 / 10 / 0', () => {
   assert.equal(gradeFor(0, 150), 'Perfect');
   assert.equal(gradeFor(-49, 150), 'Perfect');
   assert.equal(gradeFor(90, 150), 'Good');
   assert.equal(gradeFor(-140, 150), 'Bad');
   assert.equal(gradeFor(160, 150), null);
-  assert.deepEqual(POINTS, { Perfect: 100, Good: 70, Bad: 30, Miss: 0 });
+  assert.deepEqual(POINTS, { Perfect: 100, Good: 70, Bad: 10, Miss: 0 });
   assert.equal(WRONG_PENALTY, 25);
 });
 
@@ -71,7 +71,7 @@ test('Full Combo and All Perfect are reported separately', () => {
   assert.deepEqual([ap.result().fullCombo, ap.result().allPerfect], [true, true]);
   const fc = new PianoRun({ hitWindowMs: 150, notes });
   fc.press(0, 1000);
-  fc.press(1, 1700); // Good
+  fc.press(1, 1680); // Good
   assert.deepEqual([fc.result().fullCombo, fc.result().allPerfect], [true, false]);
 });
 
@@ -224,6 +224,34 @@ test('keys are judged only within ±150 ms: a tap earlier is Wrong, a key past t
   const late = new PianoRun(map);
   late.advance(6051);
   assert.equal(late.counts.Miss, 6); // 3 taps + hold start + 2 checkpoints
+});
+
+test('tapping just before the window loses the key; Bad breaks the combo', async () => {
+  const { EARLY_MISS_MS, POINTS } = await import('../src/features/piano/engine.js');
+  assert.deepEqual([EARLY_MISS_MS, POINTS.Bad], [250, 10]);
+  const run = new PianoRun({ hitWindowMs: 150, notes: [tap(1, 0, 5000), tap(2, 0, 6000), tap(3, 1, 7000), tap(4, 2, 7000)] });
+  assert.equal(run.earlyMiss(0, 4700), false, 'too early: only a Wrong tap');
+  assert.equal(run.earlyMiss(0, 4800), true, '200 ms early: the key is lost');
+  assert.deepEqual([run.counts.Miss, run.index[0]], [1, 1]);
+  assert.equal(run.press(0, 5000), false, 'the lost key cannot be tapped any more');
+  assert.equal(run.earlyMiss(0, 5860), false, 'inside the window: a normal tap');
+  assert.equal(run.press(0, 5860), 'hit');
+  assert.deepEqual([run.grades.get(2), run.combo], ['Bad', 0], 'Bad breaks the combo');
+  assert.equal(run.points, 10);
+  // A chord: one key tapped too early loses the whole beat.
+  assert.equal(run.earlyMiss(1, 6800), true);
+  assert.deepEqual([run.grades.get(3), run.grades.get(4), run.counts.Miss], ['Miss', 'Miss', 3]);
+  const r = run.result();
+  assert.equal(r.fullCombo, false);
+  // Fast run in one lane: a late tap on a key never loses the next one.
+  const fast = new PianoRun({ hitWindowMs: 150, notes: [tap(1, 0, 1000), tap(2, 0, 1200)] });
+  fast.press(0, 1000);
+  assert.equal(fast.earlyMiss(0, 1100), false);
+  assert.equal(fast.counts.Miss, 0);
+  // Full Combo needs no Bad.
+  const bad = new PianoRun({ hitWindowMs: 150, notes: [tap(1, 0, 1000)] });
+  bad.press(0, 1140);
+  assert.equal(bad.result().fullCombo, false);
 });
 
 test('random tapping: 3 Wrong taps within a second cost a heart', async () => {

@@ -82,7 +82,7 @@ try {
   await db.exec(
     'create role anon;create role authenticated;create role service_role bypassrls;create schema storage;create table storage.buckets(id text primary key,name text,public boolean);create table storage.objects(bucket_id text,name text,metadata jsonb);create function is_game_admin() returns boolean language sql as $$select true$$;',
   );
-  for (const m of ['1.70.24-piano', '1.70.25-piano-tile-scores', '1.70.26-piano-stars', '1.70.27-piano-sections', '1.70.28-piano-vocal-v2', '1.70.29-piano-chords', '1.70.30-piano-verses', '1.70.31-piano-verse-any-length'])
+  for (const m of ['1.70.24-piano', '1.70.25-piano-tile-scores', '1.70.26-piano-stars', '1.70.27-piano-sections', '1.70.28-piano-vocal-v2', '1.70.29-piano-chords', '1.70.30-piano-verses', '1.70.31-piano-verse-any-length', '1.70.32-piano-anti-spam'])
     await db.exec(readFileSync('migrations/' + m + '.sql', 'utf8'));
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const env = {

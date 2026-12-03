@@ -130,6 +130,23 @@ test('piano verses migration: old records deleted, worker publishes Star + Crown
     assert.equal((await one('select tier from piano_verse_scores where verse=2')).tier, 3);
     assert.equal((await db.query('select * from piano_verse_ranking($1)', [player])).rows[0].score, String(units * 100 + cu * 100));
 
+    // 1.70.32: Bad is worth 10 and breaks the combo (no Full Combo); saved scores are recomputed.
+    const other = '00000000-0000-4000-8000-0000000000bb';
+    const submitAs = (who, p, g, b, miss, wrong, combo) =>
+      db.query('select piano_verse_score($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)', [H, song.revision, 1, pack.star.revision, who, 'Cò', p, g, b, miss, wrong, combo]);
+    await submitAs(other, units - 4, 0, 4, 0, 0, 10);
+    assert.equal((await one('select score from piano_verse_scores where player_id=$1', [other])).score, (units - 4) * 100 + 4 * 30, 'old rule');
+    const antiSpam = sql('migrations/1.70.32-piano-anti-spam.sql');
+    await db.exec(antiSpam);
+    await db.exec(antiSpam); // re-runnable
+    row = await one('select * from piano_verse_scores where player_id=$1', [other]);
+    assert.deepEqual([row.score, Number(row.accuracy), row.full_combo], [(units - 4) * 100 + 40, Math.round((((units - 4) * 100 + 40) / units) * 100) / 100, false]);
+    assert.equal((await one('select score from piano_verse_scores where player_id=$1 and verse=1', [player])).score, units * 100, 'clean runs unchanged');
+    const third = '00000000-0000-4000-8000-0000000000cc';
+    await submitAs(third, units - 1, 0, 1, 0, 0, units - 1);
+    row = await one('select * from piano_verse_scores where player_id=$1', [third]);
+    assert.deepEqual([row.score, row.full_combo], [(units - 1) * 100 + 10, false]);
+
     // Admin: save both charts as a draft (moved Crown segment), then publish.
     const [, v2] = pack.verses;
     const moved = generatePack(analysis, [pack.verses[0], [v2[0] + 4000, v2[1]]]).pack;

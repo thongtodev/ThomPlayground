@@ -396,6 +396,11 @@ export default function Stage({ song, map, ctx, buffer, onFinish, onBack, onHome
       run.advance(t);
       pressedLanes.add(lane);
       const target = run.target(lane, t);
+      // Tapping just before a key's window loses the key (Miss): no Bad for random tapping.
+      if (!target && run.earlyMiss(lane, t)) {
+        owners.set(id, { lane, hit: false });
+        return;
+      }
       // Same geometry as drawing, with slack below/above for thumbs near the line.
       // A hold already in progress in this lane (re-grabbed after a pause, while
       // the resume pre-roll redraws it higher up) takes a touch anywhere in its lane.
