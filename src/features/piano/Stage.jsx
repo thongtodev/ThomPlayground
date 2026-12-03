@@ -229,6 +229,7 @@ export default function Stage({ song, map, ctx, buffer, onFinish, onBack, onHome
         h = el.height,
         wall = performance.now();
       metrics = boardMetrics(w, h, map.approachMs);
+      run.fitTile(metrics.head / 2 / metrics.speed);
       const m = metrics,
         t = frozen ? position - correction.current : now();
       g.setTransform(1, 0, 0, 1, 0, 0);

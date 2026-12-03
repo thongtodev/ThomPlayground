@@ -228,7 +228,7 @@ test('keys are judged only within ±150 ms: a tap earlier is Wrong, a key past t
 
 test('tapping just before the window loses the key; Bad breaks the combo', async () => {
   const { EARLY_MISS_MS, POINTS } = await import('../src/features/piano/engine.js');
-  assert.deepEqual([EARLY_MISS_MS, POINTS.Bad], [250, 10]);
+  assert.deepEqual([EARLY_MISS_MS, POINTS.Bad], [100, 10]);
   const run = new PianoRun({ hitWindowMs: 150, notes: [tap(1, 0, 5000), tap(2, 0, 6000), tap(3, 1, 7000), tap(4, 2, 7000)] });
   assert.equal(run.earlyMiss(0, 4700), false, 'too early: only a Wrong tap');
   assert.equal(run.earlyMiss(0, 4800), true, '200 ms early: the key is lost');
@@ -252,6 +252,33 @@ test('tapping just before the window loses the key; Bad breaks the combo', async
   const bad = new PianoRun({ hitWindowMs: 150, notes: [tap(1, 0, 1000)] });
   bad.press(0, 1140);
   assert.equal(bad.result().fullCombo, false);
+});
+
+test('a key on a phone board can be tapped while it covers half of the target frame', async () => {
+  const { boardMetrics } = await import('../src/features/piano/tiles.js');
+  const m = boardMetrics(390, 700, 2150),
+    half = m.head / 2 / m.speed;
+  assert.ok(half > 200 && half < 260, String(half));
+  const run = new PianoRun({ hitWindowMs: 150, notes: [tap(1, 0, 5000), tap(2, 1, 6000), tap(3, 2, 7000)] });
+  run.fitTile(half);
+  assert.equal(run.early, Math.round(half));
+  // Half of the key in the frame, 220 ms early: Bad, not Miss.
+  assert.equal(run.earlyMiss(0, 4780), false);
+  assert.equal(run.press(0, 4780), 'hit');
+  assert.equal(run.grades.get(1), 'Bad');
+  // Perfect and Good keep their timing.
+  run.press(1, 6040);
+  assert.equal(run.grades.get(2), 'Perfect');
+  // Before half of the key is in the frame: the key is lost.
+  assert.equal(run.earlyMiss(2, 7000 - Math.round(half) - 50), true);
+  assert.equal(run.grades.get(3), 'Miss');
+  // Late side: Miss once the key has fallen past half of the frame.
+  const late = new PianoRun({ hitWindowMs: 150, notes: [tap(1, 0, 5000)] });
+  late.fitTile(half);
+  late.advance(5200);
+  assert.equal(late.counts.Miss, 0);
+  late.advance(5000 + Math.round(half) + 1);
+  assert.equal(late.counts.Miss, 1);
 });
 
 test('random tapping: 3 Wrong taps within a second cost a heart', async () => {

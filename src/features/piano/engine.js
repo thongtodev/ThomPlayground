@@ -16,8 +16,8 @@ export const WRONG_PENALTY = 25;
 // Tapping at random: this many Wrong taps within SPAM_MS cost one heart.
 export const SPAM_WRONGS = 3;
 export const SPAM_MS = 1000;
-// A tap this long before a key's beat, but before its timing window, loses the key (Miss).
-export const EARLY_MISS_MS = 250;
+// A tap up to this long before a key becomes tappable loses the key (Miss).
+export const EARLY_MISS_MS = 100;
 export const GRADES = ['Perfect', 'Good', 'Bad', 'Miss'];
 const SLIDE_TOLERANCE = 0.8; // lanes between the finger and the slide path
 
@@ -147,9 +147,9 @@ export class PianoRun {
     const i = this.index[lane],
       n = this.lanes[lane][i],
       prev = this.lanes[lane][i - 1];
-    if (!n || t >= n.atMs - this.early || t < n.atMs - EARLY_MISS_MS) return false;
+    if (!n || t >= n.atMs - this.early || t < n.atMs - this.early - EARLY_MISS_MS) return false;
     if (n.atMs > this.lowest() + this.window * 0.66) return false;
-    if (prev && t <= prev.atMs + prev.durationMs + this.window) return false;
+    if (prev && t <= prev.atMs + prev.durationMs + this.late) return false;
     const chord = this.chordOf.get(n.id);
     if (chord) this.failChord({ notes: chord, deadline: t });
     else {
@@ -157,6 +157,14 @@ export class PianoRun {
       this.judge(n, 'Miss', t);
     }
     return true;
+  }
+  /**
+   * The board shows keys taller than the timing window: a key can be tapped (Bad
+   * outside the window) while it covers at least half of the target frame.
+   * halfTileMs: time for a key to fall half its height.
+   */
+  fitTile(halfTileMs) {
+    this.early = this.late = Math.max(this.window, Math.round(halfTileMs) || 0);
   }
   /** Beat of the lowest key still waiting to be tapped: keys are played in falling order. */
   lowest() {
