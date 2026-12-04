@@ -1,0 +1,79 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { PGlite } from '@electric-sql/pglite';
+
+const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
+const H = 'a'.repeat(64);
+const chart = (notes, extra = {}) =>
+  JSON.stringify({ game: 'note_highway', audioHash: H, hitWindowMs: 150, durationMs: 60000, generatorVersion: 't', notes, ...extra });
+const tap = (lane, atMs) => ({ lane, atMs, type: 'tap', durationMs: 0 });
+
+// The parts of the existing schema the migration builds on, reduced to what it uses.
+const BASE = `
+  create schema if not exists auth;
+  create or replace function auth.uid() returns uuid language sql as $$ select null::uuid $$;
+  create role anon; create role authenticated; create role service_role;
+  create table public.piano_songs(id text primary key, revision uuid, metadata jsonb not null, visible boolean not null default true);
+  create table public.admin_flag(on_ boolean);
+  insert into public.admin_flag values (true);
+  create or replace function public.is_game_admin() returns boolean language sql as $$ select on_ from public.admin_flag $$;
+  create or replace function public.piano_chart_units(chart jsonb) returns int language sql immutable as $$
+    select coalesce(sum(case when n->>'type' in ('hold','slide') then 1 + greatest(1, (n->>'durationMs')::int / 500) else 1 end), 0)::int
+    from jsonb_array_elements(chart->'notes') n $$;
+  insert into public.piano_songs values ('${H}', null, '{"durationMs":60000,"title":"Bài thử"}', true);
+`;
+
+test('Đêm Diễn migration runs and its functions work: save, publish, roll back, hide, score, ranking', async () => {
+  const db = new PGlite();
+  try {
+    await db.exec(BASE);
+    const migration = read('migrations/1.71.0-note-highway.sql');
+    await db.exec(migration);
+    await db.exec(migration); // re-runnable
+    const one = async (sql, params) => (await db.query(sql, params)).rows[0];
+
+    // Admin saves two versions (regression: "column reference id is ambiguous" in note_highway_save).
+    const v1 = (await one('select public.note_highway_save($1, $2::jsonb, 40) r', [H, chart([tap(0, 1000), tap(1, 2000)])])).r;
+    const v2 = (await one('select public.note_highway_save($1, $2::jsonb, 45) r', [H, chart([tap(0, 1000), tap(1, 2000), tap(2, 3000)])])).r;
+    assert.deepEqual([v1.version, v2.version], [1, 2]);
+    const row = await one('select scoring_opportunities, max_score, total_notes, status from note_highway_charts where chart_id = $1', [v2.chartId]);
+    assert.deepEqual(row, { scoring_opportunities: 3, max_score: 300, total_notes: 3, status: 'draft' });
+
+    // Bad charts are refused.
+    await assert.rejects(db.query('select public.note_highway_save($1, $2::jsonb, 0)', [H, chart([tap(5, 1000)])]));
+    await assert.rejects(db.query('select public.note_highway_save($1, $2::jsonb, 0)', [H, chart([tap(0, 1000)], { hitWindowMs: 200 })]));
+
+    // Publish v2, then roll back to v1: one live version at a time.
+    await db.query('select public.note_highway_publish($1)', [v2.chartId]);
+    await db.query('select public.note_highway_publish($1)', [v1.chartId]);
+    const states = (await db.query('select chart_version, status from note_highway_charts order by chart_version')).rows;
+    assert.deepEqual(states.map((r) => r.status), ['published', 'archived']);
+
+    // A finished song on the live chart: the server recomputes the score (Bad = 10, Bad keeps Full Combo).
+    await db.query('select public.note_highway_score($1, $2, $3, 1, 0, 1, 0, 0, 2)', [v1.chartId, '00000000-0000-0000-0000-000000000001', 'Chim Cá']);
+    const s = await one('select best_score, rank, accuracy::float, full_combo, all_perfect from note_highway_scores');
+    assert.deepEqual(s, { best_score: 110, rank: 'C', accuracy: 55, full_combo: true, all_perfect: false });
+    // Counts that do not add up to the chart are refused; a score on a chart that is not live too.
+    await assert.rejects(db.query('select public.note_highway_score($1, $2, $3, 5, 0, 0, 0, 0, 5)', [v1.chartId, '00000000-0000-0000-0000-000000000001', 'Chim Cá']));
+    await assert.rejects(db.query('select public.note_highway_score($1, $2, $3, 3, 0, 0, 0, 0, 3)', [v2.chartId, '00000000-0000-0000-0000-000000000001', 'Chim Cá']));
+    // A better run raises the best; a worse one never lowers it.
+    await db.query('select public.note_highway_score($1, $2, $3, 2, 0, 0, 0, 0, 2)', [v1.chartId, '00000000-0000-0000-0000-000000000001', 'Chim Cá']);
+    await db.query('select public.note_highway_score($1, $2, $3, 0, 0, 0, 2, 0, 0)', [v1.chartId, '00000000-0000-0000-0000-000000000001', 'Chim Cá']);
+    assert.deepEqual(await one('select best_score, rank, all_perfect from note_highway_scores'), { best_score: 200, rank: 'S', all_perfect: true });
+
+    const ranking = (await db.query('select * from public.note_highway_ranking($1)', ['x'])).rows;
+    assert.deepEqual(ranking.map((r) => [r.player_name, Number(r.score)]), [['Chim Cá', 200]]);
+
+    // Hide the song: nothing is live any more.
+    await db.query('select public.note_highway_unpublish($1)', [H]);
+    assert.equal((await one("select count(*)::int n from note_highway_charts where status = 'published'")).n, 0);
+
+    // Admin-only functions refuse non-admins.
+    await db.exec('update public.admin_flag set on_ = false');
+    await assert.rejects(db.query('select public.note_highway_save($1, $2::jsonb, 0)', [H, chart([tap(0, 1000)])]), /Admin required/);
+    await assert.rejects(db.query('select public.note_highway_publish($1)', [v1.chartId]), /Admin required/);
+  } finally {
+    await db.close();
+  }
+});

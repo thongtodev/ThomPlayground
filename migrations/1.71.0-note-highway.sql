@@ -60,10 +60,10 @@ $$;
 -- Admin: save a chart as the next draft version of a song.
 create or replace function public.note_highway_save(h text, c jsonb, difficulty numeric) returns jsonb
 language plpgsql security definer set search_path=public,pg_temp as $$
-declare duration int; v int; units int; id uuid;
+declare duration int; v int; units int; new_id uuid;
 begin
   if public.is_game_admin() is not true then raise exception 'Admin required'; end if;
-  select (metadata->>'durationMs')::int into duration from piano_songs where id = h;
+  select (s.metadata->>'durationMs')::int into duration from piano_songs s where s.id = h;
   if not found then raise exception 'Bài chưa có trong thư viện'; end if;
   if not public.note_highway_chart_ok(h, c, duration) then raise exception 'Bản đồ chưa đạt kiểm tra'; end if;
   perform pg_advisory_xact_lock(hashtext('note_highway:' || h));
@@ -73,8 +73,8 @@ begin
       max_score, difficulty_score, generator_version)
     values (h, v, c, h, (c->>'durationMs')::int, jsonb_array_length(c->'notes'), units, units * 100,
       coalesce(difficulty, 0), c->>'generatorVersion')
-    returning chart_id into id;
-  return jsonb_build_object('chartId', id, 'version', v);
+    returning chart_id into new_id;
+  return jsonb_build_object('chartId', new_id, 'version', v);
 end $$;
 
 -- Admin: publish one version (a draft, or an archived one to roll back). The live version is archived.
@@ -85,7 +85,7 @@ begin
   if public.is_game_admin() is not true then raise exception 'Admin required'; end if;
   select * into row_ from note_highway_charts where chart_id = c for update;
   if not found then raise exception 'Không tìm thấy phiên bản'; end if;
-  select (metadata->>'durationMs')::int into duration from piano_songs where id = row_.song_id;
+  select (s.metadata->>'durationMs')::int into duration from piano_songs s where s.id = row_.song_id;
   if not public.note_highway_chart_ok(row_.song_id, row_.chart, duration) then raise exception 'Bản đồ chưa đạt kiểm tra'; end if;
   update note_highway_charts set status = 'archived' where song_id = row_.song_id and status = 'published' and chart_id <> c;
   update note_highway_charts set status = 'published', published_at = now() where chart_id = c;

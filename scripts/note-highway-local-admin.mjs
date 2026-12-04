@@ -1,6 +1,7 @@
 // Vite dev/preview middleware: Note Highway chart versions for the bundled library (public/piano).
 // Each song keeps its own file public/piano/<id>/note-highway.json:
 //   { versions: [{ version, status: draft|published|archived, chart, difficulty, createdAt, publishedAt }] }
+// Players see a bundled song only while one version is published; unpublishing hides it and keeps every version.
 // Piano Tiles files (beatmaps.json, draft.json, catalog.json) are never touched here.
 // Same safety rules as scripts/piano-local-admin.mjs: loopback only (unless PIANO_ADMIN_LAN=1),
 // every write needs the X-Piano-Admin header, and names the version count it was based on (409 if stale).

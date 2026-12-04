@@ -2,37 +2,32 @@
 // Songs, covers and MP3 bytes come from the Piano Tiles song library
 // (features/piano/repository.js): the same list, the same signed Storage URLs and
 // the same on-device audio cache, so an MP3 is never stored or downloaded twice.
-// Charts are Note Highway's own:
+// Charts are Note Highway's own, and a song is hidden from players until Admin publishes one:
 //   * cloud: the published row of note_highway_charts (migrations/1.71.0-note-highway.sql);
-//   * bundled library (public/piano): the chart Admin published locally
-//     (public/piano/<id>/note-highway.json), else one generated on the spot from
-//     the song's analysis.json, the same generator Admin uses.
+//   * bundled library (public/piano): the version Admin published locally (public/piano/<id>/note-highway.json).
 import { CLOUD, request } from '../../infrastructure/supabase/client.js';
 import { listSongs as listLibrary, asset, audioBytes, json, localLibrary } from '../piano/repository.js';
-import { generateChart } from './generator.js';
 import { validateChart } from './chart.js';
 import { HISTORY_KEY, RULES } from './config.js';
 
 export { asset, audioBytes, localLibrary };
 
-// Dev only (same switch as Piano Tiles' local preview): a cloud song whose analysis is also in
-// the bundled library can be tried with a chart generated on the spot. It never reaches rankings.
-const canUseLocalPreview = import.meta.env.DEV && import.meta.env.VITE_PIANO_LOCAL !== 'false';
+const NOT_LIVE = 'Bài này chưa lên sân khấu, chim cá chọn bài khác nha!';
 
-/** The songs players can pick: the shared library, only the ones with a chart to play (hidden songs are left out). */
+/** The songs players can pick: only those with a published chart. */
 export async function listSongs() {
   return (await librarySongs()).filter((s) => s.nh);
 }
 
-/** The shared song library, each song marked with its Note Highway chart summary (or none). */
+/** The shared song library, each song marked with its published Note Highway chart (or none). */
 async function librarySongs() {
   const songs = await listLibrary();
-  const hidden = await hiddenLocal();
-  const local = (s) => ({ ...s, nh: hidden.has(s.id) ? null : { local: true } });
+  const bundled = songs.filter((s) => s.bundled);
+  const live = bundled.length ? await publishedLocal(bundled) : new Map();
+  const local = (s) => ({ ...s, nh: live.has(s.id) ? { local: true, version: live.get(s.id) } : null });
   if (songs.every((s) => s.bundled) || !CLOUD) return songs.map(local);
   const rows = await publishedCharts();
   const bySong = new Map(rows.map((r) => [r.song_id, r]));
-  const preview = canUseLocalPreview ? new Set((await json('/piano/catalog.json').catch(() => [])).map((s) => s.id)) : new Set();
   return songs.map((s) =>
     s.bundled
       ? local(s)
@@ -46,31 +41,31 @@ async function librarySongs() {
               difficulty: Number(bySong.get(s.id).difficulty_score),
             },
           }
-        : preview.has(s.id)
-          ? { ...s, nh: { preview: true } }
-          : { ...s, nh: null },
+        : { ...s, nh: null },
   );
 }
 
 /**
- * Bundled songs Admin hid (they had a published version, none is published now).
- * Read from the dev/preview Admin server; a plain static build has none.
+ * Bundled songs with a published version: songId → version. Read from the dev/preview Admin server
+ * in one call; a plain static build reads each song's note-highway.json instead.
  */
-async function hiddenLocal() {
+async function publishedLocal(songs) {
+  const out = new Map();
   try {
     const res = await fetch('/__note-highway-admin/summary', { cache: 'no-store' });
-    if (!res.ok) return new Set();
-    const by = new Map();
-    for (const r of (await res.json()).rows || []) {
-      const s = by.get(r.song) || { live: false, was: false };
-      if (r.status === 'published') s.live = true;
-      if (r.publishedAt) s.was = true;
-      by.set(r.song, s);
+    if (res.ok) {
+      for (const r of (await res.json()).rows || []) if (r.status === 'published') out.set(r.song, r.version);
+      return out;
     }
-    return new Set([...by].filter(([, s]) => s.was && !s.live).map(([id]) => id));
-  } catch {
-    return new Set();
-  }
+  } catch {}
+  await Promise.all(
+    songs.map(async (s) => {
+      const store = await json('/piano/' + s.id + '/note-highway.json').catch(() => null);
+      const v = store?.versions?.find((x) => x.status === 'published');
+      if (v) out.set(s.id, v.version);
+    }),
+  );
+  return out;
 }
 
 /** Published charts; none while the Note Highway tables are not set up yet (migration 1.71.0 not run). */
@@ -85,19 +80,16 @@ async function publishedCharts() {
   }
 }
 
-/** The chart to play for a song: { chart, chartId, version, source }. */
+/** The published chart of a song: { chart, chartId, version, source }. */
 export async function getChart(song) {
-  if (song.bundled || song.nh?.preview) {
+  if (song.bundled) {
     const store = await json('/piano/' + song.id + '/note-highway.json').catch(() => null);
     const live = store?.versions?.find((v) => v.status === 'published');
-    const source = song.bundled ? 'published' : 'preview';
-    if (live?.chart) return { chart: live.chart, chartId: 'local-' + song.id + '-v' + live.version, version: live.version, source };
-    const analysis = await json('/piano/' + song.id + '/analysis.json');
-    const { chart } = generateChart(analysis);
-    return { chart, chartId: 'local-' + song.id + '-' + chart.revision, version: 0, source: song.bundled ? 'generated' : 'preview' };
+    if (!live?.chart) throw Error(NOT_LIVE);
+    return { chart: live.chart, chartId: 'local-' + song.id + '-v' + live.version, version: live.version, source: 'published' };
   }
   const rows = await request('/rest/v1/note_highway_charts?status=eq.published&song_id=eq.' + song.id + '&select=chart_id,chart_version,chart&limit=1');
-  if (!rows.length) throw Error('Bài này chưa lên sân khấu, chim cá chọn bài khác nha!');
+  if (!rows.length) throw Error(NOT_LIVE);
   return { chart: rows[0].chart, chartId: rows[0].chart_id, version: rows[0].chart_version, source: 'published' };
 }
 

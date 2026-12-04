@@ -29,14 +29,11 @@ const TYPES = [
   ['slide', 'Trượt'],
 ];
 const PAGE = 40;
-// What players see for a song, from the summary of its versions.
-const stateOf = (s) => (!s ? 'none' : s.published ? 'live' : s.lastPublished ? 'hidden' : 'draft');
+// What players see for a song: one switch, shown or hidden (the rule per back-end is charts.isShown).
 const STATES = {
   all: 'Tất cả',
   live: 'Đang hiện',
   hidden: 'Đang ẩn',
-  draft: 'Bản nháp',
-  none: 'Chưa có bản đồ',
 };
 
 export default function NoteHighwayAdmin() {
@@ -71,15 +68,18 @@ export default function NoteHighwayAdmin() {
       .catch((e) => setMsg(e.message));
   }, []);
 
+  const stateOf = (s) => (admin?.charts.isShown(s) ? 'live' : 'hidden');
   const rows = useMemo(() => {
     const q = fold(query).trim();
     return songs.filter((s) => (!q || fold(s.title + ' ' + (s.artist || '')).includes(q)) && (filter === 'all' || stateOf(summary[s.id]) === filter));
-  }, [songs, query, filter, summary]);
+  }, [songs, query, filter, summary, admin]);
 
   const check = useMemo(() => (chart && song ? validateChart(chart, { audioHash: song.id, durationMs: song.durationMs }) : null), [chart, song]);
   const report = useMemo(() => (chart?.notes.length ? analyzeChart(chart) : null), [chart]);
   const live = versions.find((v) => v.status === 'published');
   const lastLive = live ? null : versions.filter((v) => v.publishedAt).sort((a, b) => b.publishedAt - a.publishedAt)[0];
+  const shown = song ? stateOf(summary[song.id]) === 'live' : false;
+  const back = lastLive || versions[versions.length - 1]; // what "Hiện bài" publishes
   const openedVersion = versions.find((v) => v.version === opened);
 
   async function task(label, fn) {
@@ -188,20 +188,25 @@ export default function NoteHighwayAdmin() {
     });
   }
 
-  function unpublish() {
+  function hide() {
     if (!confirm('Ẩn bài này khỏi Đêm Diễn Của Thơm? Bản đồ vẫn được giữ, hiện lại lúc nào cũng được.')) return;
     task('Đang ẩn…', async () => {
-      await admin.charts.unpublish(song, versions);
+      await admin.charts.hide(song, versions);
       await refreshVersions();
       setMsg('Đã ẩn bài. Người chơi không thấy bài này nữa.');
     });
   }
 
-  function reshow() {
-    task('Đang hiện lại…', async () => {
-      await admin.charts.publish(song, versions, lastLive);
+  /**
+   * Show the song: a song is shown only while a version is published, so publish the last one
+   * players had, else the newest saved one, else the chart in the editor.
+   */
+  function show() {
+    if (!back) return saveAndPublish();
+    task('Đang hiện…', async () => {
+      await admin.charts.publish(song, versions, back);
       await refreshVersions();
-      setMsg('Đã hiện lại bài với phiên bản ' + lastLive.version + '.');
+      setMsg('Đã hiện bài với phiên bản ' + back.version + '.');
     });
   }
 
@@ -343,24 +348,20 @@ export default function NoteHighwayAdmin() {
                 {audioUrl && <audio ref={audio} src={audioUrl} controls preload="none" />}
               </div>
 
-              <div className={'nha-live is-' + (live ? 'live' : lastLive ? 'hidden' : 'none')}>
+              <div className={'nha-live is-' + (shown ? 'live' : 'hidden')}>
                 <span>
-                  {live
-                    ? 'Đang hiện cho người chơi · phiên bản ' + live.version
-                    : lastLive
-                      ? 'Đang ẩn · người chơi không thấy bài này'
-                      : 'Chưa phát hành · người chơi chưa thấy bài này'}
+                  {shown
+                    ? 'Đang hiện cho người chơi · phiên bản ' + live?.version
+                    : 'Đang ẩn · ' + (lastLive ? 'người chơi không thấy bài này' : 'chưa phát hành, người chơi chưa thấy bài này')}
                 </span>
-                {live && (
-                  <button type="button" className="secondary-button" onClick={unpublish} disabled={Boolean(busy)}>
-                    Ẩn bài
-                  </button>
-                )}
-                {!live && lastLive && (
-                  <button type="button" className="secondary-button" onClick={reshow} disabled={Boolean(busy)}>
-                    Hiện lại bài (phiên bản {lastLive.version})
-                  </button>
-                )}
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={shown ? hide : show}
+                  disabled={Boolean(busy) || (!shown && !back && !chart?.notes.length)}
+                >
+                  {shown ? 'Ẩn bài' : back ? 'Hiện bài (phiên bản ' + back.version + ')' : 'Phát hành'}
+                </button>
               </div>
 
               <div className="nha-actions">

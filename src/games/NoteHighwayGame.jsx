@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import HighwayStage from '../features/note-highway/HighwayStage.jsx';
-import { asset, audioBytes, bestRecord, checkPlayable, getChart, listSongs, localLibrary, readHistory, saveHistory } from '../features/note-highway/repository.js';
+import { asset, audioBytes, bestRecord, checkPlayable, getChart, listSongs, readHistory, saveHistory } from '../features/note-highway/repository.js';
 import { GAME_ID, RULES, SETTINGS_KEY } from '../features/note-highway/config.js';
 import Icon from '../Icon';
 import { gameEffect, CountUp } from '../effects/GameEffects.jsx';
@@ -163,8 +163,8 @@ export default function NoteHighwayGame({ onHome, saveRecord, onEvent, onResultR
         metricValue: r.score,
         variantLabel: song.title,
         metricLabel: r.score + ' ' + dep,
-        // Online records only on a chart Admin published; a dev preview chart is never ranked.
-        eligible: r.score > 0 && game.source !== 'preview' && (!song.bundled || (!import.meta.env.VITE_SUPABASE_URL && import.meta.env.DEV)),
+        // Online records only on a chart Admin published.
+        eligible: r.score > 0 && (!song.bundled || (!import.meta.env.VITE_SUPABASE_URL && import.meta.env.DEV)),
         details: entry,
       },
     });
@@ -325,8 +325,9 @@ export default function NoteHighwayGame({ onHome, saveRecord, onEvent, onResultR
           )}
           {!loading && !error && !songs.length && (
             <section className="nh-empty">
-              <h2>{localLibrary ? 'Thư viện nhạc đang trống' : 'Chưa có bài hát được xuất bản'}</h2>
-              <button onClick={() => retry((v) => v + 1)}>Tải lại thư viện</button>
+              <h2>Sân khấu đang chuẩn bị</h2>
+              <p>Chú Thơm chưa chọn xong bài cho đêm diễn, chim cá ghé lại sau nha!</p>
+              <button onClick={() => retry((v) => v + 1)}>Tải lại</button>
             </section>
           )}
           {!loading && songs.length > 0 && !rows.length && (

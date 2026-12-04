@@ -4,6 +4,8 @@
 //  * local – public/piano/<id>/note-highway.json via scripts/note-highway-local-admin.mjs;
 //  * cloud – note_highway_charts + note_highway_save / note_highway_publish (migrations/1.71.0-note-highway.sql).
 // A version: { version, status: draft|published|archived, chart, difficulty, createdAt, publishedAt, chartId? }.
+// Every song starts hidden; players see it only while one version is published (local and cloud alike).
+// Hiding unpublishes (versions are kept); showing publishes a version again.
 import { request } from '../../infrastructure/supabase/client.js';
 import { validSession } from '../../services/adminAuthService.js';
 import { servingAdmin } from '../piano/adminRepository.js';
@@ -30,6 +32,9 @@ function token() {
 const rpc = (name, body) =>
   request('/rest/v1/rpc/' + name, { method: 'POST', token: token(), body: JSON.stringify(body), extraHeaders: { 'Content-Type': 'application/json' } });
 
+/** Shown to players only while a version is published. */
+const isShown = (s) => Boolean(s?.published);
+
 /** rows [{ song, version, status, publishedAt }] → { songId: { versions, published, lastPublished } } */
 function summarize(rows) {
   const out = {};
@@ -45,6 +50,7 @@ function summarize(rows) {
 
 function localCharts() {
   return {
+    isShown,
     async summary() {
       const res = await fetch('/__note-highway-admin/summary', { cache: 'no-store' });
       const data = await res.json().catch(() => ({}));
@@ -60,11 +66,13 @@ function localCharts() {
     },
     publish: (song, versions, v) => local(song.id + '/publish', { base: versions.length, version: v.version }),
     unpublish: (song, versions) => local(song.id + '/unpublish', { base: versions.length }),
+    hide: (song, versions) => local(song.id + '/unpublish', { base: versions.length }),
   };
 }
 
 function cloudCharts() {
   return {
+    isShown,
     async summary() {
       const rows = await request('/rest/v1/note_highway_charts?select=song_id,chart_version,status,published_at&limit=10000', { token: token() });
       return summarize(rows.map((r) => ({ song: r.song_id, version: r.chart_version, status: r.status, publishedAt: r.published_at })));
@@ -92,6 +100,7 @@ function cloudCharts() {
     },
     publish: (song, versions, v) => rpc('note_highway_publish', { c: v.chartId }),
     unpublish: (song) => rpc('note_highway_unpublish', { h: song.id }),
+    hide: (song) => rpc('note_highway_unpublish', { h: song.id }),
   };
 }
 
