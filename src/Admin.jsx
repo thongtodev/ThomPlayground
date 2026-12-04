@@ -15,6 +15,7 @@ import GameAvailabilityEditor from './admin/views/GameAvailabilityEditor.jsx';
 import './styles/admin-shell.css';
 // Panels used by one tab only: loaded on demand, so opening Admin stays light.
 const PianoAdmin=lazy(()=>import('./admin/views/PianoAdmin.jsx'));
+const NoteHighwayAdmin=lazy(()=>import('./admin/views/NoteHighwayAdmin.jsx'));
 const TerminologyAdmin=lazy(()=>import('./mvc/terminology/views/TerminologyAdmin.jsx'));
 const UnoAdminAssets=lazy(()=>import('./uno/AdminAssets'));
 const ThomDiamondAdmin=lazy(()=>import('./ThomDiamondAdmin'));
@@ -108,7 +109,8 @@ export default function Admin({onHome,onUpdated,onDiamondTest}){
  {tab==='Quản lý game'&&config&&<GameAvailabilityEditor availability={config.gameAvailability} busy={busy} onToggle={(id,enabled)=>{const game=GAMES.find(g=>g.id===id);if(!game)return;const next={...config.gameAvailability,[id]:enabled};run(()=>saveGameSetting('gameAvailability',next),enabled?`Đã bật ${game.name}.`:`Đã tắt ${game.name}.`);}}/>}
  {['Thơm Lấp Lánh','JGKiD UNO ASSETS'].includes(tab)&&<button className="secondary-button" onClick={()=>{chooseSlot(tab==='Thơm Lấp Lánh'?'card-thom-diamond':'card-uno');const group=document.querySelector('.admin-slot-group');if(group)group.open=true;document.querySelector('.admin-layout')?.scrollIntoView({behavior:'smooth',block:'start'});}}>Đổi ảnh đại diện trang chủ</button>}
  {tab==='Thơm Lấp Lánh'&&<section className="admin-feature-section"><h2>Chơi thử dành cho admin</h2><p>Mở đủ 100 màn, không ghi dép, sao, thành tựu hoặc trừ đạo cụ thật.</p><button className="primary-button" disabled={busy} onClick={()=>run(onDiamondTest,'Đã mở chế độ thử.')}>Mở 100 màn để thử</button></section>}
- {tab==='JGKiD Piano Tiles'&&<PianoAdmin/>}
+ {tab==='Phím Đàn Nhà Thơm'&&<PianoAdmin/>}
+ {tab==='Đêm Diễn Của Thơm'&&<NoteHighwayAdmin/>}
  {tab==='Thơm Lấp Lánh'&&config&&<ThomDiamondAdmin value={config.thomDiamondCrops||{}} busy={busy} onSave={async next=>{setBusy(true);setError('');setNotice('');try{await saveGameSetting('thomDiamondCrops',next);await refresh();await onUpdated();setNotice('Đã lưu vùng hiển thị ảnh Thơm Lấp Lánh. Ảnh gốc vẫn được giữ nguyên.');}catch(e){setError(e.message);throw e;}finally{setBusy(false);}}}/>}
  {albumPanel&&config&&<GameAlbumEditor game={albumPanel.gameId} value={config[albumPanel.settingKey]} gallery={gallery} busy={busy} onChange={next=>setConfig(c=>({...c,[albumPanel.settingKey]:next}))} onSave={next=>run(()=>saveGameSetting(albumPanel.settingKey,next),albumPanel.success)}/>}
  {tab==='JGKiD UNO ASSETS'&&config&&<UnoAdminAssets value={config.unoAssets} gallery={gallery} busy={busy} onChange={value=>setConfig(c=>({...c,unoAssets:value}))} onSave={value=>run(()=>saveGameSetting('unoAssets',value),'Đã lưu bộ bài UNO')}/>}

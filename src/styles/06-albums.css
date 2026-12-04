@@ -287,7 +287,7 @@
 }
 
 .puzzle-level-copy b {
-  font-family: 'Space Grotesk';
+  font-family: var(--ds-font-heading);
   font-size: 14px;
 }
 
@@ -354,7 +354,7 @@
 }
 
 .puzzle-collection-heading h2 {
-  font-family: 'Space Grotesk';
+  font-family: var(--ds-font-heading);
   font-size: 25px;
   margin: 5px 0;
 }
@@ -518,7 +518,7 @@
   }
   .hero h1 {
     font-size: clamp(35px,9.2vw,46px);
-    letter-spacing: -2.4px;
+    letter-spacing: -1px;
     line-height: 1.02;
     margin: 12px 0 10px;
   }
@@ -765,7 +765,7 @@
 }
 
 .collection-achievement-heading h2 {
-  font-family: 'Space Grotesk',sans-serif;
+  font-family: var(--ds-font-heading);
   font-size: clamp(18px,2.5vw,24px);
   margin: 0;
   flex: 1;
@@ -826,8 +826,8 @@
   min-width: 0;
   margin: 0;
   font-size: clamp(42px,4.8vw,61px);
-  letter-spacing: -3px;
-  line-height: .99;
+  letter-spacing: -1.2px;
+  line-height: 1.04;
 }
 
 @media (max-width:850px) {
@@ -836,7 +836,7 @@
   }
   .hero-title-row h1 {
     font-size: clamp(38px,5.4vw,50px);
-    letter-spacing: -2.4px;
+    letter-spacing: -1px;
   }
 }
 
@@ -846,7 +846,7 @@
   }
   .hero-title-row h1 {
     font-size: clamp(29px,8.6vw,39px);
-    letter-spacing: -1.8px;
+    letter-spacing: -.7px;
     line-height: 1.04;
   }
 }
@@ -854,7 +854,7 @@
 @media (max-width:374px) {
   .hero-title-row h1 {
     font-size: clamp(27px,8.8vw,31px);
-    letter-spacing: -1.4px;
+    letter-spacing: -.5px;
   }
 }
 

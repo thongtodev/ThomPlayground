@@ -16,7 +16,8 @@ const GAME_DESCRIPTIONS={
  onet:'Quản lý bộ sưu tập ảnh; mỗi bàn chơi chọn ngẫu nhiên tối đa 24 ảnh',
  connect4:'Ảnh thẻ game và hai bộ quân Đỏ, Vàng',
  simon:'Bốn biểu cảm dùng cho bốn nút ghi nhớ',
- jigsaw:'Album ảnh riêng cho các màn ghép hình'
+ jigsaw:'Album ảnh riêng cho các màn ghép hình',
+ 'note-highway':'Tạo, kiểm tra, sửa và phát hành bản đồ nốt cho từng bài'
 };
 const SYSTEM_SECTIONS=[
  {id:'Thuật ngữ & đơn vị',icon:'edit',label:'Thuật ngữ & đơn vị',desc:'Đổi tên hiển thị và đơn vị tại một nơi, không sửa mã game',assets:false},

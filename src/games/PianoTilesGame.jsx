@@ -227,7 +227,7 @@ export default function PianoTilesGame({ onHome, saveRecord, onEvent, onResultRe
       segmentCompleted: r.completed,
       completed: 'piano',
       result: {
-        gameName: 'JGKiD Piano Tiles',
+        gameName: 'Phím Đàn Nhà Thơm',
         summary: game.song.title + ' · ' + entry.tier + ' ' + tierName(game.level) + ' · ' + r.accuracy.toFixed(1) + '%',
         gameId: 'piano',
         variant: ['verse', entry.id, entry.verse, entry.rev].join('/'),
@@ -286,7 +286,7 @@ export default function PianoTilesGame({ onHome, saveRecord, onEvent, onResultRe
           Trang chủ
         </button>
         <span className="eyebrow">PIANO TILES · THƠM PLAYGROUND</span>
-        <h1>JGKiD Piano Tiles</h1>
+        <h1>Phím Đàn Nhà Thơm</h1>
         {songs.length > 0 && <p>{songs.length} bài</p>}
       </header>
       {result ? (

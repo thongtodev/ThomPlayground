@@ -47,7 +47,8 @@ test('design token source precedes and preserves all feature CSS files', () => {
   const entry = read('styles.css');
   const names=[...entry.matchAll(/@import ['"]([^'"]+)['"]/g)].map(match=>match[1]);
   assert.equal(names[0],'./styles/00-design-tokens.css');
-  assert.equal(names.length,19);
+  assert.equal(names.length,20);
+  assert.equal(names.at(-1),'./styles/19-notebook.css');
   const tokens=read('styles/00-design-tokens.css');
   const base=read('styles/01-base.css');
   for (const token of ['--ds-ink','--ds-cream','--ds-action','--ds-focus','--ds-radius-card','--ds-overlay']) {

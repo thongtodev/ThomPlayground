@@ -56,11 +56,20 @@ export function resolveGameProps(definition, context) {
 class GameLoadBoundary extends React.Component {
  constructor(props){super(props);this.state={error:null};}
  static getDerivedStateFromError(error){return {error};}
- componentDidCatch(error){console.error('Không mở được game:',error);}
+ componentDidCatch(error){
+  console.error('Không mở được game:',error);
+  // React.lazy keeps a rejected import for good. Forget it once the error screen is up,
+  // so the next open imports again: one failed chunk (dev server restart, new deploy,
+  // flaky network) must not lock the game for the rest of the tab. Evicting here, not
+  // in the loader, avoids a re-render that would retry the import in a loop.
+  componentCache.delete(this.props.gameId);
+ }
  render(){
   if(this.state.error)return <main className="game-page" role="alert">
-   <h2>Không thể mở trò chơi</h2><p>Đã xảy ra lỗi khi tải trò chơi. Bạn có thể quay về trang chủ và thử lại.</p>
-   <button type="button" className="secondary-button" onClick={this.props.onHome}>Về trang chủ</button>
+   <h2>Không thể mở trò chơi</h2><p>Đã xảy ra lỗi khi tải trò chơi. Bạn có thể tải lại trang hoặc quay về trang chủ và thử lại.</p>
+   {import.meta.env.DEV&&<pre className="game-load-error">{String(this.state.error?.stack||this.state.error?.message||this.state.error)}</pre>}
+   <div className="below-controls"><button type="button" className="primary-button" onClick={()=>window.location.reload()}>Tải lại trang</button>
+   <button type="button" className="secondary-button" onClick={this.props.onHome}>Về trang chủ</button></div>
   </main>;
   return this.props.children;
  }
@@ -76,7 +85,7 @@ export default function GameHost({gameId, runKey, context}) {
  if (!definition) return <main className="home-page">Trò chơi không tồn tại.</main>;
  // The boundary resets on a different game/run, without affecting game state persistence.
  const instanceKey = createGameInstanceKey(gameId, runKey, context);
- return <GameLoadBoundary key={instanceKey} onHome={context.onHome}>
+ return <GameLoadBoundary key={instanceKey} gameId={definition.id} onHome={context.onHome}>
   <Suspense fallback={<main className="game-page" role="status">Đang mở {definition.name}…</main>}>
    <LoadedGame definition={definition} instanceKey={instanceKey} context={context}/>
   </Suspense>

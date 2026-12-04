@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 
 const read = file => readFileSync(new URL('../src/' + file, import.meta.url), 'utf8');
-const games = ['MinesGame', 'MoleGame', 'TicGame', 'ReactionGame', 'PuzzleGame', 'OnetGame', 'ConnectFourGame', 'SimonSaysGame', 'JigsawGame', 'MinerGame', 'UnoGame', 'ThomDiamondGame', 'PianoTilesGame'];
+const games = ['MinesGame', 'MoleGame', 'TicGame', 'ReactionGame', 'PuzzleGame', 'OnetGame', 'ConnectFourGame', 'SimonSaysGame', 'JigsawGame', 'MinerGame', 'UnoGame', 'ThomDiamondGame', 'PianoTilesGame', 'NoteHighwayGame'];
 
-test('all thirteen games have a single registry entry and independent module', async () => {
+test('all fourteen games have a single registry entry and independent module', async () => {
   const {GAMES}=await import('../src/games/catalog.js');
   const {validateGameRegistry}=await import('../src/core/game-registry/registry.js');
   const app=read('App.jsx'), host=read('core/game-registry/GameHost.jsx');
@@ -26,7 +26,7 @@ test('all thirteen games have a single registry entry and independent module', a
 test('stylesheet entry imports only existing files in a deliberate order', () => {
   const source = read('styles.css');
   const imports = [...source.matchAll(/@import ['"]([^'"]+)['"]/g)];
-  assert.equal(imports.length, 19);
+  assert.equal(imports.length, 20);
   assert.equal(imports[0][1], './styles/00-design-tokens.css');
   imports.forEach(([, file], index) => {
     assert.ok(existsSync(new URL('../src/' + file, import.meta.url)));

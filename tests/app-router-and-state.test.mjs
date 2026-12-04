@@ -9,7 +9,7 @@ const loc=value=>new URL(value,'https://playground.example');
 const source=path=>readFileSync(new URL(`../src/${path}`,import.meta.url),'utf8');
 
 test('all registered games have a single direct URL and correctly reload without saved selection',()=>{
- assert.equal(GAMES.length,13);
+ assert.equal(GAMES.length,14);
  for(const game of GAMES){
   assert.equal(gamePath(game.id),`/games/${encodeURIComponent(game.id)}`);
   assert.deepEqual(parseLocation(loc(gamePath(game.id))),{route:'home',selected:game.id,albumTarget:''});

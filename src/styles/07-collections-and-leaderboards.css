@@ -32,7 +32,7 @@
 .admin-gallery-group h3,.puzzle-album-group h4 {
   margin: 0 0 11px;
   color: #f5d98f;
-  font-family: 'Space Grotesk',sans-serif;
+  font-family: var(--ds-font-heading);
   font-size: 15px;
 }
 
@@ -100,9 +100,9 @@
 }
 
 .achievement-page-heading h1 {
-  font-family: 'Space Grotesk',sans-serif;
+  font-family: var(--ds-font-heading);
   font-size: clamp(30px,5vw,46px);
-  letter-spacing: -1.6px;
+  letter-spacing: -.6px;
   margin: 7px 0;
 }
 
@@ -124,7 +124,7 @@
 }
 
 .achievement-total strong {
-  font-family: 'Space Grotesk';
+  font-family: var(--ds-font-heading);
   font-size: 25px;
   color: #f5d47f;
 }
@@ -264,7 +264,7 @@
 }
 
 .achievement-card h3 {
-  font-family: 'Space Grotesk',sans-serif;
+  font-family: var(--ds-font-heading);
   font-size: 15px;
   line-height: 1.25;
   margin: 0 0 5px;
@@ -314,11 +314,11 @@
 }
 
 .leaderboard-page-heading h1 {
-  font-family: 'Space Grotesk',sans-serif;
+  font-family: var(--ds-font-heading);
   font-size: clamp(30px,5vw,46px);
   margin: 8px 0;
   color: #fff;
-  letter-spacing: -1.5px;
+  letter-spacing: -.6px;
 }
 
 .leaderboard-page-heading p {
@@ -382,7 +382,7 @@
 }
 
 .leaderboard-page-subhead h2 {
-  font-family: 'Space Grotesk';
+  font-family: var(--ds-font-heading);
   font-size: 22px;
   margin: 3px 0;
 }
@@ -660,7 +660,7 @@
 }
 
 .leaderboard-board-heading b {
-  font-family: 'Space Grotesk';
+  font-family: var(--ds-font-heading);
   font-size: 15px;
   color: #46344e;
 }
@@ -839,7 +839,7 @@
 .puzzle-game-collection-modal h2 {
   margin: 5px 0;
   color: #f8f1fa;
-  font-family: 'Space Grotesk',sans-serif;
+  font-family: var(--ds-font-heading);
 }
 
 .puzzle-collection-modal-subtitle {
@@ -878,7 +878,7 @@
 }
 
 .personal-records-heading h2 {
-  font-family: 'Space Grotesk',sans-serif;
+  font-family: var(--ds-font-heading);
   font-size: 21px;
   margin: 4px 0;
 }

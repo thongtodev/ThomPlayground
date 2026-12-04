@@ -148,7 +148,7 @@
 }
 
 .admin-heading h1 {
-  font-family: 'Space Grotesk',sans-serif;
+  font-family: var(--ds-font-heading);
   font-size: clamp(28px,5vw,45px);
   margin: 8px 0;
   color: #fff;
@@ -343,7 +343,7 @@
 
 .admin-preview-copy h2 {
   font-size: 24px;
-  font-family: 'Space Grotesk';
+  font-family: var(--ds-font-heading);
   color: #fff;
   margin: 8px 0;
 }
@@ -374,7 +374,7 @@
 
 .admin-library-heading h2 {
   color: #fff;
-  font-family: 'Space Grotesk';
+  font-family: var(--ds-font-heading);
   font-size: 21px;
   margin: 0 0 4px;
 }
@@ -518,7 +518,7 @@
 }
 
 .admin-login h1 {
-  font-family: 'Space Grotesk';
+  font-family: var(--ds-font-heading);
   font-size: 32px;
   margin: 8px 0;
   color: #fff;

@@ -13,7 +13,8 @@ const GAMES = [
   { id:'miner', galleryCategory:true, entry:'MinerGame', nextLevel:true, resultDelayMs:900, bindings:{album:{from:'album',key:'minerAlbum'}}, icon:'slipper', name:'Đào Dép Đi!', en:'GOLD MINER', desc:'Canh móc thật khéo, kéo dép lên và né những tảng đá nặng. Chinh phục 10 màn cùng chú Thơm nhé!', level:'Khéo léo', time:'1–2 phút', color:'yellow' },
   {id:'uno', entry:'UnoGame', bindings:{assets:{from:'config',key:'unoAssets'}},icon:'layers',name:'JGKiD UNO',en:'ONLINE CARD GAME',desc:'Rủ 2–4 người bạn vào phòng riêng, đổi màu và hô UNO cùng bộ bài Thơm!',level:'Online',time:'5–20 phút',color:'pink'},
   { id:'thom-diamond', entry:'ThomDiamondGame', cardImageFallback:'/thom-kim-cuong/tiles/tkc_01.webp', practiceMode:true, bindings:{adminCrops:{from:'config',key:'thomDiamondCrops'}}, icon:'gem', name:'Thơm Lấp Lánh', en:'THƠM LẤP LÁNH · MATCH-3', desc:'Đổi chỗ những khuôn mặt quen thuộc, ghép thành bộ ba và chinh phục 100 màn chơi cùng chú Thơm nhé!', level:'Giải đố', time:'Không giới hạn', color:'mint' },
-  {id:'piano',entry:'PianoTilesGame',icon:'music',name:'JGKiD Piano Tiles',en:'PIANO TILES',desc:'Chú Thơm hát tới câu nào, chạm phím đen theo câu đó! Giữ đủ 5 trái tim và gom 3 sao cùng nhạc JGKiD nhé!',level:'Âm nhạc',time:'2–6 phút',color:'mint'},
+  {id:'piano',entry:'PianoTilesGame',icon:'music',name:'Phím Đàn Nhà Thơm',en:'PIANO TILES',desc:'Chú Thơm hát câu nào, bạn đệm đàn câu đó! Chạm phím đen thật đúng nhịp, giữ đủ 5 trái tim và gom 3 sao nhé!',level:'Âm nhạc',time:'2–6 phút',color:'mint'},
+  {id:'note-highway',entry:'NoteHighwayGame',icon:'music',name:'Đêm Diễn Của Thơm',en:'NOTE HIGHWAY · RHYTHM',desc:'Đèn sân khấu bật rồi, chú Thơm cần bạn giữ nhịp cho cả bài! Chạm, giữ, lướt theo từng phím bay tới và cùng chú săn hạng S nhé!',level:'Âm nhạc',time:'3–6 phút',color:'lavender'},
 ];
 
 export { GAMES };

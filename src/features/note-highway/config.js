@@ -1,0 +1,36 @@
+// Note Highway: one place for the values other modules and the SQL mirror.
+// Scoring and judgement come from the Piano Tiles engine (features/piano/engine.js),
+// unchanged: Perfect ≤ 33% of the window, Good ≤ 66%, Bad ≤ 100% (hitWindowMs 150),
+// Perfect 100, Good 70, Bad 10, Miss 0, Wrong −25; Bad, Miss and Wrong break the combo.
+import { POINTS, WRONG_PENALTY } from '../piano/engine.js';
+
+export { POINTS, WRONG_PENALTY };
+export const GAME_ID = 'note-highway';
+export const GAME_TYPE = 'note_highway';
+export const NH_SCHEMA_VERSION = 1;
+export const NH_GENERATOR_VERSION = 'nh-1.0.0';
+export const LANES = 4;
+export const HIT_WINDOW_MS = 150;
+/** Time a note travels from the far end of the highway to the judgement line. */
+export const APPROACH_RANGE = [1400, 3200];
+export const DEFAULT_APPROACH_MS = 2000;
+/** Notes in any 1 s / 2 s window (a chord counts once): mobile-playable ceilings. */
+export const DENSITY = { per1s: 7, per2s: 12 };
+export const CHORD_MAX = 3;
+
+/**
+ * Rank from the share of the maximum score (score / maxScore, %). Highest first.
+ * Mirrored in migrations/1.71.0-note-highway.sql (note_highway_rank); change both together.
+ */
+export const RANKS = Object.freeze([
+  { rank: 'S', min: 95 },
+  { rank: 'A', min: 85 },
+  { rank: 'B', min: 70 },
+  { rank: 'C', min: 0 },
+]);
+export const rankFor = (percent) => (RANKS.find((r) => percent >= r.min) || RANKS.at(-1)).rank;
+
+/** Version of the local result history entries (bump when scoring changes). */
+export const RULES = 1;
+export const HISTORY_KEY = 'thom-note-highway-history-v1';
+export const SETTINGS_KEY = 'thom-note-highway-settings-v1';

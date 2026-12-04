@@ -20,6 +20,7 @@ export const GAME_EVENT_DEFINITIONS = Object.freeze({
  jigsaw_level_win:{gameId:'jigsaw',required:['imageId'],resultMode:'deferred'},
  thom_diamond_level_win:{gameId:'thom-diamond',required:['level','levelCount'],resultMode:'deferred'},
  piano_finish:{gameId:"piano",resultMode:"deferred",required:["songId","score","accuracy","maxCombo"]},
+ note_highway_finish:{gameId:"note-highway",resultMode:"deferred",required:["songId","score","accuracy","maxCombo"]},
  uno_win:{gameId:'uno'},
 });
 const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);

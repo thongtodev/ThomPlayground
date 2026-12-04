@@ -71,7 +71,8 @@
     "connect4": "Số thử thách thắng chú Thơm, sau đó xét chuỗi thắng dài nhất.",
     "mines": "Số mức đã thắng, sau đó xét tổng thời gian kỷ lục ngắn nhất.",
     "reaction": "Số chế độ hợp lệ, sau đó xét trung bình các kỷ lục nhanh nhất.",
-    "piano": "Cộng kỷ lục dép của từng Verse đã chơi xong."
+    "piano": "Cộng kỷ lục dép của từng Verse đã chơi xong.",
+    "note-highway": "Cộng kỷ lục dép của từng bài đã chơi trọn trên bản đồ đang phát hành."
   },
   "games": {
     "mines": {
@@ -157,6 +158,13 @@
       "hasScores": true
     },
     "piano": {
+      "rankingUnit": "dep",
+      "resultUnits": {
+        "score": "dep"
+      },
+      "hasScores": true
+    },
+    "note-highway": {
       "rankingUnit": "dep",
       "resultUnits": {
         "score": "dep"

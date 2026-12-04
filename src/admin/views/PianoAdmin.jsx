@@ -116,7 +116,7 @@ export default function PianoAdmin() {
   const counts = Object.fromEntries(Object.entries(FILTERS).map(([k, [, f]]) => [k, songs.filter(f).length]));
   return (
     <section className="admin-feature-section piano-admin">
-      <h2>JGKiD Piano Tiles · Thư viện nhạc</h2>
+      <h2>Phím Đàn Nhà Thơm · Thư viện nhạc</h2>
       <p className="piano-hint">
         <b>{admin.label}</b> · {songs.length} bài · {counts.visible} đang hiện · {counts.review} cần rà soát · {counts.draft} bản nháp
       </p>

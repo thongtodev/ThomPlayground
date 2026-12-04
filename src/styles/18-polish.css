@@ -60,3 +60,52 @@
 .leaderboard-result-card .secondary-button{background:#fff;color:#5b3d6b;border-color:#e2d3e3}
 .leaderboard-result-card .secondary-button:hover{background:#f6edf5}
 .leaderboard-result-card .secondary-button:active{transform:translateY(1px)}
+
+/* Home game shelf · "Thơm's Playroom": each card is a pastel toy on a hard shadow in a
+   deeper shade of its own colour; the game picture is a tilted sticker beside the name.
+   Hover lifts the card off its shadow, a press sinks it in. Two columns on phones. */
+.game-grid{gap:18px}
+.game-card{--card-shade:#d98d7e;min-height:0;padding:18px 20px 16px;gap:14px;box-shadow:4px 6px 0 var(--card-shade);transition:transform .18s cubic-bezier(.3,1.4,.5,1),box-shadow .18s cubic-bezier(.3,1.4,.5,1)}
+.game-card.peach{--card-shade:#d98d7e}
+.game-card.yellow{--card-shade:#c9a53f}
+.game-card.lavender{--card-shade:#9a86d4}
+.game-card.mint{--card-shade:#77b298}
+.game-card.blue{--card-shade:#7ea2cc}
+.game-card.pink{--card-shade:#c98aa6}
+.game-card-head{display:flex;align-items:center;gap:16px}
+.game-card .game-icon{width:92px;height:92px;min-width:92px;min-height:92px;margin:0;flex:0 0 auto;transform:rotate(-4deg);transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.game-card:nth-child(even) .game-icon{transform:rotate(3deg)}
+.game-card .game-icon img{width:100%;height:100%;aspect-ratio:1;object-fit:cover;border:4px solid #fffaf3;border-radius:16px;background:#f8e8d7;box-shadow:3px 4px 0 #20172a33}
+.game-card-title{min-width:0}
+.game-card h3{font-size:23px;line-height:1.08;margin:0 0 6px;text-wrap:balance}
+.game-card .game-en{display:block;font-size:10px;font-weight:800;letter-spacing:1.2px;line-height:1.35;color:#5a4a56;opacity:1}
+.game-card-info{display:flex;flex-direction:column;flex:1;margin-top:0}
+.game-card p{font-size:13px;line-height:1.55;color:#403646;max-width:34ch;margin:0 0 14px}
+.game-card .card-meta{margin-top:auto;font-size:11px;font-weight:800;color:#4b3e49;align-items:center;gap:8px}
+.game-card .card-meta span{display:inline-flex;align-items:center}
+@media (hover:hover){
+ .game-card:hover{transform:translate(-2px,-4px);box-shadow:6px 10px 0 var(--card-shade)}
+ .game-card:hover .game-icon,.game-card:nth-child(even):hover .game-icon{transform:rotate(0) scale(1.05)}
+}
+.game-card:active,.game-card:hover:active{transform:translate(3px,5px);box-shadow:1px 1px 0 var(--card-shade);transition-duration:.07s}
+.game-card:focus-visible{outline:3px solid var(--ds-focus);outline-offset:4px}
+@media (hover:none){.game-card:hover{transform:none;box-shadow:4px 6px 0 var(--card-shade)}}
+@media (max-width:850px){.game-grid{gap:16px}}
+@media (max-width:600px){
+ .game-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
+ .game-card{min-height:0;padding:12px 12px 11px;gap:10px;border-radius:17px;box-shadow:3px 5px 0 var(--card-shade)}
+ .game-card-head{flex-direction:column;align-items:flex-start;gap:10px}
+ .game-card .game-icon{width:64px;height:64px;min-width:64px;min-height:64px}
+ .game-card .game-icon img{border-width:3px;border-radius:13px}
+ .game-card h3{font-size:17px;letter-spacing:0;margin-bottom:4px}
+ .game-card .game-en{font-size:9.5px;letter-spacing:.8px}
+ .game-card p{display:none}
+ .game-card .card-meta{flex-wrap:wrap;row-gap:3px;padding-top:8px;font-size:10.5px}
+ @media (hover:none){.game-card:hover{box-shadow:3px 5px 0 var(--card-shade)}}
+}
+@media (prefers-reduced-motion:reduce){
+ .game-card,.game-card .game-icon{transition:none}
+ .game-card:hover,.game-card:active,.game-card:hover:active{transform:none}
+ .game-card:hover .game-icon{transform:rotate(-4deg)}
+ .game-card:nth-child(even):hover .game-icon{transform:rotate(3deg)}
+}

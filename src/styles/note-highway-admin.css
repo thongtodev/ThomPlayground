@@ -1,0 +1,274 @@
+/* Admin · Note Highway charts. Uses the admin console tokens (.adm --a-*). */
+.nha {
+  display: grid;
+  gap: 14px;
+  color: var(--a-text, inherit);
+}
+.nha-head h2 {
+  margin: 0 0 4px;
+  font-size: 20px;
+}
+.nha-head p,
+.nha-song-head p {
+  margin: 0;
+  color: var(--a-muted, #888);
+  max-width: 70ch;
+}
+.nha-msg {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--a-r, 12px);
+  background: var(--a-accent-soft, rgba(243, 211, 125, 0.12));
+  color: var(--a-text, inherit);
+}
+.nha-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.nha-layout {
+  display: grid;
+  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.nha-songs {
+  position: sticky;
+  top: 12px;
+  display: grid;
+  gap: 8px;
+  max-height: calc(100vh - 40px);
+  min-height: 0;
+}
+.nha-songs input,
+.nha-tools input,
+.nha-table input,
+.nha-table select {
+  box-sizing: border-box;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--a-line-strong, #ccc);
+  border-radius: 8px;
+  background: var(--a-field, #fff);
+  color: var(--a-text, inherit);
+  font: inherit;
+}
+.nha-songs input {
+  width: 100%;
+}
+.nha-songs ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--a-line, #ddd);
+  border-radius: var(--a-r, 12px);
+}
+.nha-songs li + li {
+  border-top: 1px solid var(--a-line, #ddd);
+}
+.nha-songs button {
+  width: 100%;
+  display: grid;
+  gap: 1px;
+  padding: 9px 12px;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.nha-songs button:hover,
+.nha-songs button[aria-current] {
+  background: var(--a-raised, #f4f4f4);
+}
+.nha-songs button[aria-current] strong {
+  color: var(--a-accent, inherit);
+}
+.nha-songs small {
+  color: var(--a-faint, #999);
+}
+.nha-empty {
+  padding: 12px;
+  color: var(--a-muted, #888);
+}
+.nha-main {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.nha-song-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.nha-song-head h3 {
+  margin: 0;
+  font-size: 18px;
+}
+.nha-song-head audio {
+  width: min(100%, 360px);
+}
+.nha-dirty {
+  color: var(--a-accent, #b8860b);
+}
+.nha-actions,
+.nha-tools,
+.nha-shift,
+.nha-version-actions,
+.nha-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.nha-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.nha-check {
+  padding: 10px 14px;
+  border-radius: var(--a-r, 12px);
+  border: 1px solid var(--a-line, #ddd);
+}
+.nha-check.ok {
+  background: var(--a-ok-soft, rgba(134, 217, 174, 0.12));
+}
+.nha-check.ok strong {
+  color: var(--a-ok, green);
+}
+.nha-check.bad {
+  background: var(--a-danger-soft, rgba(240, 138, 138, 0.12));
+}
+.nha-check.bad strong {
+  color: var(--a-danger, crimson);
+}
+.nha-check ul {
+  margin: 6px 0;
+  padding-left: 18px;
+}
+.nha-check p {
+  margin: 6px 0 0;
+  color: var(--a-muted, #888);
+}
+.nha-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+.nha-stats div {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--a-surface, #f7f7f7);
+  border: 1px solid var(--a-line, #ddd);
+}
+.nha-stats dt {
+  color: var(--a-muted, #888);
+  font-size: 12px;
+}
+.nha-stats dd {
+  margin: 2px 0 0;
+  font-size: 17px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.nha-tools label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.nha-tools input {
+  width: 96px;
+}
+.nha-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--a-line, #ddd);
+  border-radius: var(--a-r, 12px);
+}
+.nha-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.nha-table th,
+.nha-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--a-line, #ddd);
+  text-align: left;
+  white-space: nowrap;
+}
+.nha-table th {
+  color: var(--a-muted, #888);
+  font-size: 12px;
+  font-weight: 600;
+}
+.nha-table td input {
+  width: 96px;
+}
+.nha-table td small {
+  margin-left: 6px;
+  color: var(--a-faint, #999);
+}
+.nha-seek,
+.nha-remove {
+  min-width: 32px;
+  min-height: 32px;
+  border: 1px solid var(--a-line-strong, #ccc);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.nha-remove:hover {
+  border-color: var(--a-danger, crimson);
+  color: var(--a-danger, crimson);
+}
+.nha-pager {
+  justify-content: center;
+  padding: 8px;
+}
+.nha-versions h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+.nha-versions ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.nha-versions li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--a-line, #ddd);
+}
+.nha-versions li.is-published {
+  border-color: var(--a-ok, green);
+  background: var(--a-ok-soft, rgba(134, 217, 174, 0.12));
+}
+.nha-versions small {
+  color: var(--a-faint, #999);
+}
+@media (max-width: 860px) {
+  .nha-layout {
+    grid-template-columns: 1fr;
+  }
+  .nha-songs {
+    position: static;
+    max-height: 280px;
+  }
+}

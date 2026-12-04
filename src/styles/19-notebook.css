@@ -1,0 +1,3014 @@
+/* 19 · World "Sổ ô ly của fan" (see .impeccable/surfaces/home.md).
+   Scope: every route except Admin (.app-shell.nb-world).
+   Light paper by day; with the lamp off (html[data-theme="dark"], set by src/theme.js:
+   auto follows the device, or the reader picks Sáng / Tối) the sheet is dark, while the
+   active sheet (intro, result note, UNO lobby) stays lit. */
+
+:root,
+.game-intro .intro-card,
+.result-card {
+  --nb-font-hand: 'Playpen Sans', 'Be Vietnam Pro', cursive;
+  --nb-font-print: 'Be Vietnam Pro', 'DM Sans', sans-serif;
+  --nb-paper: #fafaf6;
+  --nb-line: rgba(108, 116, 214, .12);
+  --nb-line-strong: rgba(108, 116, 214, .28);
+  --nb-margin: #ea8fab;
+  --nb-ink: #3a2f96;
+  --nb-text: #29243d;
+  --nb-text-soft: #5c5777;
+  --nb-rule: rgba(58, 47, 150, .3);
+  --nb-tape: rgba(255, 244, 190, .78);
+  --nb-tape-edge: rgba(150, 130, 60, .18);
+  --nb-hl-alpha: 85%;
+  --nb-sticker-edge: #ffffff;
+  --nb-shadow: rgba(40, 32, 90, .24);
+  --nb-action: #3a2f96;
+  --nb-action-hover: #2b2279;
+  --nb-action-text: #fafaf6;
+  --nb-focus: #3a2f96;
+  --nb-hover-wash: rgba(255, 228, 92, .42);
+  --nb-hl-yellow: #ffe45c;
+  --nb-hl-pink: #ff9ec7;
+  --nb-hl-green: #a6ec8a;
+  --nb-hl-blue: #8fd0ff;
+  --nb-hl-orange: #ffb877;
+  --nb-hl-lilac: #cdb0ff;
+  color-scheme: light;
+}
+
+:root {
+  --nb-margin-x: max(12px, calc((100vw - 1240px) / 2 + 12px));
+}
+
+:root[data-theme="dark"] {
+  --nb-paper: #16213f;
+  --nb-line: rgba(160, 180, 255, .07);
+  --nb-line-strong: rgba(160, 180, 255, .17);
+  --nb-margin: rgba(234, 143, 171, .42);
+  --nb-ink: #cbc2ff;
+  --nb-text: #ece9f6;
+  --nb-text-soft: #b0b8dc;
+  --nb-rule: rgba(203, 194, 255, .3);
+  --nb-tape: rgba(255, 244, 190, .3);
+  --nb-tape-edge: rgba(255, 244, 190, .12);
+  --nb-hl-alpha: 40%;
+  --nb-sticker-edge: #f1eff8;
+  --nb-shadow: rgba(0, 0, 0, .5);
+  --nb-action: #cbc2ff;
+  --nb-action-hover: #ddd7ff;
+  --nb-action-text: #16213f;
+  --nb-focus: #ffe45c;
+  --nb-hover-wash: rgba(255, 228, 92, .14);
+  color-scheme: dark;
+}
+
+/* ---------- The sheet ---------- */
+
+.app-shell.nb-world {
+  background-color: var(--nb-paper);
+  background-image:
+    linear-gradient(90deg,
+      transparent calc(var(--nb-margin-x) - 1px),
+      var(--nb-margin) calc(var(--nb-margin-x) - 1px) calc(var(--nb-margin-x) + 1px),
+      transparent calc(var(--nb-margin-x) + 1px) calc(var(--nb-margin-x) + 4px),
+      var(--nb-margin) calc(var(--nb-margin-x) + 4px) calc(var(--nb-margin-x) + 5px),
+      transparent calc(var(--nb-margin-x) + 5px)),
+    repeating-linear-gradient(0deg, var(--nb-line-strong) 0 1px, transparent 1px 28px),
+    repeating-linear-gradient(90deg, var(--nb-line-strong) 0 1px, transparent 1px 28px),
+    repeating-linear-gradient(0deg, var(--nb-line) 0 1px, transparent 1px 7px);
+  color: var(--nb-text);
+  font-family: var(--nb-font-print);
+}
+
+.app-shell.nb-world ::selection {
+  background: color-mix(in srgb, var(--nb-hl-yellow) var(--nb-hl-alpha), transparent);
+  color: var(--nb-text);
+}
+
+/* ---------- Top bar: the notebook's header band ---------- */
+
+.app-shell.nb-world .topbar {
+  max-width: none;
+  padding-inline: max(28px, calc((100vw - 1240px) / 2 + 28px));
+  background: var(--nb-paper);
+  border-bottom: 2px solid var(--nb-rule);
+}
+
+.app-shell.nb-world .brand {
+  color: var(--nb-ink);
+}
+
+.app-shell.nb-world .brand b {
+  font-family: var(--nb-font-hand);
+  font-weight: 700;
+  font-size: 21px;
+  letter-spacing: .02em;
+}
+
+.app-shell.nb-world .brand small {
+  color: var(--nb-text-soft);
+  font-family: var(--nb-font-print);
+  font-weight: 600;
+}
+
+.app-shell.nb-world .brand-mark {
+  background: var(--nb-sticker-edge);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--nb-sticker-edge), 1px 3px 5px var(--nb-shadow);
+  transform: rotate(-6deg);
+  overflow: hidden;
+}
+
+.app-shell.nb-world .nav-home {
+  color: var(--nb-text);
+  font-family: var(--nb-font-print);
+  font-weight: 600;
+  border-radius: 8px;
+}
+
+.app-shell.nb-world .nav-home:hover {
+  background: var(--nb-hover-wash);
+}
+
+.app-shell.nb-world .icon-button {
+  background: transparent;
+  border: 1.5px solid var(--nb-rule);
+  color: var(--nb-ink);
+}
+
+.app-shell.nb-world .icon-button.active {
+  background: color-mix(in srgb, var(--nb-hl-yellow) var(--nb-hl-alpha), transparent);
+  border-color: transparent;
+  color: var(--nb-text);
+}
+
+.app-shell.nb-world :is(button, a, select, input):focus-visible {
+  outline: 2.5px dashed var(--nb-focus);
+  outline-offset: 3px;
+}
+
+/* ---------- Home: hero written on the page ---------- */
+
+.home-page {
+  color: var(--nb-text);
+}
+
+.home-page .hero {
+  background: none;
+  border-radius: 0;
+  min-height: 0;
+  overflow: visible;
+  padding: 44px 0 28px;
+  color: var(--nb-text);
+}
+
+.home-page .hero h1 {
+  font-family: var(--nb-font-hand);
+  font-weight: 700;
+  font-size: clamp(44px, 6.4vw, 86px);
+  line-height: 1.1;
+  letter-spacing: -.01em;
+  color: var(--nb-ink);
+  margin: 0 0 20px;
+}
+
+.home-page .hero h1 em {
+  color: inherit;
+  padding: 0 .1em;
+  margin-left: -.1em;
+  background: linear-gradient(transparent 50%,
+    color-mix(in srgb, var(--nb-hl-pink) var(--nb-hl-alpha), transparent) 50% 92%,
+    transparent 92%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.home-page .hero-copy > p {
+  font-size: 16px;
+  line-height: 28px;
+  color: var(--nb-text);
+  max-width: 30em;
+  margin-bottom: 26px;
+}
+
+.home-page .hero-foot {
+  color: var(--nb-text-soft);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.home-page .hero-image {
+  position: relative;
+}
+
+.home-page .hero-image img {
+  transform: rotate(4deg);
+  filter:
+    drop-shadow(3px 0 0 var(--nb-sticker-edge))
+    drop-shadow(-3px 0 0 var(--nb-sticker-edge))
+    drop-shadow(0 3px 0 var(--nb-sticker-edge))
+    drop-shadow(0 -3px 0 var(--nb-sticker-edge))
+    drop-shadow(2px 6px 7px var(--nb-shadow));
+}
+
+.home-page .hero-image::before,
+.game-intro .intro-card::before,
+.result-card::before {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  width: 104px;
+  height: 26px;
+  background: var(--nb-tape);
+  border-left: 1px dashed var(--nb-tape-edge);
+  border-right: 1px dashed var(--nb-tape-edge);
+  box-shadow: 0 1px 2px rgba(40, 32, 90, .08);
+  pointer-events: none;
+}
+
+.home-page .hero-image::before {
+  top: 2%;
+  left: 50%;
+  transform: translateX(-50%) rotate(-7deg);
+}
+
+/* ---------- Buttons on the sheet ---------- */
+
+:is(.home-page, .game-intro .intro-card, .result-card) .primary-button {
+  background: var(--nb-action);
+  color: var(--nb-action-text);
+  font-family: var(--nb-font-print);
+  font-weight: 700;
+  font-size: 15px;
+  min-height: 50px;
+  padding: 0 24px;
+  border-radius: 16px 20px 14px 22px / 20px 14px 22px 16px;
+  box-shadow: 0 5px 12px -5px var(--nb-shadow);
+  transition: transform .15s ease-out, background-color .15s ease-out;
+}
+
+:is(.home-page, .game-intro .intro-card, .result-card) .primary-button:hover:not(:disabled) {
+  background: var(--nb-action-hover);
+  transform: translateY(-1px) rotate(-1deg);
+}
+
+:is(.home-page, .game-intro .intro-card, .result-card) .primary-button:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+:is(.home-page, .result-card) .secondary-button {
+  background: transparent;
+  color: var(--nb-ink);
+  border: 1.5px solid var(--nb-rule);
+  font-family: var(--nb-font-print);
+  font-weight: 700;
+}
+
+:is(.home-page, .result-card) .secondary-button:hover {
+  background: var(--nb-hover-wash);
+}
+
+/* ---------- Mục lục: the game list ---------- */
+
+.home-page .section-heading {
+  margin: 36px 0 14px;
+  align-items: baseline;
+}
+
+.home-page .section-heading h2 {
+  font-family: var(--nb-font-hand);
+  font-weight: 700;
+  font-size: clamp(30px, 3.6vw, 40px);
+  letter-spacing: 0;
+  color: var(--nb-ink);
+  margin: 0;
+}
+
+.home-page .section-count {
+  color: var(--nb-text-soft);
+  font-family: var(--nb-font-print);
+  font-size: 12px;
+  letter-spacing: .08em;
+}
+
+.home-page .section-count b {
+  color: var(--nb-ink);
+}
+
+.home-page .game-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(32px, 5vw, 72px);
+  row-gap: 4px;
+}
+
+.home-page .game-card {
+  --hl: var(--nb-hl-yellow);
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  grid-template-areas:
+    "pic name meta"
+    "pic genre meta"
+    "pic desc desc";
+  column-gap: 16px;
+  row-gap: 2px;
+  align-items: start;
+  min-height: 0;
+  padding: 14px 4px 16px 0;
+  border-radius: 10px;
+  background: none;
+  box-shadow: none;
+  color: var(--nb-text);
+  overflow: visible;
+  transform: none;
+  transition: transform .15s ease-out;
+}
+
+.home-page .game-card.peach { --hl: var(--nb-hl-orange); }
+.home-page .game-card.yellow { --hl: var(--nb-hl-yellow); }
+.home-page .game-card.lavender { --hl: var(--nb-hl-lilac); }
+.home-page .game-card.mint { --hl: var(--nb-hl-green); }
+.home-page .game-card.blue { --hl: var(--nb-hl-blue); }
+.home-page .game-card.pink { --hl: var(--nb-hl-pink); }
+
+.home-page :is(.game-card-head, .game-card-title, .game-card-info) {
+  display: contents;
+}
+
+.home-page .game-card .game-icon {
+  grid-area: pic;
+  width: 64px;
+  height: 64px;
+  min-width: 64px;
+  min-height: 64px;
+  margin: 2px 0 0;
+  transform: rotate(-5deg);
+  transition: transform .25s cubic-bezier(.2, .8, .2, 1);
+}
+
+.home-page .game-card:nth-child(even) .game-icon {
+  transform: rotate(4deg);
+}
+
+.home-page .game-card .game-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 3px solid var(--nb-sticker-edge);
+  border-radius: 10px;
+  background: var(--nb-sticker-edge);
+  box-shadow: 1px 3px 5px var(--nb-shadow);
+}
+
+.home-page .game-card h3 {
+  grid-area: name;
+  display: flex;
+  align-items: baseline;
+  margin: 0;
+  font-family: var(--nb-font-hand);
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 1.3;
+  letter-spacing: 0;
+  color: var(--nb-ink);
+  text-wrap: balance;
+}
+
+.home-page .game-card h3::after {
+  content: '';
+  flex: 1 1 24px;
+  min-width: 24px;
+  margin: 0 2px 0 10px;
+  border-bottom: 2px dotted var(--nb-rule);
+  transform: translateY(-.3em);
+}
+
+.home-page .game-name {
+  padding: 0 .12em;
+  margin: 0 -.12em;
+  background-image: linear-gradient(
+    color-mix(in srgb, var(--hl) var(--nb-hl-alpha), transparent),
+    color-mix(in srgb, var(--hl) var(--nb-hl-alpha), transparent));
+  background-repeat: no-repeat;
+  background-position: 0 90%;
+  background-size: 100% .34em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-size .3s cubic-bezier(.2, .8, .2, 1);
+}
+
+.home-page .game-card .game-en {
+  grid-area: genre;
+  font-family: var(--nb-font-print);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  color: var(--nb-text-soft);
+}
+
+.home-page .game-card p {
+  grid-area: desc;
+  max-width: 46ch;
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--nb-text-soft);
+}
+
+.home-page .game-card .card-meta {
+  grid-area: meta;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  margin: 0;
+  padding: 6px 0 0;
+  border: 0;
+  font-family: var(--nb-font-print);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--nb-text-soft);
+  white-space: nowrap;
+}
+
+.home-page .game-card .card-meta span:last-child {
+  order: -1;
+  color: var(--nb-text);
+}
+
+.home-page .game-card:hover,
+.home-page .game-card:hover:active {
+  box-shadow: none;
+}
+
+@media (hover: hover) {
+  .home-page .game-card:hover {
+    transform: translateX(3px);
+  }
+
+  .home-page .game-card:hover .game-icon,
+  .home-page .game-card:nth-child(even):hover .game-icon {
+    transform: rotate(0deg) scale(1.06);
+  }
+}
+
+.home-page .game-card:is(:hover, :focus-visible) .game-name {
+  background-size: 100% .95em;
+}
+
+.home-page .game-card:active,
+.home-page .game-card:hover:active {
+  transform: translateY(1px);
+  transition-duration: .06s;
+}
+
+.home-page .game-card:active .game-name {
+  background-size: 100% .95em;
+}
+
+/* ---------- Records and footer ---------- */
+
+.home-page .home-records {
+  background: none;
+  border: 0;
+  border-top: 2px solid var(--nb-rule);
+  border-radius: 0;
+  padding: 24px 0 0;
+  margin-top: 40px;
+  color: var(--nb-text);
+}
+
+.home-page .home-records h2 {
+  font-family: var(--nb-font-hand);
+  font-weight: 700;
+  font-size: 28px;
+  color: var(--nb-ink);
+}
+
+.home-page .home-records p {
+  color: var(--nb-text-soft);
+}
+
+.home-page .home-record-row {
+  border-top: 1px dashed var(--nb-rule);
+  color: var(--nb-text);
+}
+
+.home-page .home-record-row strong {
+  color: var(--nb-ink);
+}
+
+.home-page .home-record-row:is(:hover, :focus-visible) {
+  background: var(--nb-hover-wash);
+}
+
+.home-page .home-record-more {
+  color: var(--nb-ink);
+}
+
+.home-page .footer,
+.home-page .no-games-message {
+  color: var(--nb-text-soft);
+}
+
+/* ---------- Game intro: a lit sheet taped on the page ---------- */
+
+.game-intro .back-link {
+  color: var(--nb-ink);
+  font-family: var(--nb-font-print);
+  font-weight: 600;
+}
+
+.game-intro .intro-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  color: var(--nb-text);
+  font-family: var(--nb-font-print);
+  border: 0;
+  border-radius: 4px;
+  padding: 46px clamp(20px, 5vw, 44px) 32px clamp(42px, 7vw, 66px);
+  background-color: var(--nb-paper);
+  background-image:
+    linear-gradient(90deg, transparent 27px, var(--nb-margin) 27px 29px, transparent 29px 32px, var(--nb-margin) 32px 33px, transparent 33px),
+    repeating-linear-gradient(0deg, var(--nb-line-strong) 0 1px, transparent 1px 28px),
+    repeating-linear-gradient(90deg, var(--nb-line-strong) 0 1px, transparent 1px 28px),
+    repeating-linear-gradient(0deg, var(--nb-line) 0 1px, transparent 1px 7px);
+  box-shadow: 0 1px 1px rgba(40, 32, 90, .1), 0 18px 34px -16px rgba(20, 16, 50, .45);
+}
+
+.game-intro .intro-card::before,
+.result-card::before {
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-3deg);
+}
+
+.game-intro .intro-card > * { order: 4; }
+.game-intro .intro-card > .intro-icon { order: 0; }
+.game-intro .intro-card > h1 { order: 1; }
+.game-intro .intro-card > .eyebrow { order: 2; }
+.game-intro .intro-card > p { order: 3; }
+.game-intro .intro-card > .start-button { order: 5; }
+
+.game-intro .intro-icon {
+  align-self: flex-start;
+  background: var(--nb-sticker-edge);
+  border-radius: 14px;
+  box-shadow: 0 0 0 3px var(--nb-sticker-edge), 1px 4px 7px var(--nb-shadow);
+  transform: rotate(-5deg);
+  color: var(--nb-ink);
+  margin-bottom: 14px;
+}
+
+.game-intro .intro-card h1 {
+  font-family: var(--nb-font-hand);
+  font-weight: 700;
+  font-size: clamp(34px, 6vw, 52px);
+  line-height: 1.12;
+  letter-spacing: 0;
+  color: var(--nb-ink);
+  margin: 6px 0 6px;
+}
+
+.game-intro .intro-card .eyebrow {
+  font-family: var(--nb-font-print);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  color: var(--nb-text-soft);
+  margin: 0 0 12px;
+}
+
+.game-intro .intro-card > p {
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--nb-text);
+  max-width: 52ch;
+}
+
+.game-intro .intro-card .start-button {
+  align-self: flex-start;
+  margin-top: 20px;
+}
+
+/* ---------- Result: a lit note taped over the game ---------- */
+
+.leaderboard-overlay {
+  background: rgba(24, 22, 40, .62);
+}
+
+.result-card {
+  position: relative;
+  border-radius: 4px;
+  background-color: var(--nb-paper);
+  background-image:
+    repeating-linear-gradient(0deg, var(--nb-line) 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(90deg, var(--nb-line) 0 1px, transparent 1px 28px);
+  color: var(--nb-text);
+  font-family: var(--nb-font-print);
+  box-shadow: 0 1px 1px rgba(40, 32, 90, .1), 0 22px 44px -18px rgba(10, 8, 30, .6);
+  overflow: visible;
+}
+
+.result-card h2 {
+  font-family: var(--nb-font-hand);
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--nb-ink);
+}
+
+.leaderboard-result-card.is-loss .leaderboard-result-top h2 {
+  color: var(--nb-text-soft);
+}
+
+/* ---------- Phones ---------- */
+
+@media (max-width: 600px) {
+  .home-page {
+    padding-left: 26px;
+    padding-right: 18px;
+  }
+
+  .app-shell.nb-world .topbar {
+    padding-inline: 18px;
+  }
+
+  .home-page .hero {
+    padding: 28px 0 8px;
+  }
+
+  .home-page .hero h1 {
+    font-size: clamp(40px, 11.5vw, 52px);
+    margin-bottom: 14px;
+  }
+
+  .home-page .hero-copy > p {
+    font-size: 15px;
+    line-height: 26px;
+  }
+
+  .home-page .game-grid {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0;
+  }
+
+  .home-page .game-card {
+    grid-template-columns: 54px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "pic name meta"
+      "pic genre meta";
+    column-gap: 13px;
+    padding: 12px 0 13px;
+    border-radius: 8px;
+    box-shadow: none;
+  }
+
+  .home-page .game-card .game-icon {
+    width: 54px;
+    height: 54px;
+    min-width: 54px;
+    min-height: 54px;
+  }
+
+  .home-page .game-card h3 {
+    font-size: 20px;
+  }
+
+  .home-page .game-card h3::after {
+    min-width: 12px;
+    margin-left: 6px;
+  }
+
+  .home-page .game-card .game-en {
+    font-size: 10px;
+    letter-spacing: .06em;
+  }
+
+  .home-page .game-card p {
+    display: none;
+  }
+
+  .home-page .game-card .card-meta {
+    font-size: 11px;
+    padding-top: 5px;
+  }
+
+  .game-intro .intro-card {
+    padding: 40px 18px 26px 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-page .game-card,
+  .home-page .game-card .game-icon,
+  .home-page .game-name,
+  :is(.home-page, .game-intro .intro-card, .result-card) .primary-button {
+    transition: none;
+  }
+
+  .home-page .game-card:hover,
+  .home-page .game-card:active,
+  :is(.home-page, .game-intro .intro-card, .result-card) .primary-button:hover:not(:disabled) {
+    transform: none;
+  }
+
+  .home-page .game-card:hover .game-icon {
+    transform: rotate(-5deg);
+  }
+
+  .home-page .game-card:nth-child(even):hover .game-icon {
+    transform: rotate(4deg);
+  }
+}
+
+/* ---------- Refinements after the first render ---------- */
+
+.home-page .hero-copy {
+  max-width: none;
+}
+
+.home-page .hero h1 {
+  font-size: clamp(44px, 5.8vw, 76px);
+}
+
+/* The dotted leader needs the name on one line; below 1100px the name wraps instead and
+   the highlighter hugs the text. */
+.home-page .game-card h3 {
+  display: block;
+}
+
+.home-page .game-card h3::after {
+  content: none;
+}
+
+@media (min-width: 1100px) {
+  .home-page .game-card h3 {
+    display: flex;
+  }
+
+  .home-page .game-card h3::after {
+    content: '';
+  }
+}
+
+/* The intro sheet carries its own margin, so the page under it drops its margin line. */
+.app-shell.nb-world:has(.game-intro) {
+  background-image:
+    repeating-linear-gradient(0deg, var(--nb-line-strong) 0 1px, transparent 1px 28px),
+    repeating-linear-gradient(90deg, var(--nb-line-strong) 0 1px, transparent 1px 28px),
+    repeating-linear-gradient(0deg, var(--nb-line) 0 1px, transparent 1px 7px);
+}
+
+@media (max-width: 600px) {
+  .home-page .section-heading {
+    flex-wrap: wrap;
+    gap: 2px 12px;
+  }
+}
+
+/* Lamp off: a translucent highlighter turns muddy on dark paper, so at rest it is a bright
+   stroke under the word, and a full highlight flips the ink dark, like marker on paper. */
+:root[data-theme="dark"] {
+  --nb-hl-alpha: 92%;
+}
+
+:root[data-theme="dark"] .home-page .game-name {
+  background-position: 0 100%;
+  background-size: 100% .14em;
+  transition: background-size .3s cubic-bezier(.2, .8, .2, 1), color .2s;
+}
+
+:root[data-theme="dark"] .home-page .game-card:is(:hover, :focus-visible, :active) .game-name {
+  background-size: 100% 1em;
+  color: #16213f;
+}
+
+:root[data-theme="dark"] .home-page .hero h1 em {
+  color: #16213f;
+  background: linear-gradient(transparent 14%,
+    color-mix(in srgb, var(--nb-hl-pink) var(--nb-hl-alpha), transparent) 14% 94%,
+    transparent 94%);
+}
+
+.result-card .leaderboard-result-actions {
+  background: var(--nb-paper);
+}
+
+/* ---------- Review fixes ---------- */
+
+/* Lamp off: the full highlight covers the whole line box so stacked diacritics stay on it. */
+:root[data-theme="dark"] .home-page .game-name {
+  padding-block: .1em;
+}
+
+:root[data-theme="dark"] .home-page .game-card:is(:hover, :focus-visible, :active) .game-name {
+  background-size: 100% 100%;
+}
+
+/* Mobile: the banner sticker gets a real size. */
+@media (max-width: 600px) {
+  .home-page .hero-image {
+    width: min(86%, 340px);
+    height: clamp(220px, 62vw, 300px);
+  }
+}
+
+/* Intro: the back link lines up with the sheet. */
+.game-intro:has(> .intro-card) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.game-intro > .back-link {
+  align-self: center;
+  width: 100%;
+  max-width: 600px;
+  text-align: left;
+  margin-bottom: 18px;
+}
+
+
+.miner-intro > .back-link {
+  max-width: 920px;
+}
+
+.game-intro > .intro-card {
+  width: 100%;
+}
+
+/* Intro rules are written on the ruling: ink icon, no box. */
+.game-intro .intro-card :is(.rules-list, .new-game-rules) {
+  display: grid;
+  gap: 0;
+  margin: 18px 0 6px;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+
+.game-intro .intro-card :is(.rules-list, .new-game-rules) span {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  column-gap: 10px;
+  align-items: start;
+  padding: 7px 0;
+  margin: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--nb-text);
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+
+.game-intro .intro-card :is(.rules-list, .new-game-rules) :is(.ui-icon, svg) {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  color: var(--nb-ink);
+  background: none;
+}
+
+/* Result note: the heading speaks first, the game name follows as its subtitle. */
+.result-card .leaderboard-result-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.result-card .leaderboard-result-top > * { order: 0; }
+.result-card .leaderboard-result-top > h2 { order: 1; }
+.result-card .leaderboard-result-top > .eyebrow { order: 2; }
+.result-card .leaderboard-result-top > p { order: 3; }
+.result-card .leaderboard-result-top > .primary-button { order: 4; }
+
+.result-card .leaderboard-result-top > .eyebrow {
+  font-family: var(--nb-font-print);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--nb-ink);
+  margin: 2px 0 0;
+}
+
+/* Result note contents are lines of writing, not boxes. */
+.result-card.leaderboard-result-card :is(.leaderboard-personal-best, .leaderboard-ineligible, .leaderboard-result-history, .leaderboard-result-board, .game-rankings, .leaderboard-table-wrap, .leaderboard-submit-form) {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.result-card.leaderboard-result-card .leaderboard-personal-best {
+  border-bottom: 1px dashed var(--nb-rule);
+  padding: 10px 0 12px;
+}
+
+.result-card.leaderboard-result-card .leaderboard-personal-best small {
+  color: var(--nb-text-soft);
+  font-family: var(--nb-font-print);
+  font-weight: 600;
+}
+
+.result-card.leaderboard-result-card .leaderboard-personal-best b {
+  font-family: var(--nb-font-hand);
+  font-weight: 700;
+  font-size: 22px;
+  color: var(--nb-ink);
+  padding: 0 .1em;
+  margin-left: -.1em;
+  background: linear-gradient(transparent 62%,
+    color-mix(in srgb, var(--nb-hl-yellow) var(--nb-hl-alpha), transparent) 62% 94%,
+    transparent 94%);
+}
+
+.result-card.leaderboard-result-card .leaderboard-personal-badge {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  color: var(--nb-ink);
+  font-weight: 700;
+}
+
+.result-card.leaderboard-result-card .leaderboard-ineligible {
+  padding: 10px 0;
+  color: var(--nb-text-soft);
+  border-bottom: 1px dashed var(--nb-rule);
+}
+
+.result-card.leaderboard-result-card .leaderboard-result-history {
+  padding: 10px 0;
+  border-bottom: 1px dashed var(--nb-rule);
+  color: var(--nb-text);
+}
+
+.result-card.leaderboard-result-card .leaderboard-result-history > div {
+  border-color: var(--nb-line-strong);
+}
+
+.result-card.leaderboard-result-card .leaderboard-result-history strong {
+  color: var(--nb-ink);
+}
+
+.result-card.leaderboard-result-card .leaderboard-result-board {
+  padding: 14px 0 0;
+}
+
+.result-card.leaderboard-result-card .leaderboard-result-board :is(h2, h3) {
+  font-family: var(--nb-font-hand);
+  font-weight: 700;
+  color: var(--nb-ink);
+}
+
+.result-card.leaderboard-result-card .leaderboard-table :is(th, td) {
+  background: none;
+  border-bottom: 1px solid var(--nb-line-strong);
+}
+
+.result-card.leaderboard-result-card .leaderboard-table tr {
+  background: none;
+}
+
+.result-card.leaderboard-result-card .leaderboard-table td:first-child b,
+.result-card.leaderboard-result-card .leaderboard-table td:first-child strong {
+  font-family: var(--nb-font-hand);
+  font-size: 18px;
+  color: var(--nb-ink);
+}
+
+.result-card.leaderboard-result-card .rank-details-open {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 4px 0;
+  min-height: 0;
+  color: var(--nb-ink);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 3px;
+}
+
+.result-card.leaderboard-result-card .leaderboard-submit-form input {
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid var(--nb-rule);
+  border-radius: 0;
+  font-family: var(--nb-font-hand);
+  font-size: 18px;
+  color: var(--nb-ink);
+}
+
+/* =====================================================================
+   Whole hub (every route except Admin): .app-shell.nb-world
+   ===================================================================== */
+
+/* Legacy tokens used by the game and page CSS now speak the notebook. */
+.app-shell.nb-world {
+  --ds-font-heading: var(--nb-font-hand);
+  --ds-font-body: var(--nb-font-print);
+  --ds-text: var(--nb-text);
+  --ds-text-muted: var(--nb-text-soft);
+  --ds-border: var(--nb-rule);
+  --line: var(--nb-rule);
+  --muted: var(--nb-text-soft);
+}
+
+.app-shell.nb-world :is(h1, h2, h3) {
+  letter-spacing: 0;
+}
+
+.app-shell.nb-world .back-link {
+  color: var(--nb-ink);
+  font-family: var(--nb-font-print);
+  font-weight: 600;
+}
+
+.app-shell.nb-world .back-link:hover {
+  color: var(--nb-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.app-shell.nb-world .primary-button,
+.app-shell.nb-world .start-button {
+  background: var(--nb-action);
+  color: var(--nb-action-text);
+  border: 0;
+  font-family: var(--nb-font-print);
+  font-weight: 700;
+  border-radius: 16px 20px 14px 22px / 20px 14px 22px 16px;
+  box-shadow: 0 5px 12px -5px var(--nb-shadow);
+}
+
+.app-shell.nb-world .primary-button:hover:not(:disabled),
+.app-shell.nb-world .start-button:hover:not(:disabled) {
+  background: var(--nb-action-hover);
+}
+
+.app-shell.nb-world .secondary-button {
+  background: transparent;
+  color: var(--nb-ink);
+  border: 1.5px solid var(--nb-rule);
+  font-family: var(--nb-font-print);
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.app-shell.nb-world .secondary-button:hover {
+  background: var(--nb-hover-wash);
+}
+
+.app-shell.nb-world .text-button {
+  color: var(--nb-text-soft);
+  font-family: var(--nb-font-print);
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.app-shell.nb-world .text-button:hover {
+  color: var(--nb-ink);
+}
+
+.app-shell.nb-world :is(.small-select, .select-label select) {
+  background: var(--nb-paper);
+  color: var(--nb-text);
+  border: 1.5px solid var(--nb-rule);
+  font-family: var(--nb-font-print);
+}
+
+.app-shell.nb-world .eyebrow {
+  color: var(--nb-text-soft);
+  font-family: var(--nb-font-print);
+  font-weight: 600;
+  letter-spacing: .08em;
+}
+
+/* ---------- Game frame: title written, stats as an ink-ruled table ---------- */
+
+.app-shell.nb-world .game-heading > div:first-child {
+  display: flex;
+  flex-direction: column;
+}
+
+.app-shell.nb-world .game-heading > div:first-child > h1 { order: 1; }
+.app-shell.nb-world .game-heading > div:first-child > .eyebrow { order: 2; }
+
+.app-shell.nb-world .game-heading h1 {
+  font-family: var(--nb-font-hand);
+  font-weight: 700;
+  font-size: clamp(30px, 4.4vw, 40px);
+  color: var(--nb-ink);
+  line-height: 1.15;
+}
+
+.app-shell.nb-world .stats-row {
+  gap: 0;
+  border-top: 2px solid var(--nb-rule);
+  border-bottom: 2px solid var(--nb-rule);
+}
+
+.app-shell.nb-world .stat-box {
+  background: none;
+  border: 0;
+  border-left: 1px dashed var(--nb-rule);
+  border-radius: 0;
+  padding: 8px 14px 9px;
+}
+
+.app-shell.nb-world .stat-box:first-child {
+  border-left: 0;
+  padding-left: 2px;
+}
+
+.app-shell.nb-world .stat-box small {
+  color: var(--nb-text-soft);
+  font-family: var(--nb-font-print);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.app-shell.nb-world .stat-box strong {
+  font-family: var(--nb-font-hand);
+  font-weight: 700;
+  font-size: 22px;
+  color: var(--nb-ink);
+}
+
+.app-shell.nb-world .play-panel {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding-inline: 0;
+  color: var(--nb-text);
+}
+
+.app-shell.nb-world .footer {
+  color: var(--nb-text-soft);
+}
+
+/* ---------- Pages: Thành tựu, Bảng xếp hạng, Bộ sưu tập ---------- */
+
+.app-shell.nb-world :is(.collection-page, .leaderboard-page) {
+  color: var(--nb-text);
+}
+
+.app-shell.nb-world :is(.collection-heading, .leaderboard-page-heading) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.app-shell.nb-world :is(.collection-heading, .leaderboard-page-heading) > h1 { order: 1; }
+.app-shell.nb-world :is(.collection-heading, .leaderboard-page-heading) > .eyebrow { order: 2; }
+.app-shell.nb-world :is(.collection-heading, .leaderboard-page-heading) > :not(h1, .eyebrow) { order: 3; }
+
+.app-shell.nb-world :is(.collection-page, .leaderboard-page) :is(h1, h2, h3) {
+  font-family: var(--nb-font-hand);
+  font-weight: 700;
+  color: var(--nb-ink);
+}
+
+.app-shell.nb-world :is(.collection-page, .leaderboard-page) :is(p, small) {
+  color: var(--nb-text-soft);
+}
+
+.app-shell.nb-world .achievement-total {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--nb-text);
+}
+
+.app-shell.nb-world .achievement-total strong {
+  font-family: var(--nb-font-hand);
+  font-size: 30px;
+  color: var(--nb-ink);
+  padding: 0 .15em;
+  background: linear-gradient(transparent 60%, color-mix(in srgb, var(--nb-hl-yellow) var(--nb-hl-alpha), transparent) 60% 95%, transparent 95%);
+}
+
+.app-shell.nb-world .collection-achievement-heading {
+  border-color: var(--nb-rule);
+}
+
+.app-shell.nb-world .collection-achievement-icon {
+  background: none;
+  color: var(--nb-ink);
+  border: 1.5px solid var(--nb-rule);
+}
+
+.app-shell.nb-world .achievement-card {
+  background: none;
+  border: 0;
+  border-bottom: 1px dashed var(--nb-rule);
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--nb-text);
+}
+
+.app-shell.nb-world .achievement-card h3 {
+  font-size: 19px;
+}
+
+.app-shell.nb-world .achievement-card:not(.earned) .achievement-emblem {
+  filter: grayscale(.85) opacity(.75);
+}
+
+.app-shell.nb-world .achievement-progress-track {
+  background: color-mix(in srgb, var(--nb-ink) 12%, transparent);
+}
+
+.app-shell.nb-world .achievement-progress-track span {
+  background: var(--nb-ink);
+}
+
+.app-shell.nb-world :is(.achievement-tier, .achievement-status) {
+  font-family: var(--nb-font-print);
+}
+
+.app-shell.nb-world .achievement-status {
+  color: var(--nb-text-soft);
+}
+
+.app-shell.nb-world .achievement-status.earned {
+  color: var(--nb-ink);
+}
+
+.app-shell.nb-world .leaderboard-page-card {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--nb-text);
+  padding-inline: 0;
+}
+
+.app-shell.nb-world .leaderboard-table :is(th, td) {
+  background: none;
+  color: var(--nb-text);
+  border-bottom: 1px solid var(--nb-line-strong);
+}
+
+.app-shell.nb-world .leaderboard-table th {
+  color: var(--nb-text-soft);
+  font-family: var(--nb-font-print);
+}
+
+.app-shell.nb-world .leaderboard-table tr {
+  background: none;
+}
+
+.app-shell.nb-world .leaderboard-table td:first-child :is(b, strong) {
+  font-family: var(--nb-font-hand);
+  font-size: 19px;
+  color: var(--nb-ink);
+}
+
+.app-shell.nb-world .leaderboard-table td:last-child :is(b, strong) {
+  color: var(--nb-ink);
+}
+
+.app-shell.nb-world .rank-details-open {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 4px 0;
+  min-height: 0;
+  color: var(--nb-ink);
+  font-weight: 700;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+.app-shell.nb-world :is(.personal-records-section, .personal-history-row, .leaderboard-empty) {
+  background: none;
+  border-color: var(--nb-rule);
+  box-shadow: none;
+  color: var(--nb-text);
+}
+
+.app-shell.nb-world .personal-history-index {
+  background: none;
+  font-family: var(--nb-font-hand);
+  color: var(--nb-ink);
+}
+
+.app-shell.nb-world .personal-history-row strong {
+  color: var(--nb-ink);
+}
+
+.app-shell.nb-world .game-album-section {
+  background: none;
+  border: 0;
+  border-bottom: 1px dashed var(--nb-rule);
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--nb-text);
+}
+
+.app-shell.nb-world .game-album-section :is(summary, button) {
+  color: var(--nb-text);
+}
+
+/* ---------- Per game: boards drawn on the page ---------- */
+
+/* Thơm X Thơm O: a grid drawn in ink, marks written by hand. */
+.app-shell.nb-world .tic-board {
+  gap: 3px;
+  background: var(--nb-ink);
+  border-radius: 2px;
+}
+
+.app-shell.nb-world .tic-cell {
+  border: 0;
+  border-radius: 0;
+  background: var(--nb-paper);
+  color: var(--nb-ink);
+  font-family: var(--nb-font-hand);
+  font-weight: 700;
+  box-shadow: none;
+}
+
+.app-shell.nb-world .tic-cell:hover:not(:disabled) {
+  background: var(--nb-hover-wash);
+}
+
+.app-shell.nb-world .tic-cell.o-cell {
+  color: #d94d78;
+}
+
+.app-shell.nb-world .tic-cell.winning-cell {
+  background: color-mix(in srgb, var(--nb-hl-yellow) var(--nb-hl-alpha), var(--nb-paper));
+  border: 0;
+  box-shadow: none;
+}
+
+.app-shell.nb-world :is(.tic-status, .inline-result) {
+  color: var(--nb-ink);
+}
+
+/* Tặng dép: legend chips become written labels. */
+.app-shell.nb-world .mole-legend span {
+  background: none;
+  border: 1.5px solid var(--nb-rule);
+  color: var(--nb-text);
+  box-shadow: none;
+}
+
+/* Bảng xếp hạng: game picker. */
+.app-shell.nb-world .leaderboard-page-filters select,
+.app-shell.nb-world .leaderboard-page-filters label {
+  color: var(--nb-text);
+}
+
+.app-shell.nb-world .leaderboard-page-filters select {
+  background: var(--nb-paper);
+  border: 1.5px solid var(--nb-rule);
+}
+
+/* ---------- JGKiD UNO lobby: a lit sheet; the play table stays a table ---------- */
+
+.app-shell.nb-world .uno-heading h1 {
+  font-family: var(--nb-font-hand);
+  color: var(--nb-ink);
+}
+
+.app-shell.nb-world .uno-heading h1 em {
+  color: #29243d;
+  padding: 0 .1em;
+  background: linear-gradient(transparent 50%, color-mix(in srgb, var(--nb-hl-pink) var(--nb-hl-alpha), transparent) 50% 92%, transparent 92%);
+}
+
+.app-shell.nb-world :is(.uno-welcome, .uno-lobby) {
+  --nb-paper: #fafaf6;
+  --nb-text: #29243d;
+  --nb-text-soft: #5c5777;
+  --nb-ink: #3a2f96;
+  --nb-rule: rgba(58, 47, 150, .3);
+  position: relative;
+  border: 0;
+  border-radius: 4px;
+  color: var(--nb-text);
+  background-color: var(--nb-paper);
+  background-image:
+    repeating-linear-gradient(0deg, rgba(108, 116, 214, .2) 0 1px, transparent 1px 28px),
+    repeating-linear-gradient(90deg, rgba(108, 116, 214, .2) 0 1px, transparent 1px 28px),
+    repeating-linear-gradient(0deg, rgba(108, 116, 214, .09) 0 1px, transparent 1px 7px);
+  box-shadow: 0 1px 1px rgba(40, 32, 90, .1), 0 18px 34px -16px rgba(20, 16, 50, .45);
+}
+
+.app-shell.nb-world :is(.uno-welcome, .uno-lobby) :is(h2, h3) {
+  font-family: var(--nb-font-hand);
+  color: var(--nb-ink);
+}
+
+.app-shell.nb-world :is(.uno-welcome, .uno-lobby) label {
+  color: var(--nb-text-soft);
+  font-weight: 600;
+}
+
+.app-shell.nb-world .uno-entry section {
+  border: 1.5px dashed var(--nb-rule);
+  border-radius: 6px;
+}
+
+.app-shell.nb-world .uno-page :is(input, select):not(.uno-table *) {
+  background: #fff;
+  color: #29243d;
+  border: 1.5px solid rgba(58, 47, 150, .3);
+}
+
+.app-shell.nb-world .uno-lobby li {
+  background: none;
+  border-bottom: 1px dashed var(--nb-rule);
+  border-radius: 0;
+  color: var(--nb-text);
+}
+
+.app-shell.nb-world .uno-room-bar {
+  border: 1.5px dashed var(--nb-rule);
+  color: var(--nb-text);
+}
+
+.app-shell.nb-world .uno-room-bar small {
+  color: var(--nb-text-soft);
+}
+
+.app-shell.nb-world :is(.uno-room-bar, .uno-lobby .uno-actions) button:not(.primary-button) {
+  background: transparent;
+  border: 1.5px solid var(--nb-rule);
+  color: var(--nb-ink);
+}
+
+/* ---------- Thơm Lấp Lánh: level map written in the notebook ---------- */
+
+.app-shell.nb-world .tkc-page:not(.tkc-game-page) {
+  color: var(--nb-text);
+}
+
+.app-shell.nb-world :is(.tkc-map-brand, .tkc-game-brand) {
+  color: var(--nb-ink);
+}
+
+.app-shell.nb-world .tkc-map-hero {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding-inline: 0;
+}
+
+.app-shell.nb-world .tkc-map-hero h1 {
+  font-family: var(--nb-font-hand);
+  color: var(--nb-ink);
+}
+
+.app-shell.nb-world .tkc-map-hero p,
+.app-shell.nb-world .tkc-map-stats {
+  color: var(--nb-text);
+}
+
+.app-shell.nb-world .tkc-map-stats b {
+  color: var(--nb-ink);
+}
+
+.app-shell.nb-world :is(.tkc-map-stats, .tkc-map-note) svg {
+  color: var(--nb-ink);
+}
+
+.app-shell.nb-world .tkc-hero-gem {
+  background: var(--nb-sticker-edge);
+  border-radius: 28%;
+  box-shadow: 0 0 0 4px var(--nb-sticker-edge), 2px 6px 10px var(--nb-shadow);
+  transform: rotate(5deg);
+  filter: none;
+}
+
+.app-shell.nb-world .tkc-world-tabs button {
+  background: none;
+  border: 1.5px solid var(--nb-rule);
+  border-radius: 8px 8px 2px 2px;
+  color: var(--nb-text);
+}
+
+.app-shell.nb-world .tkc-world-tabs button.active {
+  background: color-mix(in srgb, var(--nb-hl-yellow) var(--nb-hl-alpha), transparent);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.app-shell.nb-world .tkc-world-tabs small {
+  color: var(--nb-text-soft);
+}
+
+.app-shell.nb-world .tkc-world-tabs b {
+  color: var(--nb-ink);
+  font-family: var(--nb-font-hand);
+  font-size: 16px;
+}
+
+.app-shell.nb-world .tkc-world-tabs button.active :is(b, small, span) {
+  color: #29243d;
+}
+
+.app-shell.nb-world .tkc-world-tabs span {
+  color: var(--nb-text-soft);
+}
+
+.app-shell.nb-world .tkc-level-map {
+  background: none;
+  border: 0;
+  border-top: 2px solid var(--nb-rule);
+  border-radius: 0;
+  padding-inline: 0;
+}
+
+.app-shell.nb-world .tkc-section-heading h2 {
+  font-family: var(--nb-font-hand);
+  color: var(--nb-ink);
+}
+
+.app-shell.nb-world .tkc-section-heading > span,
+.app-shell.nb-world .tkc-map-note,
+.app-shell.nb-world .tkc-map-footer {
+  color: var(--nb-text-soft);
+}
+
+.app-shell.nb-world .tkc-level-node {
+  background: var(--nb-paper);
+  border: 1.5px solid var(--nb-rule);
+  border-radius: 10px;
+  color: var(--nb-text-soft);
+  box-shadow: none;
+}
+
+.app-shell.nb-world .tkc-level-node.open {
+  background: var(--nb-paper);
+  border: 2px solid var(--nb-ink);
+  color: var(--nb-ink);
+}
+
+.app-shell.nb-world .tkc-level-node.done {
+  background: color-mix(in srgb, var(--nb-hl-yellow) 55%, var(--nb-paper));
+  border-color: var(--nb-ink);
+  color: #29243d;
+}
+
+.app-shell.nb-world .tkc-level-node.boss {
+  border-style: double;
+  border-width: 4px;
+}
+
+.app-shell.nb-world .tkc-level-node.locked {
+  background: none;
+  opacity: .55;
+}
+
+.app-shell.nb-world .tkc-level-number {
+  font-family: var(--nb-font-hand);
+}
+
+.app-shell.nb-world .tkc-level-gem {
+  color: var(--nb-ink);
+}
+
+.app-shell.nb-world .tkc-node-stars {
+  color: color-mix(in srgb, var(--nb-text-soft) 60%, transparent);
+}
+
+.app-shell.nb-world .tkc-node-stars i.earned {
+  color: #e2a21a;
+  text-shadow: none;
+}
+
+/* ---------- JGKiD Piano Tiles: song list written in the notebook ---------- */
+
+.app-shell.nb-world .piano-library {
+  color: var(--nb-text);
+}
+
+.app-shell.nb-world .piano-library h1 {
+  font-family: var(--nb-font-hand);
+  color: var(--nb-ink);
+}
+
+.app-shell.nb-world .piano-library h2 {
+  color: var(--nb-ink);
+}
+
+.app-shell.nb-world .piano-library-head .eyebrow {
+  color: var(--nb-text-soft);
+}
+
+.app-shell.nb-world :is(.piano-library-head p, .piano-library .piano-muted) {
+  color: var(--nb-text-soft);
+}
+
+.app-shell.nb-world .piano-library .back-link {
+  background: none;
+  border: 0;
+  min-height: 0;
+  padding: 8px 0;
+  color: var(--nb-ink);
+}
+
+.app-shell.nb-world .piano-search input {
+  background: var(--nb-paper);
+  color: var(--nb-text);
+  border: 1.5px solid var(--nb-rule);
+}
+
+.app-shell.nb-world .piano-search input::placeholder {
+  color: var(--nb-text-soft);
+}
+
+.app-shell.nb-world .piano-track {
+  background: none;
+  border: 0;
+  border-bottom: 1px dashed var(--nb-rule);
+  border-radius: 0;
+}
+
+.app-shell.nb-world .piano-song {
+  padding-inline: 0 !important;
+}
+
+.app-shell.nb-world .piano-song:is(:hover, :focus-visible) {
+  background: var(--nb-hover-wash) !important;
+}
+
+.app-shell.nb-world .piano-cover {
+  background: var(--nb-sticker-edge);
+  color: #3a2f96;
+  box-shadow: 0 0 0 3px var(--nb-sticker-edge), 1px 3px 5px var(--nb-shadow);
+  transform: rotate(-4deg);
+}
+
+.app-shell.nb-world .piano-song-text strong {
+  color: var(--nb-ink);
+  font-family: var(--nb-font-hand);
+  font-size: 18px;
+}
+
+.app-shell.nb-world .piano-song-text small {
+  color: var(--nb-text-soft);
+}
+
+.app-shell.nb-world .piano-verses {
+  border-top: 0;
+  padding-inline: 0;
+}
+
+.app-shell.nb-world .piano-verse {
+  background: none !important;
+  border: 1.5px solid var(--nb-rule) !important;
+  color: var(--nb-text);
+}
+
+.app-shell.nb-world .piano-verse span {
+  color: var(--nb-text-soft);
+}
+
+.app-shell.nb-world .piano-stars {
+  color: #e2a21a;
+}
+
+.app-shell.nb-world .piano-library .piano-primary {
+  background: var(--nb-action) !important;
+  color: var(--nb-action-text) !important;
+}
+
+/* ---------- Status lines and hints under the boards: ink on paper ---------- */
+
+.app-shell.nb-world :is(.connect4-status, .simon-status, .tic-status) :is(b, strong) {
+  color: var(--nb-ink);
+  font-family: var(--nb-font-hand);
+}
+
+.app-shell.nb-world :is(.connect4-status, .simon-status, .tic-status) small {
+  color: var(--nb-text-soft);
+}
+
+.app-shell.nb-world :is(.connect4-hint, .simon-hint, .simon-response-note, .puzzle-hint, .jigsaw-touch-hint, .caro-mobile-hint, .onet-unlock-caption, .tkc-rail-note, .tkc-footer-note) {
+  color: var(--nb-text-soft);
+}
+
+.app-shell.nb-world .connect4-full-hint {
+  color: #c0335f;
+  font-weight: 700;
+}
+
+.app-shell.nb-world .play-panel label {
+  color: var(--nb-text-soft);
+}
+
+/* The UNO sheet stays lit in lamp-off mode, so its action ink must too. */
+.app-shell.nb-world :is(.uno-welcome, .uno-lobby) {
+  --nb-action: #3a2f96;
+  --nb-action-hover: #2c2378;
+  --nb-action-text: #ffffff;
+  --nb-hover-wash: rgba(58, 47, 150, .07);
+}
+
+/* ---------- Đào Dép: HUD as an ink-ruled table above the landscape ---------- */
+
+.app-shell.nb-world .miner-hud {
+  gap: 0;
+  border-top: 2px solid var(--nb-rule);
+  border-bottom: 2px solid var(--nb-rule);
+}
+
+.app-shell.nb-world .miner-hud > div {
+  background: none;
+  border: 0;
+  border-left: 1px dashed var(--nb-rule);
+  border-radius: 0;
+  padding: 8px 14px 9px;
+}
+
+.app-shell.nb-world .miner-hud > div:first-child {
+  border-left: 0;
+  padding-left: 2px;
+}
+
+.app-shell.nb-world .miner-hud small {
+  color: var(--nb-text-soft);
+  font-weight: 600;
+}
+
+.app-shell.nb-world .miner-hud strong {
+  color: var(--nb-ink);
+  font-family: var(--nb-font-hand);
+}
+
+.app-shell.nb-world .miner-hud progress {
+  accent-color: var(--nb-ink);
+}
+
+.app-shell.nb-world .miner-time-low strong {
+  color: #c0335f;
+}
+
+/* ---------- Thơm Lấp Lánh in play: notes on the page around the gem tray ---------- */
+
+.app-shell.nb-world .tkc-level-header h1 {
+  font-family: var(--nb-font-hand);
+  color: var(--nb-ink);
+}
+
+.app-shell.nb-world .tkc-level-number-badge {
+  background: var(--nb-paper);
+  border: 2px solid var(--nb-ink);
+  color: var(--nb-ink);
+  font-family: var(--nb-font-hand);
+}
+
+.app-shell.nb-world .tkc-level-number-badge small {
+  color: var(--nb-text-soft);
+}
+
+.app-shell.nb-world .tkc-pause-button {
+  background: transparent;
+  border: 1.5px solid var(--nb-rule);
+  color: var(--nb-ink);
+}
+
+.app-shell.nb-world :is(.tkc-live-panel, .tkc-boosters) {
+  background: var(--nb-paper);
+  border: 1.5px solid var(--nb-rule);
+  border-radius: 6px;
+  box-shadow: 0 6px 16px -10px var(--nb-shadow);
+  backdrop-filter: none;
+  color: var(--nb-text);
+}
+
+.app-shell.nb-world .tkc-hud-stat,
+.app-shell.nb-world .tkc-live-panel .tkc-hud-stat {
+  background: none;
+  border: 0;
+  border-left: 1px dashed var(--nb-rule);
+  border-radius: 0;
+}
+
+.app-shell.nb-world .tkc-hud-stat:first-child {
+  border-left: 0;
+}
+
+.app-shell.nb-world .tkc-hud-stat small,
+.app-shell.nb-world :is(.tkc-stars-title small, .tkc-star-milestone, .tkc-star-milestone small, .tkc-score-track-note, .tkc-milestone > em, .tkc-milestone > small) {
+  color: var(--nb-text-soft);
+}
+
+.app-shell.nb-world .tkc-hud-stat b,
+.app-shell.nb-world .tkc-live-panel .tkc-hud-stat:is(.score, .objective-stat, .moves) b,
+.app-shell.nb-world :is(.tkc-stars-title, .tkc-score-track-heading, .tkc-score-track-heading span, .tkc-milestone > b) {
+  color: var(--nb-ink);
+}
+
+.app-shell.nb-world .tkc-hud-stat b {
+  font-family: var(--nb-font-hand);
+}
+
+.app-shell.nb-world .tkc-page :is(.tkc-score-track, .tkc-objective-progress, .tkc-objective-mini-track) {
+  background: color-mix(in srgb, var(--nb-ink) 14%, transparent);
+}
+
+.app-shell.nb-world .tkc-page :is(.tkc-score-track-fill, .tkc-objective-progress > span, .tkc-objective-mini-track span) {
+  background: var(--nb-ink);
+}
+
+.app-shell.nb-world .tkc-page :is(.tkc-star-milestone > span, .tkc-score-star) {
+  color: color-mix(in srgb, var(--nb-text-soft) 45%, transparent);
+  text-shadow: none;
+}
+
+.app-shell.nb-world :is(.tkc-star-milestone.reached > span, .tkc-milestone.reached .tkc-score-star) {
+  color: #e2a21a;
+  text-shadow: none;
+  filter: none;
+}
+
+.app-shell.nb-world .tkc-star-milestone.reached b {
+  color: var(--nb-ink);
+}
+
+.app-shell.nb-world .tkc-milestone {
+  background: none;
+  border: 1.5px solid var(--nb-rule);
+  border-radius: 6px;
+}
+
+.app-shell.nb-world .tkc-milestone.reached {
+  background: color-mix(in srgb, var(--nb-hl-yellow) 45%, transparent);
+  border-color: var(--nb-ink);
+}
+
+.app-shell.nb-world :is(.tkc-objective-card, .tkc-objective) {
+  background: var(--nb-paper);
+  border: 1.5px solid var(--nb-rule);
+  border-radius: 6px;
+  color: var(--nb-text);
+}
+
+.app-shell.nb-world :is(.tkc-objective-card, .tkc-objective).complete {
+  background: color-mix(in srgb, var(--nb-hl-green) 45%, var(--nb-paper));
+  border-color: var(--nb-ink);
+}
+
+.app-shell.nb-world .tkc-objective-copy strong {
+  color: var(--nb-ink);
+}
+
+.app-shell.nb-world :is(.tkc-objective-copy > small, .tkc-objective-count small) {
+  color: var(--nb-text-soft);
+}
+
+.app-shell.nb-world :is(.tkc-objective-count, .tkc-objective b, .tkc-objective-card.complete .tkc-objective-count) {
+  color: var(--nb-ink);
+  font-family: var(--nb-font-hand);
+}
+
+.app-shell.nb-world .tkc-objective-face small {
+  color: var(--nb-text-soft);
+}
+
+.app-shell.nb-world .tkc-objective-face img {
+  border-color: var(--nb-sticker-edge);
+  box-shadow: 1px 3px 5px var(--nb-shadow);
+}
+
+.app-shell.nb-world .tkc-objective-card > .tkc-objective-icon {
+  background: none;
+  border: 1.5px solid var(--nb-rule);
+  color: var(--nb-ink);
+}
+
+.app-shell.nb-world .tkc-booster-heading b {
+  color: var(--nb-ink);
+  font-family: var(--nb-font-hand);
+  font-size: 16px;
+}
+
+.app-shell.nb-world .tkc-booster-heading small {
+  color: var(--nb-text-soft);
+}
+
+.app-shell.nb-world .tkc-booster-row button {
+  background: none;
+  border: 1.5px solid var(--nb-rule);
+  border-bottom-width: 1.5px;
+  border-radius: 8px;
+  color: var(--nb-text);
+}
+
+.app-shell.nb-world .tkc-booster-row button:hover:not(:disabled) {
+  background: var(--nb-hover-wash);
+}
+
+.app-shell.nb-world .tkc-booster-row button.active {
+  background: color-mix(in srgb, var(--nb-hl-yellow) 50%, transparent);
+  border-color: var(--nb-ink);
+  box-shadow: none;
+}
+
+.app-shell.nb-world .tkc-booster-row button small {
+  background: var(--nb-ink);
+  color: var(--nb-paper);
+  border: 0;
+}
+
+.app-shell.nb-world .tkc-board-help {
+  color: var(--nb-text-soft);
+}
+
+/* The gem tray is an object on the page: a deep ink tray in both lights. */
+.app-shell.nb-world .tkc-board-wrap {
+  background: #2c2560;
+  border: 0;
+  box-shadow: 0 1px 1px rgba(40, 32, 90, .15), 0 16px 30px -14px rgba(20, 16, 50, .5);
+}
+
+.app-shell.nb-world .tkc-floating-notice {
+  background: #fafaf6;
+  color: #29243d;
+  border: 0;
+  border-radius: 4px;
+  box-shadow: 0 10px 24px -10px rgba(20, 16, 50, .5);
+}
+
+/* Thơm Lấp Lánh star rail: a ruled bar coloured in with highlighter. */
+.app-shell.nb-world .tkc-slim-stats {
+  color: var(--nb-text-soft);
+}
+
+.app-shell.nb-world .tkc-slim-stats b {
+  color: var(--nb-ink);
+  font-family: var(--nb-font-hand);
+}
+
+.app-shell.nb-world .tkc-live-panel .tkc-star-rail .tkc-score-track {
+  background: var(--nb-paper);
+  border: 2px solid var(--nb-ink);
+  box-shadow: none;
+}
+
+.app-shell.nb-world .tkc-live-panel .tkc-star-rail .tkc-score-track-fill {
+  background: color-mix(in srgb, var(--nb-hl-yellow) var(--nb-hl-alpha), transparent);
+  box-shadow: none;
+}
+
+.app-shell.nb-world .tkc-live-panel .tkc-rail-milestone .tkc-score-star {
+  filter: none;
+}
+
+.app-shell.nb-world .tkc-live-panel .tkc-rail-milestone .tkc-score-star path {
+  fill: var(--nb-paper);
+  stroke: var(--nb-ink);
+}
+
+.app-shell.nb-world .tkc-live-panel .tkc-rail-milestone.reached .tkc-score-star path {
+  fill: #f5c83c;
+  stroke: var(--nb-ink);
+}
+
+.app-shell.nb-world .tkc-live-panel .tkc-rail-milestone small {
+  color: var(--nb-text-soft);
+}
+
+/* The Piano stage is a lit stage at night, not paper: it keeps its own light-on-dark tokens. */
+.app-shell.nb-world .piano-stage {
+  --ds-font-heading: 'Baloo 2', sans-serif;
+  --ds-text: #f8f4ef;
+  --ds-text-muted: #a9a1b2;
+  --ds-border: rgba(255, 255, 255, .12);
+  --muted: #a9a1b2;
+  --line: rgba(255, 255, 255, .12);
+  color: #f8f4ef;
+}
+
+/* Mảnh Ghép Nhà Thơm: piece tools and tray heading written in ink. */
+.app-shell.nb-world .jigsaw-piece-tools {
+  background: none;
+  border: 1.5px dashed var(--nb-rule);
+  border-radius: 6px;
+  color: var(--nb-text);
+}
+
+.app-shell.nb-world .jigsaw-piece-tools > span {
+  color: var(--nb-text-soft);
+}
+
+.app-shell.nb-world .jigsaw-piece-tools button {
+  background: transparent;
+  border: 1.5px solid var(--nb-rule);
+  color: var(--nb-ink);
+}
+
+.app-shell.nb-world .jigsaw-piece-tools button:hover:not(:disabled) {
+  background: var(--nb-hover-wash);
+}
+
+.app-shell.nb-world .jigsaw-piece-tools .jigsaw-deselect {
+  color: var(--nb-text-soft);
+}
+
+.app-shell.nb-world .jigsaw-tray-heading {
+  color: var(--nb-ink);
+}
+
+.app-shell.nb-world .jigsaw-tray-heading small {
+  color: var(--nb-text-soft);
+}
+
+/* Thơm Lấp Lánh sound toggle. */
+.app-shell.nb-world .tkc-option {
+  color: var(--nb-text-soft);
+}
+
+.app-shell.nb-world .tkc-option:hover {
+  color: var(--nb-ink);
+}
+
+/* =====================================================================
+   Dashed frames: each region is boxed off the way a student marks a
+   section in the notebook. One frame per region, never nested.
+   ===================================================================== */
+
+.app-shell.nb-world {
+  --nb-dash-color: color-mix(in srgb, var(--nb-ink) 42%, transparent);
+  --nb-dash: 1.5px dashed var(--nb-dash-color);
+  --nb-dash-radius: 10px;
+}
+
+/* Home: the mục lục and the records. */
+.app-shell.nb-world .home-page :is(.game-grid, .home-records) {
+  border: var(--nb-dash);
+  border-radius: var(--nb-dash-radius);
+  padding: 18px 20px;
+}
+
+/* Game frame: stats strip and the play area. */
+.app-shell.nb-world .stats-row,
+.app-shell.nb-world .miner-hud {
+  border: var(--nb-dash);
+  border-radius: var(--nb-dash-radius);
+  padding-inline: 6px;
+}
+
+.app-shell.nb-world .play-panel {
+  border: var(--nb-dash);
+  border-radius: var(--nb-dash-radius);
+  padding: 18px 16px;
+}
+
+/* Thơm Lấp Lánh: map and in-play panels. */
+.app-shell.nb-world .tkc-level-map {
+  border: var(--nb-dash);
+  border-radius: var(--nb-dash-radius);
+  padding: 16px 18px;
+}
+
+.app-shell.nb-world :is(.tkc-live-panel, .tkc-boosters, .tkc-objective-card, .tkc-objective) {
+  border: var(--nb-dash);
+  border-radius: var(--nb-dash-radius);
+  box-shadow: none;
+}
+
+.app-shell.nb-world :is(.tkc-objective-card, .tkc-objective).complete {
+  border-style: solid;
+  border-color: var(--nb-ink);
+}
+
+/* UNO lobby sections and Piano song list. */
+.app-shell.nb-world .uno-entry section,
+.app-shell.nb-world .uno-room-bar,
+.app-shell.nb-world .jigsaw-piece-tools {
+  border: var(--nb-dash);
+  border-radius: var(--nb-dash-radius);
+}
+
+.app-shell.nb-world .piano-rows {
+  border: var(--nb-dash);
+  border-radius: var(--nb-dash-radius);
+  padding: 6px 16px;
+}
+
+.app-shell.nb-world .piano-track:last-child {
+  border-bottom: 0;
+}
+
+/* Pages: each achievement group, the leaderboard, personal records, each album. */
+.app-shell.nb-world :is(.collection-achievement-group, .leaderboard-page-card, .personal-records-section) {
+  border: var(--nb-dash);
+  border-radius: var(--nb-dash-radius);
+  padding: 16px 18px;
+}
+
+.app-shell.nb-world .collection-achievement-group .achievement-card:last-child {
+  border-bottom: 0;
+}
+
+.app-shell.nb-world .game-album-section {
+  border: var(--nb-dash);
+  border-radius: var(--nb-dash-radius);
+  padding-inline: 16px;
+  margin-bottom: 12px;
+}
+
+@media (max-width: 600px) {
+  .app-shell.nb-world .home-page :is(.game-grid, .home-records),
+  .app-shell.nb-world :is(.collection-achievement-group, .leaderboard-page-card, .personal-records-section, .tkc-level-map) {
+    padding: 12px 12px;
+  }
+
+  .app-shell.nb-world .play-panel {
+    padding: 12px 8px;
+  }
+
+  .app-shell.nb-world .piano-rows {
+    padding: 4px 10px;
+  }
+}
+
+/* Frames read clearly against the ô ly ruling: a touch heavier and inkier. */
+.app-shell.nb-world {
+  --nb-dash-color: color-mix(in srgb, var(--nb-ink) 62%, transparent);
+  --nb-dash: 2px dashed var(--nb-dash-color);
+}
+
+/* Achievement cards inside a framed group sit in a grid: no rules between them. */
+.app-shell.nb-world .collection-achievement-group .achievement-card {
+  border-bottom: 0;
+}
+
+/* Caro controls: paper selects and ink buttons. */
+.app-shell.nb-world :is(.caro-live-settings label, .caro-zoom-controls) {
+  color: var(--nb-text-soft);
+}
+
+.app-shell.nb-world .caro-live-settings select {
+  background: var(--nb-paper);
+  color: var(--nb-text);
+  border: 1.5px solid var(--nb-rule);
+  font-family: var(--nb-font-print);
+  font-weight: 600;
+}
+
+.app-shell.nb-world :is(.caro-new-button, .caro-zoom-controls button) {
+  background: transparent;
+  color: var(--nb-ink);
+  border: 1.5px solid var(--nb-rule);
+  font-family: var(--nb-font-print);
+  font-weight: 700;
+}
+
+.app-shell.nb-world :is(.caro-new-button, .caro-zoom-controls button):hover:not(:disabled) {
+  background: var(--nb-hover-wash);
+}
+
+.app-shell.nb-world .caro-zoom-controls b {
+  color: var(--nb-ink);
+}
+
+/* =====================================================================
+   Sweep: the screens still drawn in the old dark style
+   (after-game notes, pause notes, toasts, level pickers, small boards).
+   Notes that open over a game are lit sheets in both lights, like .result-card;
+   anything written on the page itself uses the page tokens.
+   Several of these notes are portalled to <body>, outside .app-shell.nb-world,
+   so they are styled by their own class here, not under the shell.
+   ===================================================================== */
+
+/* ---------- Lit sheets: same paper and ink in both lights ---------- */
+
+.tkc-result-card,
+.unlock-toast,
+.miner-album-dialog,
+.rank-detail-dialog,
+.app-shell.nb-world .miner-pause {
+  --nb-paper: #fafaf6;
+  --nb-line: rgba(108, 116, 214, .12);
+  --nb-line-strong: rgba(108, 116, 214, .28);
+  --nb-ink: #3a2f96;
+  --nb-text: #29243d;
+  --nb-text-soft: #5c5777;
+  --nb-rule: rgba(58, 47, 150, .3);
+  --nb-tape: rgba(255, 244, 190, .78);
+  --nb-tape-edge: rgba(150, 130, 60, .18);
+  --nb-hl-alpha: 85%;
+  --nb-action: #3a2f96;
+  --nb-action-hover: #2b2279;
+  --nb-action-text: #fafaf6;
+  --nb-hover-wash: rgba(255, 228, 92, .42);
+  --ds-text: #29243d;
+  --ds-text-muted: #5c5777;
+  color-scheme: light;
+}
+
+.tkc-result-card,
+.unlock-toast,
+.miner-album-dialog,
+.rank-detail-dialog,
+.app-shell.nb-world .miner-pause {
+  background-color: var(--nb-paper);
+  background-image:
+    repeating-linear-gradient(0deg, var(--nb-line) 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(90deg, var(--nb-line) 0 1px, transparent 1px 28px);
+  color: var(--nb-text);
+  font-family: var(--nb-font-print);
+  border: 0;
+  border-radius: 4px;
+  box-shadow: 0 1px 1px rgba(40, 32, 90, .1), 0 22px 44px -18px rgba(10, 8, 30, .6);
+}
+
+.tkc-result-card::before,
+.unlock-toast::before,
+.app-shell.nb-world .miner-pause::before {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  top: -12px;
+  left: 50%;
+  width: 104px;
+  height: 26px;
+  transform: translateX(-50%) rotate(-3deg);
+  background: var(--nb-tape);
+  border-left: 1px dashed var(--nb-tape-edge);
+  border-right: 1px dashed var(--nb-tape-edge);
+  box-shadow: 0 1px 2px rgba(40, 32, 90, .08);
+  pointer-events: none;
+}
+
+/* Buttons on a lit sheet keep the sheet ink even when the page lamp is off. */
+:is(.tkc-result-card, .unlock-toast, .miner-album-dialog, .rank-detail-dialog, .result-card) .primary-button {
+  background: var(--nb-action);
+  color: var(--nb-action-text);
+  border: 0;
+  font-family: var(--nb-font-print);
+  font-weight: 700;
+  border-radius: 16px 20px 14px 22px / 20px 14px 22px 16px;
+  box-shadow: 0 5px 12px -5px rgba(40, 32, 90, .24);
+}
+
+:is(.tkc-result-card, .unlock-toast, .miner-album-dialog, .rank-detail-dialog, .result-card) .primary-button:hover:not(:disabled) {
+  background: var(--nb-action-hover);
+}
+
+:is(.tkc-result-card, .unlock-toast, .miner-album-dialog, .rank-detail-dialog, .result-card) .secondary-button {
+  background: transparent;
+  color: var(--nb-ink);
+  border: 1.5px solid var(--nb-rule);
+  font-family: var(--nb-font-print);
+  font-weight: 700;
+}
+
+:is(.tkc-result-card, .unlock-toast, .miner-album-dialog, .rank-detail-dialog, .result-card) .secondary-button:hover:not(:disabled) {
+  background: var(--nb-hover-wash);
+}
+
+:is(.tkc-result-card, .unlock-toast, .miner-album-dialog, .rank-detail-dialog, .result-card) .text-button {
+  color: var(--nb-text-soft);
+  font-family: var(--nb-font-print);
+  font-weight: 600;
+}
+
+:is(.tkc-result-card, .unlock-toast, .miner-album-dialog, .rank-detail-dialog, .result-card) .text-button:hover {
+  color: var(--nb-ink);
+}
+
+/* The page under a note: one scrim colour everywhere. */
+.tkc-overlay,
+.miner-album-dialog::backdrop,
+.rank-detail-dialog::backdrop {
+  background: rgba(24, 22, 40, .62);
+  backdrop-filter: blur(4px);
+}
+
+/* ---------- Result notes portalled to <body> (Ghép Thơm, Nối Thơm, Mảnh Ghép) ---------- */
+
+.jigsaw-unlocked-overlay .result-card.jigsaw-result {
+  background-color: var(--nb-paper);
+  background-image:
+    repeating-linear-gradient(0deg, var(--nb-line) 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(90deg, var(--nb-line) 0 1px, transparent 1px 28px);
+  color: var(--nb-text);
+  border-radius: 4px;
+}
+
+.jigsaw-unlocked-overlay .result-card.jigsaw-result h2 {
+  color: var(--nb-ink);
+}
+
+.jigsaw-unlocked-overlay .result-card.jigsaw-result p,
+.result-card :is(.onet-unlock-caption, .onet-reward-image-label) {
+  color: var(--nb-text-soft);
+}
+
+.result-card .result-emoji,
+.result-card.jigsaw-result > .ui-icon {
+  color: var(--nb-ink);
+}
+
+/* Close: a small paper sticker in the corner of the note. */
+.result-card .image-review-close {
+  background: #ffffff;
+  color: var(--nb-ink);
+  border: 1.5px solid var(--nb-rule);
+  box-shadow: 0 2px 5px rgba(40, 32, 90, .18);
+}
+
+.result-card .image-review-close:hover {
+  background: color-mix(in srgb, var(--nb-hl-yellow) 55%, #ffffff);
+}
+
+.result-card .image-review-close:focus-visible {
+  outline: 3px solid var(--nb-ink);
+}
+
+/* The unlocked picture is a sticker with a white die-cut edge. */
+.result-card :is(.puzzle-unlocked-full-image, .jigsaw-unlocked-full-image),
+.result-card .onet-unlocked-image-button,
+.miner-reward-dialog .miner-collection > img {
+  border: 0;
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: 0 0 0 5px #ffffff, 2px 7px 14px rgba(40, 32, 90, .28);
+}
+
+.result-card .onet-unlocked-image-button img {
+  border-radius: 8px;
+}
+
+/* ---------- Thơm Lấp Lánh: result and pause notes ---------- */
+
+.tkc-result-card {
+  position: relative;
+  padding: 34px 26px 24px;
+}
+
+.tkc-result-card.won,
+.tkc-result-card.lost {
+  border: 0;
+}
+
+.tkc-result-card .eyebrow {
+  color: var(--nb-text-soft);
+  font-family: var(--nb-font-print);
+  font-weight: 600;
+  letter-spacing: .08em;
+}
+
+.tkc-result-card h2 {
+  font-family: var(--nb-font-hand);
+  font-weight: 700;
+  color: var(--nb-ink);
+}
+
+.tkc-result-card.lost h2 {
+  color: var(--nb-text-soft);
+}
+
+.tkc-result-card p {
+  color: var(--nb-text);
+}
+
+.tkc-result-stars span {
+  color: rgba(92, 87, 119, .35);
+}
+
+.tkc-result-stars span.earned {
+  color: #e2a21a;
+  text-shadow: none;
+}
+
+.tkc-result-card .tkc-bonus-breakdown {
+  background: none;
+  border: 0;
+  border-top: 1px dashed var(--nb-rule);
+  border-bottom: 1px dashed var(--nb-rule);
+  border-radius: 0;
+  color: var(--nb-text);
+}
+
+.tkc-result-card .tkc-bonus-breakdown :is(b, strong) {
+  color: var(--nb-ink);
+}
+
+.tkc-result-card .tkc-bonus-breakdown small {
+  color: var(--nb-text-soft);
+}
+
+.tkc-result-stats {
+  gap: 0;
+  border-top: 2px solid var(--nb-rule);
+  border-bottom: 2px solid var(--nb-rule);
+}
+
+.tkc-result-stats span {
+  background: none;
+  border-radius: 0;
+}
+
+.tkc-result-stats span + span {
+  border-left: 1px dashed var(--nb-rule);
+}
+
+.tkc-result-stats small {
+  color: var(--nb-text-soft);
+  font-weight: 600;
+}
+
+.tkc-result-stats b {
+  font-family: var(--nb-font-hand);
+  color: var(--nb-ink);
+}
+
+/* The pause note stacks its buttons like the result note does. */
+.tkc-result-card > :is(.primary-button, .secondary-button, .text-button) {
+  width: 100%;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+/* ---------- Đào Dép: pause note over the landscape, reward note, level list ---------- */
+
+.app-shell.nb-world .miner-pause {
+  inset: 50% auto auto 50%;
+  width: min(340px, calc(100% - 32px));
+  height: auto;
+  padding: 30px 22px 20px;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 100vmax rgba(24, 22, 40, .55), 0 22px 44px -18px rgba(10, 8, 30, .6);
+  backdrop-filter: none;
+}
+
+.app-shell.nb-world .miner-pause h2 {
+  font-family: var(--nb-font-hand);
+  color: var(--nb-ink);
+}
+
+.app-shell.nb-world .miner-pause p {
+  color: var(--nb-text-soft);
+}
+
+.miner-album-dialog {
+  border-radius: 4px;
+}
+
+.miner-album-dialog h2 {
+  font-family: var(--nb-font-hand);
+  color: var(--nb-ink);
+}
+
+.miner-album-dialog header small {
+  color: var(--nb-text-soft);
+  font-weight: 600;
+}
+
+.miner-album-dialog .miner-album-close {
+  background: #ffffff;
+  color: var(--nb-ink);
+  border: 1.5px solid var(--nb-rule);
+  border-radius: 50%;
+}
+
+.app-shell.nb-world .miner-instructions {
+  background: none;
+  border: 0;
+  border-left: 3px solid color-mix(in srgb, var(--nb-hl-yellow) var(--nb-hl-alpha), transparent);
+  border-radius: 0;
+  padding: 4px 0 4px 14px;
+  color: var(--nb-text);
+}
+
+.app-shell.nb-world .miner-instructions b {
+  color: var(--nb-ink);
+}
+
+.app-shell.nb-world .miner-level {
+  background: var(--nb-paper);
+  border: 1.5px solid var(--nb-rule);
+  border-radius: 10px;
+  box-shadow: none;
+  color: var(--nb-text-soft);
+}
+
+.app-shell.nb-world .miner-level:not(:disabled) {
+  border: 2px solid var(--nb-ink);
+  color: var(--nb-ink);
+}
+
+.app-shell.nb-world .miner-level:not(:disabled):hover {
+  background: var(--nb-hover-wash);
+}
+
+.app-shell.nb-world .miner-level b {
+  font-family: var(--nb-font-hand);
+}
+
+.app-shell.nb-world .miner-level small {
+  color: inherit;
+}
+
+.app-shell.nb-world .miner-level:disabled {
+  background: none;
+  opacity: .55;
+}
+
+.app-shell.nb-world .miner-legend > div {
+  background: none;
+  border-bottom: 1px dashed var(--nb-rule);
+  border-radius: 0;
+  color: var(--nb-text);
+}
+
+.app-shell.nb-world .miner-legend b {
+  color: var(--nb-ink);
+}
+
+.app-shell.nb-world .miner-legend small {
+  color: var(--nb-text-soft);
+}
+
+/* ---------- Ghép Thơm / Nối Thơm / Mảnh Ghép: intro level pickers and labels ---------- */
+
+.app-shell.nb-world :is(.puzzle-difficulty-guide, .onet-info-chips, .jigsaw-difficulty-guide) span {
+  background: none;
+  border: 1.5px solid var(--nb-rule);
+  box-shadow: none;
+  color: var(--nb-text);
+}
+
+.app-shell.nb-world :is(.puzzle-difficulty-guide, .onet-info-chips) b {
+  color: var(--nb-ink);
+}
+
+.app-shell.nb-world .puzzle-level-card {
+  background: none;
+  border: 0;
+  border-top: 2px solid var(--nb-rule);
+  border-radius: 0;
+  box-shadow: none;
+  padding-inline: 0;
+}
+
+.app-shell.nb-world .puzzle-level-copy b {
+  font-family: var(--nb-font-hand);
+  color: var(--nb-ink);
+  font-size: 18px;
+}
+
+.app-shell.nb-world .puzzle-difficulty-button {
+  background: var(--nb-paper);
+  border: 2px solid var(--nb-ink);
+  border-radius: 10px;
+  box-shadow: none;
+  color: var(--nb-ink);
+  font-weight: 700;
+}
+
+.app-shell.nb-world .puzzle-difficulty-button:not(:disabled):hover {
+  background: var(--nb-hover-wash);
+}
+
+.app-shell.nb-world .puzzle-difficulty-button.done {
+  background: color-mix(in srgb, var(--nb-hl-yellow) 55%, var(--nb-paper));
+  color: #29243d;
+}
+
+.app-shell.nb-world .puzzle-difficulty-button:disabled {
+  background: none;
+  border: 1.5px solid var(--nb-rule);
+  color: var(--nb-text-soft);
+  opacity: .6;
+}
+
+.app-shell.nb-world .onet-level-title {
+  font-family: var(--nb-font-hand);
+  color: var(--nb-ink);
+}
+
+.app-shell.nb-world .onet-level-title small {
+  color: var(--nb-text-soft);
+  font-family: var(--nb-font-print);
+}
+
+.app-shell.nb-world .onet-level-button {
+  background: var(--nb-paper);
+  border: 1.5px solid var(--nb-rule);
+  border-radius: 10px;
+  box-shadow: none;
+  color: var(--nb-ink);
+}
+
+.app-shell.nb-world .onet-level-button:not(:disabled):hover {
+  background: var(--nb-hover-wash);
+}
+
+.app-shell.nb-world .onet-level-button b {
+  font-family: var(--nb-font-hand);
+  font-size: 20px;
+}
+
+.app-shell.nb-world .onet-level-button small {
+  color: var(--nb-text-soft);
+}
+
+.app-shell.nb-world .onet-level-button.chosen {
+  background: color-mix(in srgb, var(--nb-hl-yellow) 55%, var(--nb-paper));
+  border: 2px solid var(--nb-ink);
+  color: #29243d;
+}
+
+.app-shell.nb-world .onet-level-button.chosen small {
+  color: #5c5777;
+}
+
+.app-shell.nb-world .onet-level-button:disabled {
+  background: none;
+  color: var(--nb-text-soft);
+  opacity: .55;
+}
+
+.app-shell.nb-world .onet-level-details {
+  background: none;
+  border: 0;
+  border-top: 1px dashed var(--nb-rule);
+  border-radius: 0;
+  color: var(--nb-text);
+}
+
+.app-shell.nb-world .onet-level-details strong {
+  color: var(--nb-ink);
+}
+
+/* ---------- Nối Thơm in play ---------- */
+
+.app-shell.nb-world .onet-message {
+  color: var(--nb-text-soft);
+}
+
+.app-shell.nb-world .onet-progress-track {
+  background: var(--nb-line-strong);
+  border-radius: 2px;
+}
+
+.app-shell.nb-world .onet-progress-track span {
+  background: color-mix(in srgb, var(--nb-hl-yellow) 90%, var(--nb-ink));
+}
+
+.app-shell.nb-world .onet-cell .onet-tile-number {
+  background: var(--nb-ink);
+  color: var(--nb-action-text);
+}
+
+/* ---------- Ghép Thơm: the board is a frame drawn in ink ---------- */
+
+.app-shell.nb-world .puzzle-board {
+  background: var(--nb-paper);
+  border: 2px solid var(--nb-ink);
+  border-radius: 6px;
+  box-shadow: 0 12px 26px -16px var(--nb-shadow);
+}
+
+.app-shell.nb-world .puzzle-board-sliding > .puzzle-tile.empty {
+  background: repeating-linear-gradient(135deg, var(--nb-line-strong) 0 2px, transparent 2px 9px);
+  border: 1.5px dashed var(--nb-rule);
+  box-shadow: none;
+}
+
+/* ---------- Header level chip (Dò mìn, Nhớ Lời Thơm, Bốn Quân) ---------- */
+
+.app-shell.nb-world .level-chip {
+  background: none;
+  border: 1.5px solid var(--nb-rule);
+  border-radius: 999px;
+  color: var(--nb-ink);
+  font-family: var(--nb-font-print);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+
+/* ---------- Dò mìn: tool switch and the squared board ---------- */
+
+.app-shell.nb-world .mode-switch {
+  background: none;
+  border: 1.5px solid var(--nb-rule);
+  border-radius: 10px;
+}
+
+.app-shell.nb-world .mode-switch button {
+  color: var(--nb-text-soft);
+  font-family: var(--nb-font-print);
+  font-size: 12px;
+}
+
+.app-shell.nb-world .mode-switch button.selected {
+  background: color-mix(in srgb, var(--nb-hl-yellow) var(--nb-hl-alpha), transparent);
+  color: #29243d;
+}
+
+.app-shell.nb-world .mine-cell {
+  background: color-mix(in srgb, var(--nb-ink) 22%, var(--nb-paper));
+  border: 1px solid color-mix(in srgb, var(--nb-ink) 35%, var(--nb-paper));
+  border-radius: 3px;
+}
+
+.app-shell.nb-world .mine-cell:nth-child(odd):not(.revealed):not(.flagged) {
+  background: color-mix(in srgb, var(--nb-ink) 28%, var(--nb-paper));
+}
+
+.app-shell.nb-world .mine-cell.revealed,
+.app-shell.nb-world .mine-cell:nth-child(odd).revealed {
+  background: var(--nb-paper);
+  border-color: var(--nb-line-strong);
+}
+
+.app-shell.nb-world .mine-cell.flagged,
+.app-shell.nb-world .mine-cell:nth-child(odd).flagged {
+  background: color-mix(in srgb, var(--nb-hl-yellow) var(--nb-hl-alpha), var(--nb-paper));
+}
+
+.app-shell.nb-world .mine-cell.bomb {
+  background: color-mix(in srgb, var(--nb-hl-pink) var(--nb-hl-alpha), var(--nb-paper));
+}
+
+.app-shell.nb-world .mine-board .mine-cell.flagged.wrong-flag {
+  background: color-mix(in srgb, var(--nb-hl-pink) 45%, var(--nb-paper));
+}
+
+@media (hover: hover) {
+  .app-shell.nb-world .mine-board:not(.ended) .mine-cell:not(.revealed):not(.flagged):hover {
+    background: color-mix(in srgb, var(--nb-ink) 42%, var(--nb-paper));
+    border-color: var(--nb-ink);
+  }
+}
+
+/* Numbers on lamp-off paper: the same hues, lifted so they read on dark ink-blue. */
+:root[data-theme="dark"] .app-shell.nb-world .mine-cell.n1 { color: #8cb8ff; }
+:root[data-theme="dark"] .app-shell.nb-world .mine-cell.n2 { color: #8fe0a6; }
+:root[data-theme="dark"] .app-shell.nb-world .mine-cell.n3 { color: #ff9aa2; }
+:root[data-theme="dark"] .app-shell.nb-world .mine-cell.n4 { color: #c3b8ff; }
+:root[data-theme="dark"] .app-shell.nb-world .mine-cell.n5 { color: #ffb38a; }
+:root[data-theme="dark"] .app-shell.nb-world .mine-cell.n6 { color: #7fe0e4; }
+:root[data-theme="dark"] .app-shell.nb-world .mine-cell.n7 { color: #ece9f6; }
+:root[data-theme="dark"] .app-shell.nb-world .mine-cell.n8 { color: #b0b8dc; }
+
+/* ---------- Nhanh Tay Bắt Thơm: the tap area is a sheet marked with highlighter ---------- */
+
+.app-shell.nb-world .reaction-zone,
+.app-shell.nb-world .reaction-zone.waiting {
+  background: none;
+  border: 2px dashed var(--nb-rule);
+  border-radius: 6px;
+  color: var(--nb-text);
+}
+
+.app-shell.nb-world .reaction-zone h2 {
+  font-family: var(--nb-font-hand);
+  color: var(--nb-ink);
+}
+
+.app-shell.nb-world .reaction-zone p {
+  color: var(--nb-text-soft);
+  opacity: 1;
+}
+
+.app-shell.nb-world :is(.reaction-zone.go, .reaction-zone.avoided) {
+  background: color-mix(in srgb, var(--nb-hl-green) var(--nb-hl-alpha), transparent);
+  border: 2px solid transparent;
+}
+
+.app-shell.nb-world :is(.reaction-zone.early, .reaction-zone.reaction-trap, .reaction-zone.bomb-hit) {
+  background: color-mix(in srgb, var(--nb-hl-pink) var(--nb-hl-alpha), transparent);
+  border: 2px solid transparent;
+}
+
+.app-shell.nb-world .reaction-zone.measured {
+  background: color-mix(in srgb, var(--nb-hl-yellow) var(--nb-hl-alpha), transparent);
+  border: 2px solid transparent;
+}
+
+/* A full highlight flips the ink dark, in both lights. */
+.app-shell.nb-world :is(.reaction-zone.go, .reaction-zone.avoided, .reaction-zone.early, .reaction-zone.reaction-trap, .reaction-zone.bomb-hit, .reaction-zone.measured) :is(h2, p, .reaction-symbol) {
+  color: #29243d;
+}
+
+.app-shell.nb-world .reaction-round-results span {
+  border: 1.5px solid var(--nb-rule);
+  border-radius: 8px;
+  color: var(--nb-text);
+  background: var(--nb-paper);
+}
+
+/* ---------- Nhớ Lời Thơm: result written in the play area ---------- */
+
+.app-shell.nb-world .simon-result-icon {
+  background: var(--nb-sticker-edge);
+  color: var(--nb-ink);
+  box-shadow: 0 0 0 3px var(--nb-sticker-edge), 1px 4px 7px var(--nb-shadow);
+}
+
+.app-shell.nb-world :is(.simon-result, .jigsaw-result:not(.result-card)) h2 {
+  font-family: var(--nb-font-hand);
+  color: var(--nb-ink);
+}
+
+.app-shell.nb-world :is(.simon-result, .jigsaw-result:not(.result-card)) p {
+  color: var(--nb-text-soft);
+}
+
+/* ---------- JGKiD Piano Tiles: result written in the notebook (like Note Highway) ---------- */
+
+.app-shell.nb-world .piano-result {
+  background: none;
+  border: 2px dashed var(--nb-rule);
+  border-radius: 10px;
+  color: var(--nb-text);
+}
+
+.app-shell.nb-world .piano-result h2 {
+  font-family: var(--nb-font-hand);
+  color: var(--nb-ink);
+}
+
+.app-shell.nb-world .piano-result-won {
+  color: var(--nb-ink);
+}
+
+.app-shell.nb-world .piano-result-failed {
+  color: #c0335f;
+}
+
+:root[data-theme="dark"] .app-shell.nb-world .piano-result-failed {
+  color: #ff9ec7;
+}
+
+.app-shell.nb-world .piano-result-stars .result-stars span.earned,
+.app-shell.nb-world .piano-result.crown .result-stars span.earned {
+  color: #e2a21a;
+  text-shadow: none;
+}
+
+.app-shell.nb-world .piano-result.failed .result-stars span,
+.app-shell.nb-world .piano-result-stars .result-stars span:not(.earned) {
+  color: color-mix(in srgb, var(--nb-text-soft) 45%, transparent);
+}
+
+.app-shell.nb-world .piano-badge {
+  background: color-mix(in srgb, var(--nb-hl-pink) var(--nb-hl-alpha), transparent);
+  color: #29243d;
+  border-radius: 4px;
+}
+
+.app-shell.nb-world .piano-badge.fc {
+  background: color-mix(in srgb, var(--nb-hl-blue) var(--nb-hl-alpha), transparent);
+}
+
+.app-shell.nb-world .piano-badge.ap {
+  background: color-mix(in srgb, var(--nb-hl-yellow) var(--nb-hl-alpha), transparent);
+}
+
+.app-shell.nb-world .piano-result-grid {
+  gap: 0;
+  border-top: 2px solid var(--nb-rule);
+  border-bottom: 2px solid var(--nb-rule);
+}
+
+.app-shell.nb-world .piano-result-grid div {
+  background: none;
+  border-radius: 0;
+}
+
+.app-shell.nb-world .piano-result-grid div + div {
+  border-left: 1px dashed var(--nb-rule);
+}
+
+.app-shell.nb-world .piano-result-grid dt {
+  color: var(--nb-text-soft);
+  font-weight: 600;
+}
+
+.app-shell.nb-world .piano-result-grid dd {
+  color: var(--nb-ink);
+}
+
+.app-shell.nb-world .piano-judgements {
+  color: var(--nb-text-soft);
+}
+
+.app-shell.nb-world .piano-judgements b {
+  color: var(--nb-ink);
+}
+
+/* ---------- Toasts and cue labels ---------- */
+
+/* "Mở khóa thành tựu!": a small note taped at the bottom of the page. */
+.unlock-toast {
+  position: fixed;
+  padding: 20px 16px 14px;
+  font-size: 13px;
+}
+
+.unlock-toast span {
+  font-family: var(--nb-font-hand);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--nb-ink);
+}
+
+.unlock-toast b {
+  color: var(--nb-text);
+}
+
+.unlock-toast button {
+  background: transparent;
+  color: var(--nb-ink);
+  border: 1.5px solid var(--nb-rule);
+  font-family: var(--nb-font-print);
+  font-weight: 700;
+}
+
+.unlock-toast button:first-of-type {
+  background: var(--nb-action);
+  color: var(--nb-action-text);
+  border-color: transparent;
+}
+
+/* "Bắt đầu nào!" and other cue labels: a slip of paper, not a dark pill.
+   The effects layer is portalled to <body>, so this is not under the shell. */
+.game-fx-label {
+  background: #fafaf6;
+  color: #3a2f96;
+  border: 1.5px solid rgba(58, 47, 150, .3);
+  border-radius: 4px;
+  font-family: var(--nb-font-hand);
+  font-weight: 700;
+  box-shadow: 0 6px 14px -6px rgba(20, 16, 50, .45);
+}
+
+/* ---------- Ranking detail (opened from a result note) ---------- */
+
+.rank-detail-panel header {
+  background: none;
+  border-bottom: 2px solid var(--nb-rule);
+}
+
+.rank-detail-panel header small {
+  color: var(--nb-text-soft);
+}
+
+.rank-detail-panel h2 {
+  font-family: var(--nb-font-hand);
+  color: var(--nb-ink);
+}
+
+.rank-detail-close {
+  background: #ffffff;
+  color: var(--nb-ink);
+  border: 1.5px solid var(--nb-rule);
+}
+
+.rank-detail-summary,
+.rank-detail-list dl div {
+  border-bottom: 1px dashed var(--nb-rule);
+}
+
+.rank-detail-list dd {
+  color: var(--nb-ink);
+}
+
+.rank-detail-panel footer {
+  background: none;
+  border-top: 1px dashed var(--nb-rule);
+}
+
+.rank-detail-panel footer button {
+  background: transparent;
+  border: 1.5px solid var(--nb-rule);
+  color: var(--nb-ink);
+}
+
+/* Game load error: the dev-only detail is a pencilled note, scrollable. */
+.app-shell.nb-world .game-load-error {
+  max-height: 200px;
+  overflow: auto;
+  margin: 12px 0;
+  padding: 10px 12px;
+  border: 1.5px dashed var(--nb-rule);
+  border-radius: 6px;
+  color: var(--nb-text-soft);
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

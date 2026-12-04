@@ -10,7 +10,7 @@ const gameIds = GAMES.map(g=>g.id);
 const fresh=()=>({metrics:{},puzzleCollection:{},jigsawCollection:{}});
 
 test('registry is unique, complete, and every Vite game module exists',()=>{
- assert.equal(gameIds.length,13);
+ assert.equal(gameIds.length,14);
  assert.deepEqual(validateGameRegistry().errors,[]);
  for (const game of GAMES){
   assert.equal(hasGame(game.id),true);

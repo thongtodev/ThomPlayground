@@ -11,7 +11,7 @@ import {
 const source=name=>readFileSync(new URL('../'+name,import.meta.url),'utf8');
 
 test('MVC Model is one source of truth for every game score/rank/result unit',()=>{
-  assert.equal(Object.keys(DEFAULT_TERMINOLOGY.games).length,13);
+  assert.equal(Object.keys(DEFAULT_TERMINOLOGY.games).length,14);
   for(const [id,game] of Object.entries(DEFAULT_TERMINOLOGY.games)){
     assert.equal(rankingUnit(id),unit(game.rankingUnit));
     for(const [kind,key] of Object.entries(game.resultUnits))assert.equal(resultUnit(id,kind),unit(key));

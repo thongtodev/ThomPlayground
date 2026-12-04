@@ -7,6 +7,14 @@
     <meta name="description" content="Thơm Playground – sân chơi mini game cùng chú Thơm." />
     <link rel="icon" type="image/png" href="/assets/thom-avatar.png" />
     <title>Thơm Playground</title>
+    <script>
+      (function () {
+        var p = 'auto';
+        try { p = localStorage.getItem('thom-theme') || 'auto'; } catch (e) {}
+        var dark = p === 'dark' || (p !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      })();
+    </script>
   </head>
   <body><div id="root"></div><script type="module" src="/src/main.jsx"></script></body>
 </html>

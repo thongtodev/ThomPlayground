@@ -17,7 +17,7 @@ function qualifies(game,row,album){
   const m=/^(.*)-(easy|hard)$/.exec(v);
   return kind==='steps'&&m&&(album.some(x=>x.id===m[1])||(game==='puzzle'&&!album.length&&m[1]==='default-thom'));
  }
- if(game==='piano')return kind==='score'&&n>0;
+ if(game==='piano'||game==='note-highway')return kind==='score'&&n>0;
  if(game==='onet')return kind==='score'&&/^level-([1-9]|1\d|20)$/.test(v)&&n>=2400;
  if(game==='tic')return kind==='wins'&&n>0&&/^\d+-(easy|medium|hard|impossible)$/.test(v)&&(d.mode||'ai')==='ai'&&d.winner!=='draw'&&(!d.playerMark||d.winner===d.playerMark);
  if(game==='connect4')return kind==='score'&&n>0&&/^ai-(easy|medium|hard)$/.test(v)&&(d.mode||'ai')==='ai';

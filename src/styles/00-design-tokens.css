@@ -3,7 +3,7 @@
    Feature-specific art colors intentionally remain in their own CSS files. */
 :root {
   --ds-font-body: 'DM Sans', sans-serif;
-  --ds-font-heading: 'Space Grotesk', sans-serif;
+  --ds-font-heading: 'Baloo 2', sans-serif;
   --ds-ink: #191326;
   --ds-canvas: #191326;
   --ds-surface: #211a30;
