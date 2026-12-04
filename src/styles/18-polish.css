@@ -29,3 +29,34 @@
 .tkc-cell{cursor:pointer}
 .tkc-cell:active{filter:brightness(.92)}
 @media (prefers-reduced-motion: reduce){.game-card:active,.onet-cell:not(.onet-empty):active{transform:none}}
+
+/* Result dialog: the card rises in, the icon pops, stars land one by one, the
+   record badge bounces with a shine; a loss is shown in calm colours. */
+.leaderboard-result-card{animation:fx-result-in .34s cubic-bezier(.2,.9,.3,1.15) both}
+@keyframes fx-result-in{from{transform:translateY(18px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+.fx-result-icon{animation:fx-result-icon .55s .12s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes fx-result-icon{0%{transform:scale(.3) rotate(-14deg);opacity:0}100%{transform:none;opacity:1}}
+.leaderboard-result-card.is-win .fx-result-icon svg{animation:fx-result-glow 1.6s .7s ease-in-out 2}
+@keyframes fx-result-glow{50%{filter:drop-shadow(0 0 10px #f6cf67)}}
+.result-stars{display:flex;justify-content:center;gap:6px;margin:2px 0 6px;font-size:30px;line-height:1}
+.result-stars span{color:#d9d2e3;text-shadow:0 1px 0 #fff}
+.result-stars span.earned{color:#f2b53a;text-shadow:0 2px 6px #f2b53a66;animation:fx-star-in .42s var(--d) cubic-bezier(.3,1.7,.5,1) both}
+@keyframes fx-star-in{0%{transform:scale(0) rotate(-40deg);opacity:0}100%{transform:none;opacity:1}}
+.game-record-badge{position:relative;overflow:hidden;padding:5px 14px;border-radius:999px;background:linear-gradient(90deg,#8a3f87,#c5579a);color:#fff3cf;box-shadow:0 4px 14px #8a3f8755;animation:fx-record-in .5s .8s cubic-bezier(.3,1.8,.5,1) both}
+.game-record-badge::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,#ffffff88 50%,transparent 65%);transform:translateX(-120%);animation:fx-record-shine 1.1s 1.3s ease-out 2}
+@keyframes fx-record-in{0%{transform:scale(.2);opacity:0}100%{transform:none;opacity:1}}
+@keyframes fx-record-shine{to{transform:translateX(120%)}}
+.leaderboard-result-card.is-loss .leaderboard-result-top h2{color:#6f6482}
+.leaderboard-result-card.is-loss .leaderboard-result-icon{color:#9b90ad;filter:none}
+.leaderboard-result-card.is-loss .game-result-count{color:#b9aecb}
+@media (prefers-reduced-motion: reduce){
+ .leaderboard-result-card,.fx-result-icon,.leaderboard-result-card.is-win .fx-result-icon svg,.result-stars span.earned,.game-record-badge,.game-record-badge::after{animation:none}
+}
+
+/* Result dialog on its cream card: readable score and secondary buttons (they were
+   styled for dark backgrounds: white text on cream). */
+.leaderboard-result-card .game-result-count{color:#b0742b}
+.leaderboard-result-card.is-loss .game-result-count{color:#8f84a3}
+.leaderboard-result-card .secondary-button{background:#fff;color:#5b3d6b;border-color:#e2d3e3}
+.leaderboard-result-card .secondary-button:hover{background:#f6edf5}
+.leaderboard-result-card .secondary-button:active{transform:translateY(1px)}

@@ -10,7 +10,6 @@ export const reduced=()=>globalThis.matchMedia?.('(prefers-reduced-motion: reduc
 // Win/lose moments: gameEffect({type:'win'|'lose', selector?, label?}) at the moment
 // the round is decided. The result dialog does not celebrate again right after a win.
 let lastWinAt=-Infinity;
-export const WIN_NOTES=[660,880,1175],LOSE_NOTES=[392,311,247];
 export function gameEffect(detail){
  if(detail?.type==='win')lastWinAt=Date.now();
  if(typeof window!=='undefined'&&!document.hidden)window.dispatchEvent(new CustomEvent(EVENT,{detail}));
@@ -34,12 +33,10 @@ export function GameEffects({playSound,scope}){
    const el=d.element||document.querySelector(d.selector||'.game-heading');
    const point=d.point||center(el)||{x:innerWidth/2,y:innerHeight*.4};
    const id=++serial.current;
-   if(d.sound)sound.current?.(d.sound,.07);
+   // d.sound: a frequency (one tone) or a shared sound name ('correct', 'combo', …; d.soundVariant).
+   if(d.sound)sound.current?.(d.sound,typeof d.sound==='string'?d.soundVariant:.07);
    if(d.haptic&&!reduced())navigator.vibrate?.(18);
-   if(d.type==='win'||d.type==='lose'){
-    // A short rising (win) or falling (lose) three-note jingle.
-    (d.type==='win'?WIN_NOTES:LOSE_NOTES).forEach((f,i)=>{const t=setTimeout(()=>{timers.delete(t);sound.current?.(f,.09);},i*(d.type==='win'?110:170));timers.add(t);});
-   }
+   if(d.type==='win'||d.type==='lose')sound.current?.(d.type);
    if(d.type==='lose'){
     if(!reduced())navigator.vibrate?.([40,60,40]);
     if(el){el.classList.add('fx-lose');const t=setTimeout(()=>{timers.delete(t);el.classList.remove('fx-lose');},900);timers.add(t);}
@@ -95,7 +92,7 @@ export function useGameJuice(game,state){
   if(game==='mole'&&state.hit&&state.hit!==p.hit){
    const hole=all('.mole-hole')[state.hit.index];
    gameEffect({type:state.hit.kind==='bomb'?'shake':'spark',element:hole?.querySelector('.mole-hit-feedback'),point:center(hole),haptic:state.hit.kind==='bomb'});
-   if(state.combo===3||state.combo===5)gameEffect({type:'spark',element:hole,label:`Combo ${state.combo}!`,duration:1200,sound:state.combo===3?880:1040});
+   if(state.combo===3||state.combo===5)gameEffect({type:'spark',element:hole,label:`Combo ${state.combo}!`,duration:1200,sound:'combo',soundVariant:state.combo});
   }
   if(game==='tic'&&state.board!==p.board){
    all('.tic-token.fx-last-move').forEach(el=>el.classList.remove('fx-last-move'));
@@ -165,12 +162,23 @@ export function ResultEffects({result,playSound}){
  const ref=useRef(null);
  useEffect(()=>{
   if(ref.current===result)return;ref.current=result;
-  // A win already celebrated when it happened: the dialog only adds the record label.
-  if(isCelebration(result)&&!celebratedRecently())gameEffect({type:'celebrate',duration:2200,label:result.isNewBest?'Kỷ lục mới!':undefined});
-  else if(result.isNewBest)gameEffect({type:'pop',label:'Kỷ lục mới!',duration:1600});
-  if(result.isNewBest&&isCelebration(result))playSound?.(1040,.12);
+  // A win already celebrated when it happened is not celebrated again; the record
+  // is shown by the badge below (no floating label over the score).
+  if(isCelebration(result)&&!celebratedRecently())gameEffect({type:'celebrate',duration:2200});
+  // The record sparkle comes after the score has counted up.
+  if(result.isNewBest&&isCelebration(result)){const t=setTimeout(()=>playSound?.('record'),reduced()?0:900);return()=>clearTimeout(t);}
  },[result,playSound]);
- return result.isNewBest?<div className="game-record-badge">✦ Kỷ lục mới!</div>:null;
+ return result.isNewBest?<div className="game-record-badge"><span>✦ Kỷ lục mới!</span></div>:null;
+}
+/** Stars (or crowns) of a result, revealed one by one with a rising note each. */
+export function ResultStars({count=0,max=3,symbol='★',playSound,delay=.45,label}){
+ const earned=Math.max(0,Math.min(max,Math.round(Number(count)||0)));
+ useEffect(()=>{
+  if(!earned)return;
+  const quiet=reduced(),timers=Array.from({length:earned},(_,i)=>setTimeout(()=>playSound?.('star',i),quiet?0:(delay+i*.28)*1000));
+  return()=>timers.forEach(clearTimeout);
+ },[earned,delay,playSound]);
+ return <div className="result-stars" role="img" aria-label={label||`${earned} trên ${max}`}>{Array.from({length:max},(_,i)=><span key={i} className={i<earned?'earned':''} style={{'--d':`${delay+i*.28}s`}} aria-hidden="true">{symbol}</span>)}</div>;
 }
 export function useResultDelay(result){
  const [shown,setShown]=useState(null);
@@ -181,13 +189,18 @@ export function useResultDelay(result){
  },[result]);
  return shown===result?shown:null;
 }
-export function CountUp({value}){
+export function CountUp({value,playSound}){
  const ref=useRef(null);
  useEffect(()=>{
   if(!ref.current)return;
   if(reduced()){ref.current.textContent=Number(value).toLocaleString('vi-VN');return;}
-  const control=animate(0,Number(value)||0,{duration:.6,onUpdate:v=>{if(ref.current)ref.current.textContent=Math.round(v).toLocaleString('vi-VN');}});
+  // Soft ticks while counting (at most one every 90 ms).
+  let lastTick=0;
+  const control=animate(0,Number(value)||0,{duration:.8,ease:'easeOut',onUpdate:v=>{
+   if(ref.current)ref.current.textContent=Math.round(v).toLocaleString('vi-VN');
+   const now=performance.now();if(playSound&&now-lastTick>90&&Math.round(v)<Number(value)){lastTick=now;playSound('tick');}
+  }});
   return()=>control.stop();
- },[value]);
+ },[value,playSound]);
  return <span ref={ref}>{value}</span>;
 }

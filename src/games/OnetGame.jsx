@@ -88,7 +88,7 @@ function OnetGame({onAlbums,onHome,playSound=()=>{},saveRecord,onEvent,onResultR
    setSelected(null);
    setInvalidPair([selected,index]);
    invalidTimer.current=setTimeout(()=>{setInvalidPair(null);invalidTimer.current=null;},360);
-   playSound(180,.06);
+   playSound('wrong');
    setNotice(board[selected]===board[index]?'Hai chú đúng đôi rồi mà đường đang bị chắn, tìm đôi khác nha!':'Úi, hai chú này chưa giống nhau đâu. Chim cá nhìn lại xíu nha!');return;
   }
   const now=performance.now();chain.current=now-lastMatchAt.current<4000?chain.current+1:1;lastMatchAt.current=now;

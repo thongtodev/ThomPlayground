@@ -10,7 +10,7 @@ const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
 
 test('result modal closes from its X button and backdrop without closing on inner clicks', () => {
   assert.match(leaderboard, /className="overlay leaderboard-overlay"[^>]*onClick=\{onClose\}/);
-  assert.match(leaderboard, /className="result-card leaderboard-result-card" onClick=\{event=>event\.stopPropagation\(\)\}/);
+  assert.match(leaderboard, /className=\{`result-card leaderboard-result-card [^`]*`\} onClick=\{event=>event\.stopPropagation\(\)\}/);
   assert.match(leaderboard, /className="close-modal leaderboard-result-close" onClick=\{onClose\} aria-label="Đóng kết quả"/);
   assert.match(css, /\.leaderboard-result-close\{position:absolute;top:10px;right:10px/);
 });

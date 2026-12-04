@@ -543,3 +543,16 @@
 @media (prefers-reduced-motion: reduce) {
   .piano-intro { animation: none; }
 }
+
+/* Result: stars/crowns land one by one (ResultStars), badges pop after them. */
+.piano-result-stars .result-stars { font-size: 40px; gap: 10px; margin: 4px 0; }
+.piano-result.crown .result-stars span.earned { color: #f6cf67; }
+.piano-result.failed .result-stars span { color: #5c5470; text-shadow: none; }
+.piano-badges .piano-badge { animation: piano-badge-in 0.45s 1.2s cubic-bezier(0.3, 1.8, 0.5, 1) both; }
+.piano-badges .piano-badge + .piano-badge { animation-delay: 1.35s; }
+@keyframes piano-badge-in { from { transform: scale(0.2); opacity: 0; } to { transform: none; opacity: 1; } }
+.piano-result { animation: piano-result-in 0.35s ease-out both; }
+@keyframes piano-result-in { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .piano-badges .piano-badge, .piano-result { animation: none; }
+}

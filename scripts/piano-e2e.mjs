@@ -400,7 +400,7 @@ try {
     await autoplay(page, {});
     await result.waitFor({ timeout: 90000 });
     const crownText = (await result.innerText()).replace(/\s+/g, ' ');
-    const crowns = await page.locator('.piano-result-stars').getAttribute('aria-label');
+    const crowns = await page.locator('.piano-result-stars [role=img]').getAttribute('aria-label');
     assert.match(crowns, /trên 3 vương miện$/);
     const c = await counts(page).catch(() => null);
     step('Verse 2 (Crown) bằng bàn phím đến màn kết quả', {

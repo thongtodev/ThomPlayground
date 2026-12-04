@@ -1,7 +1,7 @@
 import {useTerminology} from './mvc/terminology/views/TerminologyProvider.jsx';
 import {label,unit} from './mvc/terminology/controller/terminologyController.js';
 import {displayGameText,resultMetricUnit} from './displayTerminology.js';
-import {ResultEffects,CountUp} from './effects/GameEffects.jsx';
+import {ResultEffects,ResultStars,CountUp} from './effects/GameEffects.jsx';
 import {isCelebration} from './effects/effectRules.js';
 import RankedBoard from './RankedBoard';
 import {levelLabel} from './levelLabels';
@@ -64,9 +64,9 @@ export function LeaderboardResultModal({playSound,onViewAlbum,albums,result,onCl
     } catch {}
   };
   return createPortal(<div className="overlay leaderboard-overlay" role="dialog" aria-modal="true" aria-label={`Kết quả và ${label('ranking',terminology)}`} onClick={onClose}>
-    <div className="result-card leaderboard-result-card" onClick={event=>event.stopPropagation()}>
+    <div className={`result-card leaderboard-result-card ${isCelebration(result)?'is-win':'is-loss'}`} onClick={event=>event.stopPropagation()}>
       <button type="button" className="close-modal leaderboard-result-close" onClick={onClose} aria-label="Đóng kết quả"><Icon name="close" size={18}/></button>
-      <ResultEffects result={result} playSound={playSound}/>{result.gameId==='mole'&&result.metricValue>0&&<div className="game-loot" aria-hidden="true">{[0,1,2,3,4].map(i=><img key={i} src="/assets/slipper-cursor.png" alt="" style={{'--start-x':`${(i-2)*42}px`,animationDelay:`${i*.05}s`}}/>)}</div>}{!['tic','connect4'].includes(result.gameId)&&<div className="game-result-count"><CountUp value={result.metricValue}/><small> {resultMetricUnit(result.gameId,result.metricKind,terminology)}</small></div>}<div className="leaderboard-result-scroll"><div className="leaderboard-result-top"><span className={`leaderboard-result-icon ${isCelebration(result)?'':'is-loss'}`}><Icon name={isCelebration(result)?'trophy':'rotate'} size={38}/></span><span className="eyebrow">{result.gameName}</span><h2>{result.title || 'Ván chơi kết thúc!'}</h2><p>{resultText(result.gameId,result.summary,terminology)}</p>{onViewAlbum&&<button type="button" className="primary-button miner-view-album" onClick={onViewAlbum}><Icon name="gallery" size={20}/> Xem bộ sưu tập</button>}</div>
+      <ResultEffects result={result} playSound={playSound}/>{result.gameId==='mole'&&result.metricValue>0&&<div className="game-loot" aria-hidden="true">{[0,1,2,3,4].map(i=><img key={i} src="/assets/slipper-cursor.png" alt="" style={{'--start-x':`${(i-2)*42}px`,animationDelay:`${i*.05}s`}}/>)}</div>}{!['tic','connect4'].includes(result.gameId)&&<div className="game-result-count"><CountUp value={result.metricValue} playSound={playSound}/><small> {resultMetricUnit(result.gameId,result.metricKind,terminology)}</small></div>}<div className="leaderboard-result-scroll"><div className="leaderboard-result-top"><span className={`leaderboard-result-icon fx-result-icon ${isCelebration(result)?'':'is-loss'}`}><Icon name={isCelebration(result)?'trophy':'rotate'} size={38}/></span>{Number(result.details?.stars)>0&&<ResultStars count={result.details.stars} playSound={playSound}/>}<span className="eyebrow">{result.gameName}</span><h2>{result.title || 'Ván chơi kết thúc!'}</h2><p>{resultText(result.gameId,result.summary,terminology)}</p>{onViewAlbum&&<button type="button" className="primary-button miner-view-album" onClick={onViewAlbum}><Icon name="gallery" size={20}/> Xem bộ sưu tập</button>}</div>
       <div className="leaderboard-personal-best"><span><small>{label('personalRecord',terminology)}</small><b>{resultText(result.gameId,result.personalBest?.metricLabel || (result.eligible ? result.metricLabel : 'Chưa có'),terminology)}</b></span><span className="leaderboard-personal-badge"><Icon name="star" size={13}/> Cá nhân</span></div>
       {result.eligible ? <form className="leaderboard-submit-form" onSubmit={submit}>
         <label htmlFor="leaderboard-player-name">Tên của bạn</label>

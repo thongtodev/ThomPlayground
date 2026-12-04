@@ -6,7 +6,7 @@ import SongRanking from '../features/piano/SongRanking.jsx';
 import Stage from '../features/piano/Stage.jsx';
 import { asset, audioBytes, getPack, listSongs, localLibrary } from '../features/piano/repository.js';
 import Icon from '../Icon';
-import { gameEffect } from '../effects/GameEffects.jsx';
+import { gameEffect, ResultStars, CountUp } from '../effects/GameEffects.jsx';
 import { useTerminology } from '../mvc/terminology/views/TerminologyProvider.jsx';
 import { label, unit } from '../mvc/terminology/controller/terminologyController.js';
 import '../styles/piano.css';
@@ -53,7 +53,7 @@ function Cover({ song }) {
   );
 }
 
-export default function PianoTilesGame({ onHome, saveRecord, onEvent, onResultReady }) {
+export default function PianoTilesGame({ onHome, saveRecord, onEvent, onResultReady, playSound }) {
   const terminology = useTerminology(),
     dep = unit('dep', terminology);
   const [songs, setSongs] = useState([]),
@@ -102,6 +102,11 @@ export default function PianoTilesGame({ onHome, saveRecord, onEvent, onResultRe
     const type = outcome.current;
     outcome.current = null;
     gameEffect(type === 'win' ? { type: 'win' } : { type: 'lose', selector: '.piano-result' });
+    // A new record sparkles after the stars have landed.
+    if (result.newBest && !result.failed && result.tier > 0) {
+      const t = setTimeout(() => playSound?.('record'), 600 + result.tier * 280);
+      return () => clearTimeout(t);
+    }
   }, [result]);
   useEffect(
     () => () => {
@@ -297,9 +302,14 @@ export default function PianoTilesGame({ onHome, saveRecord, onEvent, onResultRe
             </p>
           )}
           <h2>{result.display}</h2>
-          <p className="piano-result-stars" aria-label={result.tier + ' trên 3 ' + tierName(result.level)}>
-            {tierText(result.level, result.tier)}
-          </p>
+          <div className="piano-result-stars">
+            <ResultStars
+              count={result.tier}
+              symbol={result.level === 'crown' ? '♛' : '★'}
+              playSound={playSound}
+              label={result.tier + ' trên 3 ' + tierName(result.level)}
+            />
+          </div>
           <p className="piano-badges">
             {result.newBest && !result.failed && <span className="piano-badge">Kỷ lục mới!</span>}
             {result.allPerfect && <span className="piano-badge ap">All Perfect</span>}
@@ -308,7 +318,9 @@ export default function PianoTilesGame({ onHome, saveRecord, onEvent, onResultRe
           <dl className="piano-result-grid">
             <div>
               <dt>{dep[0].toLocaleUpperCase('vi-VN') + dep.slice(1)}</dt>
-              <dd>{result.score}</dd>
+              <dd>
+                <CountUp value={result.score} playSound={playSound} />
+              </dd>
             </div>
             <div>
               <dt>{result.failed ? 'Đã chơi' : 'Chính xác'}</dt>

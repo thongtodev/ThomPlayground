@@ -8,7 +8,7 @@ const end = source.indexOf('\nasync function renderSquareImage', start);
 const simon = source.slice(start, end);
 
 test('Nhớ Lời Thơm highlights a correct player selection before advancing', () => {
-  assert.match(simon, /if\(sequence\[at\]!==index\)\{inputLock\.current=true;setActive\(-1\);setWrong\(index\);playSound\(180,.14\);feedbackTimer\.current=setTimeout/);
+  assert.match(simon, /if\(sequence\[at\]!==index\)\{inputLock\.current=true;setActive\(-1\);setWrong\(index\);playSound\('wrong'\);feedbackTimer\.current=setTimeout/);
   assert.match(simon, /setActive\(index\);playSound\(\[390,490,590,720\]\[index\]/);
   assert.match(simon, /feedbackTimer\.current=setTimeout\(\(\)=>\{/);
   // Fast taps: the next step counts at once (read from a ref), the light stays 220 ms,
@@ -37,7 +37,7 @@ test('Simon feedback timer is cleared on restart, life loss, finish and unmount'
 });
 
 test('wrong Simon selection flashes red before taking a life', () => {
-  assert.match(simon, /setWrong\(index\);playSound\(180,.14\);feedbackTimer\.current=setTimeout\(\(\)=>\{feedbackTimer\.current=null;setWrong\(-1\);loseLife\(\);\},450\)/);
+  assert.match(simon, /setWrong\(index\);playSound\('wrong'\);feedbackTimer\.current=setTimeout\(\(\)=>\{feedbackTimer\.current=null;setWrong\(-1\);loseLife\(\);\},450\)/);
   assert.match(simon, /wrong===index\?'wrong':''/);
   const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
   assert.match(css, /\.simon-pad-button\.wrong\s*\{[^}]*border-color:#ff304f!important/s);

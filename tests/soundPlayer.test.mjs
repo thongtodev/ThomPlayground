@@ -134,3 +134,20 @@ test('disabled or unsupported audio creates no nodes and cannot break gameplay',
   unavailable.setEnabled(true);
   assert.equal(await unavailable.play(), false);
 });
+
+test('named sounds play several notes, unknown names play nothing, muting silences them', async () => {
+  const { CUES } = await import('../src/audio/soundPlayer.js');
+  const { player, contexts } = fixture();
+  for (const name of ['tap', 'correct', 'wrong', 'combo', 'win', 'lose', 'record', 'star', 'tick', 'unlock']) {
+    assert.ok(CUES[name], name);
+    assert.equal(await player.cue(name, 1), true, name);
+  }
+  const ctx = contexts[0];
+  assert.ok(ctx.oscillators.length > 10);
+  // A win lands on a chord after the arpeggio; every note stops after it starts.
+  assert.ok(ctx.oscillators.every((o) => o.stopped > o.started));
+  assert.equal(await player.cue('nope'), false);
+  player.setEnabled(false);
+  assert.equal(await player.cue('win'), false);
+  player.dispose();
+});

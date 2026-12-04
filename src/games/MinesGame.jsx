@@ -41,7 +41,7 @@ function MinesGame({onHome,playSound,saveRecord,images,onEvent,onRestart}) { con
  if(b[idx].mine){
   // Correctly flagged mines stay flagged; every other mine is shown. Wrong flags are marked on render.
   b=b.map(x=>({...x,open:x.open||(x.mine&&!x.flag)}));setBoard(b);setExploded(idx);setPhase('lost');gameEffect({type:'lose',selector:'.mine-board'});
-  onEvent({type:'mines_loss',level,seconds,result:{gameId:'mines',gameName:'Dò mìn',title:'Úi, dính mìn rồi!',summary:`Bạn đã chơi ${fmtTime(seconds)} ở mức ${LEVEL_NAMES[level]}.`,variant:level,variantLabel:LEVEL_NAMES[level],metricKind:'time',metricValue:seconds,metricLabel:fmtTime(seconds),eligible:false,details:{level,won:false}}});playSound(150,.2);return;}
+  onEvent({type:'mines_loss',level,seconds,result:{gameId:'mines',gameName:'Dò mìn',title:'Úi, dính mìn rồi!',summary:`Bạn đã chơi ${fmtTime(seconds)} ở mức ${LEVEL_NAMES[level]}.`,variant:level,variantLabel:LEVEL_NAMES[level],metricKind:'time',metricValue:seconds,metricLabel:fmtTime(seconds),eligible:false,details:{level,won:false}}});playSound('wrong');return;}
  const queue=[idx],seen=new Set();let add=0;while(queue.length){const p=queue.pop();if(seen.has(p))continue;seen.add(p);if(b[p].open||b[p].flag||b[p].mine)continue;b[p].open=true;add++;if(b[p].n===0)neighbors(p).forEach(n=>{if(!seen.has(n))queue.push(n);});}setBoard(b);setOpened(o=>o+add);playSound(520);
  if(b.filter(x=>!x.mine&&x.open).length===rows*cols-mines){
   setPhase('won');gameEffect({type:'win',selector:'.mine-board'});

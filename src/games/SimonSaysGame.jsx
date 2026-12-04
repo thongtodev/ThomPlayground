@@ -30,7 +30,7 @@ function SimonSaysGame({onHome,images={},playSound=()=>{},onEvent=()=>{},onResta
  const press=index=>{
   if(phase!=='input'||inputLock.current||finished.current)return;
   const at=inputRef.current;clearFeedback();
-  if(sequence[at]!==index){inputLock.current=true;setActive(-1);setWrong(index);playSound(180,.14);feedbackTimer.current=setTimeout(()=>{feedbackTimer.current=null;setWrong(-1);loseLife();},450);return;}
+  if(sequence[at]!==index){inputLock.current=true;setActive(-1);setWrong(index);playSound('wrong');feedbackTimer.current=setTimeout(()=>{feedbackTimer.current=null;setWrong(-1);loseLife();},450);return;}
   setWrong(-1);setActive(index);playSound([390,490,590,720][index],.08);
   const next=at+1;inputRef.current=next;setInputIndex(next);
   if(next<sequence.length){feedbackTimer.current=setTimeout(()=>{feedbackTimer.current=null;setActive(-1);},220);return;}

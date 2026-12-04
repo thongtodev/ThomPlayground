@@ -30,9 +30,9 @@ function ReactionGame({onHome,playSound,saveRecord,images,onEvent,onRestart}) {
  useEffect(()=>{if(phase!=='playing')return;const pause=()=>{setRestored(false);setStatus(s=>s==='go'?'waiting':s);setPhase('paused');};const hidden=()=>{if(document.hidden)pause();};document.addEventListener('visibilitychange',hidden);window.addEventListener('pagehide',pause);return()=>{document.removeEventListener('visibilitychange',hidden);window.removeEventListener('pagehide',pause);};},[phase]);
  const start=()=>{resumeRef.current='playing';finished.current=false;setRound(1);setTimes([]);setValue(null);setSignal('thom');setBombHits(0);setBombAvoided(0);setStatus('waiting');setPhase('playing');};
  const tap=event=>{tapPoint.current=event?{x:event.clientX,y:event.clientY}:null;if(phase!=='playing')return;
-  if(status==='waiting'){setStatus('early');setValue('Bấm quá sớm!');playSound(170,.15);}
+  if(status==='waiting'){setStatus('early');setValue('Bấm quá sớm!');playSound('wrong');}
   else if(status==='go'){
-   if(signal==='bomb'){setBombHits(x=>x+1);setValue('Chạm bom!');setStatus('bomb-hit');playSound(170,.15);}
+   if(signal==='bomb'){setBombHits(x=>x+1);setValue('Chạm bom!');setStatus('bomb-hit');playSound('wrong');}
    else{const ms=Math.max(0,Math.round(performance.now()-startAt.current));setTimes(t=>[...t,ms]);setValue(ms);setStatus('measured');playSound(720,.06);}
   }
  };

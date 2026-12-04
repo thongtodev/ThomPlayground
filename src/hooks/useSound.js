@@ -26,5 +26,7 @@ export function useSound(enabled) {
     };
   }, [enabled]);
 
-  return useCallback((frequency, duration) => playerRef.current?.play(frequency, duration), []);
+  // playSound(520, .07): one tone (frequency, duration).
+  // playSound('win') / playSound('star', 2): a shared named sound (see CUES).
+  return useCallback((sound, option) => (typeof sound === 'string' ? playerRef.current?.cue(sound, option) : playerRef.current?.play(sound, option)), []);
 }

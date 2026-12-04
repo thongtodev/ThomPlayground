@@ -62,7 +62,7 @@ function MoleGame({onHome,playSound,saveRecord,images,onEvent,appearance,onResta
  };
  useEffect(()=>()=>{if(touchSlipperTimer.current)clearTimeout(touchSlipperTimer.current);},[]);
  const hit=(index)=>{if(phase!=='playing'||!target||target.index!==index||hitLock.current)return;hitLock.current=true;
-  if(target.kind==='bomb'){setHitFeedback({index,label:'−5',kind:'bomb',at:Date.now()});setScore(s=>Math.max(0,s-5));setCombo(0);setBombHits(b=>b+1);playSound(180,.15);}
+  if(target.kind==='bomb'){setHitFeedback({index,label:'−5',kind:'bomb',at:Date.now()});setScore(s=>Math.max(0,s-5));setCombo(0);setBombHits(b=>b+1);playSound('wrong');}
   else {const n=combo+1;setHitFeedback({index,label:'+10',kind:'thom',at:Date.now()});setHits(h=>h+1);setCombo(n);setScore(s=>s+10+(n===3?5:n===5?10:0));playSound(720,.05);}
   setTarget(null);
  };
