@@ -33,7 +33,7 @@ function syntheticAnalysis() {
   return { audioHash: H, durationMs: 60000, bpm: 120, beats, vocals: phrases, phrases, onsets };
 }
 
-test('scoring rule is the Piano Tiles one (Bad = 10, user decision) and ranks are C/B/A/S at 70/85/95', () => {
+test('scoring rule is the Piano Tiles one (Bad = 10, user decision) and ranks are C/B/A/S at 70/85/90', () => {
   assert.deepEqual(POINTS, { Perfect: 100, Good: 70, Bad: 10, Miss: 0 });
   assert.equal(WRONG_PENALTY, 25);
   assert.equal(HIT_WINDOW_MS, 150);
@@ -41,17 +41,18 @@ test('scoring rule is the Piano Tiles one (Bad = 10, user decision) and ranks ar
   assert.deepEqual(
     RANKS.map((r) => [r.rank, r.min]),
     [
-      ['S', 95],
+      ['S', 90],
       ['A', 85],
       ['B', 70],
       ['C', 0],
     ],
   );
-  assert.deepEqual([rankFor(100), rankFor(95), rankFor(94.99), rankFor(85), rankFor(84.9), rankFor(70), rankFor(69.9), rankFor(0)], ['S', 'S', 'A', 'A', 'B', 'B', 'C', 'C']);
+  assert.deepEqual([rankFor(100), rankFor(90), rankFor(89.99), rankFor(85), rankFor(84.9), rankFor(70), rankFor(69.9), rankFor(0)], ['S', 'S', 'A', 'A', 'B', 'B', 'C', 'C']);
   // The server mirrors the same rule and thresholds.
   const sql = readFileSync(new URL('../migrations/1.71.0-note-highway.sql', import.meta.url), 'utf8');
+  const s90 = readFileSync(new URL('../migrations/1.71.3-note-highway-rank-s90.sql', import.meta.url), 'utf8');
   assert.match(sql, /p \* 100 \+ g \* 70 \+ b \* 10 - 25 \* wrong/);
-  assert.match(sql, /acc >= 95 then 'S' when acc >= 85 then 'A' when acc >= 70 then 'B' else 'C'/);
+  for (const f of [sql, s90]) assert.match(f, /acc >= 90 then 'S' when acc >= 85 then 'A' when acc >= 70 then 'B' else 'C'/);
   assert.match(sql, /piano_chart_units\(c\)/);
 });
 
@@ -94,6 +95,7 @@ test('Full Combo allows Bad (combo never broken); Piano Tiles keeps its own rule
   piano.press(1, 1530);
   assert.equal(piano.combo, 0);
   const sql = readFileSync(new URL('../migrations/1.71.0-note-highway.sql', import.meta.url), 'utf8');
+  const s90 = readFileSync(new URL('../migrations/1.71.3-note-highway-rank-s90.sql', import.meta.url), 'utf8');
   assert.match(sql, /fc := miss = 0 and wrong = 0;/);
 });
 

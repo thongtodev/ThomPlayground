@@ -28,6 +28,7 @@ const TYPES = [
   ['hold', 'Giữ'],
 ];
 const PAGE = 40;
+const BY_TITLE = new Intl.Collator('vi', { sensitivity: 'base', numeric: true });
 // What players see for a song: one switch, shown or hidden (the rule per back-end is charts.isShown).
 const STATES = {
   all: 'Tất cả',
@@ -70,7 +71,10 @@ export default function NoteHighwayAdmin() {
   const stateOf = (s) => (admin?.charts.isShown(s) ? 'live' : 'hidden');
   const rows = useMemo(() => {
     const q = fold(query).trim();
-    return songs.filter((s) => (!q || fold(s.title + ' ' + (s.artist || '')).includes(q)) && (filter === 'all' || stateOf(summary[s.id]) === filter));
+    // A → Z by title, the same order players see (Vietnamese order, case and accents aside).
+    return songs
+      .filter((s) => (!q || fold(s.title + ' ' + (s.artist || '')).includes(q)) && (filter === 'all' || stateOf(summary[s.id]) === filter))
+      .sort((x, y) => BY_TITLE.compare(x.title, y.title) || BY_TITLE.compare(x.artist || '', y.artist || ''));
   }, [songs, query, filter, summary, admin]);
 
   const check = useMemo(() => (chart && song ? validateChart(chart, { audioHash: song.id, durationMs: song.durationMs }) : null), [chart, song]);

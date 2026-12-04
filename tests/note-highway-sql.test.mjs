@@ -62,6 +62,14 @@ test('Đêm Diễn migration runs and its functions work: save, publish, roll ba
     await db.query('select public.note_highway_score($1, $2, $3, 0, 0, 0, 2, 0, 0)', [v1.chartId, '00000000-0000-0000-0000-000000000001', 'Chim Cá']);
     assert.deepEqual(await one('select best_score, rank, all_perfect from note_highway_scores'), { best_score: 200, rank: 'S', all_perfect: true });
 
+    // 1.71.3: S from 90%. A stored best at 92% (rank A under the old 95% rule) becomes S; scores stay.
+    await db.exec("update note_highway_scores set accuracy = 92, rank = 'A'");
+    const s90 = read('migrations/1.71.3-note-highway-rank-s90.sql');
+    await db.exec(s90);
+    await db.exec(s90);
+    assert.deepEqual(await one('select rank, best_score from note_highway_scores'), { rank: 'S', best_score: 200 });
+    assert.equal((await one('select public.note_highway_rank(89.99) r')).r, 'A');
+
     const ranking = (await db.query('select * from public.note_highway_ranking($1)', ['x'])).rows;
     assert.deepEqual(ranking.map((r) => [r.player_name, Number(r.score)]), [['Chim Cá', 200]]);
 

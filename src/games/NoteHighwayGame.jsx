@@ -9,6 +9,7 @@ import { useTerminology } from '../mvc/terminology/views/TerminologyProvider.jsx
 import { label, unit } from '../mvc/terminology/controller/terminologyController.js';
 import '../styles/note-highway.css';
 
+const BY_TITLE = new Intl.Collator('vi', { sensitivity: 'base', numeric: true });
 const fold = (s) =>
   String(s || '')
     .normalize('NFD')
@@ -96,7 +97,10 @@ export default function NoteHighwayGame({ onHome, saveRecord, onEvent, onResultR
 
   const rows = useMemo(() => {
     const q = fold(query).trim();
-    return songs.filter((s) => !q || fold(s.title + ' ' + s.artist).includes(q));
+    // A → Z by title (Vietnamese order, case and accents aside), then by artist.
+    return songs
+      .filter((s) => !q || fold(s.title + ' ' + s.artist).includes(q))
+      .sort((x, y) => BY_TITLE.compare(x.title, y.title) || BY_TITLE.compare(x.artist || '', y.artist || ''));
   }, [songs, query]);
 
   async function open(song) {

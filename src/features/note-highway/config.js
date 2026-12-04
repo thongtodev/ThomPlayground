@@ -23,7 +23,7 @@ export const CHORD_MAX = 2; // Doubles only: three keys at once is too hard on a
  * Mirrored in migrations/1.71.0-note-highway.sql (note_highway_rank); change both together.
  */
 export const RANKS = Object.freeze([
-  { rank: 'S', min: 95 },
+  { rank: 'S', min: 90 },
   { rank: 'A', min: 85 },
   { rank: 'B', min: 70 },
   { rank: 'C', min: 0 },
