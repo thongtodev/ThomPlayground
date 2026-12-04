@@ -4,7 +4,7 @@
 // missing key makes the beat Miss), Hold checkpoints every 500 ms with a 99 ms
 // early-release allowance, Slide tolerance 0.8 lane, Wrong −25, and combo rules.
 // What differs is the game around it: the whole song is played, there are no
-// hearts and no Game Over, and the result carries a C/B/A/S rank.
+// hearts and no Game Over, and the result carries a D/C/B/A/S rank.
 // Combo: a Bad is still a hit on the key, so it keeps (and adds to) the combo here;
 // only Miss and Wrong break it. Full Combo = no Miss and no Wrong. (Piano Tiles keeps
 // its own anti-spam rule where a Bad breaks the combo.)

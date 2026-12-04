@@ -300,8 +300,9 @@
   border-radius: 50%;
   background: color-mix(in srgb, var(--nb-hl-yellow) 55%, transparent);
 }
-.nh-result.rank-C .nh-result-rank {
+.nh-result.rank-D .nh-result-rank {
   background: none;
+  color: var(--nb-text-soft);
 }
 .nh-badges {
   display: flex;

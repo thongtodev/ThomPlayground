@@ -24,6 +24,26 @@ function chordPartners(notes) {
 /** Lead-in before the first audio sample so the first note travels the whole highway. */
 export const leadIn = (chart) => Math.max(1500, chart.approachMs + 700 - (chart.notes[0]?.atMs ?? Infinity));
 
+// Where an accuracy sits on the gauge: the rank marks are spread evenly (S 90 and A 85 sit close
+// on a plain 0–100 scale), the bar moving linearly between two marks.
+const KNOTS = [
+  [0, 0],
+  [50, 22],
+  [70, 46],
+  [85, 70],
+  [90, 92],
+  [100, 100],
+];
+export function gaugeAt(percent) {
+  const p = Math.min(100, Math.max(0, percent));
+  for (let i = 1; i < KNOTS.length; i++) {
+    const [a, x] = KNOTS[i - 1],
+      [b, y] = KNOTS[i];
+    if (p <= b) return x + ((p - a) / (b - a)) * (y - x);
+  }
+  return 100;
+}
+
 export function RankGauge({ percent }) {
   const rank = rankFor(percent),
     marks = [...RANKS].reverse();
@@ -31,9 +51,9 @@ export function RankGauge({ percent }) {
     <div className="nh-rank" role="img" aria-label={'Hạng hiện tại ' + rank}>
       <b className={'nh-rank-letter rank-' + rank}>{rank}</b>
       <span className="nh-rank-track">
-        <i style={{ width: Math.min(100, Math.max(0, percent)) + '%' }} />
+        <i style={{ width: gaugeAt(percent) + '%' }} />
         {marks.slice(1).map((m) => (
-          <em key={m.rank} style={{ left: m.min + '%' }} className={percent >= m.min ? 'on' : ''}>
+          <em key={m.rank} style={{ left: gaugeAt(m.min) + '%' }} className={percent >= m.min ? 'on' : ''}>
             {m.rank}
           </em>
         ))}

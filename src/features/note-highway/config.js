@@ -26,7 +26,8 @@ export const RANKS = Object.freeze([
   { rank: 'S', min: 90 },
   { rank: 'A', min: 85 },
   { rank: 'B', min: 70 },
-  { rank: 'C', min: 0 },
+  { rank: 'C', min: 50 },
+  { rank: 'D', min: 0 }, // C not reached
 ]);
 export const rankFor = (percent) => (RANKS.find((r) => percent >= r.min) || RANKS.at(-1)).rank;
 

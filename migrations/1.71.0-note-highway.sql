@@ -6,7 +6,8 @@
 --  * note_highway_scores: one best per player and chart. The server recomputes the score:
 --    score = max(0, 100·Perfect + 70·Good + 10·Bad − 25·Wrong) ≤ units × 100,
 --    the same rule and the same units as Piano Tiles (piano_chart_units).
---  * Ranks mirror src/features/note-highway/config.js RANKS: S ≥ 90, A ≥ 85, B ≥ 70, else C (S was 95 before 1.71.3).
+--  * Ranks mirror src/features/note-highway/config.js RANKS: S ≥ 90, A ≥ 85, B ≥ 70, C ≥ 50, else D
+--    (S was 95 before 1.71.3; C had no minimum before 1.71.4).
 --  * Combo: a Bad keeps the combo (only Miss and Wrong break it), so Full Combo = no Miss and no Wrong.
 begin;
 
@@ -101,7 +102,7 @@ end $$;
 
 create or replace function public.note_highway_rank(acc numeric) returns text
 language sql immutable set search_path=public,pg_temp as $$
-  select case when acc >= 90 then 'S' when acc >= 85 then 'A' when acc >= 70 then 'B' else 'C' end
+  select case when acc >= 90 then 'S' when acc >= 85 then 'A' when acc >= 70 then 'B' when acc >= 50 then 'C' else 'D' end
 $$;
 
 create table if not exists public.note_highway_scores(
@@ -110,7 +111,7 @@ create table if not exists public.note_highway_scores(
   player_id uuid not null,
   player_name text not null,
   best_score int not null,
-  rank text not null check (rank in ('S','A','B','C')),
+  rank text not null check (rank in ('S','A','B','C','D')),
   accuracy numeric not null,
   max_combo int not null,
   perfect int not null, good int not null, bad int not null, miss int not null, wrong int not null,

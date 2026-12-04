@@ -179,8 +179,8 @@ export default function NoteHighwayGame({ onHome, saveRecord, onEvent, onResultR
       },
     });
     const newBest = !prev || r.score > prev.score;
-    gameEffect(r.rank === 'C' ? { type: 'lose', selector: '.nh-result' } : { type: 'win' });
-    if (newBest && r.rank !== 'C') setTimeout(() => playSound?.('record'), 700);
+    gameEffect(r.rank === 'D' ? { type: 'lose', selector: '.nh-result' } : { type: 'win' });
+    if (newBest && r.rank !== 'D') setTimeout(() => playSound?.('record'), 700);
     setResult({ ...entry, song, newBest, prevBest: prev });
     setGame(null);
   }

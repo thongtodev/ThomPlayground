@@ -54,6 +54,8 @@ test('Đêm Diễn migration runs and its functions work: save, publish, roll ba
     await db.query('select public.note_highway_score($1, $2, $3, 1, 0, 1, 0, 0, 2)', [v1.chartId, '00000000-0000-0000-0000-000000000001', 'Chim Cá']);
     const s = await one('select best_score, rank, accuracy::float, full_combo, all_perfect from note_highway_scores');
     assert.deepEqual(s, { best_score: 110, rank: 'C', accuracy: 55, full_combo: true, all_perfect: false });
+    // Below 50% is D (C not reached).
+    assert.equal((await one('select public.note_highway_rank(49.99) r')).r, 'D');
     // Counts that do not add up to the chart are refused; a score on a chart that is not live too.
     await assert.rejects(db.query('select public.note_highway_score($1, $2, $3, 5, 0, 0, 0, 0, 5)', [v1.chartId, '00000000-0000-0000-0000-000000000001', 'Chim Cá']));
     await assert.rejects(db.query('select public.note_highway_score($1, $2, $3, 3, 0, 0, 0, 0, 3)', [v2.chartId, '00000000-0000-0000-0000-000000000001', 'Chim Cá']));
@@ -69,6 +71,13 @@ test('Đêm Diễn migration runs and its functions work: save, publish, roll ba
     await db.exec(s90);
     assert.deepEqual(await one('select rank, best_score from note_highway_scores'), { rank: 'S', best_score: 200 });
     assert.equal((await one('select public.note_highway_rank(89.99) r')).r, 'A');
+    // 1.71.4 after it: D below 50%, stored bests re-ranked, D accepted by the table.
+    await db.exec("update note_highway_scores set accuracy = 30, rank = 'C'");
+    const d50 = read('migrations/1.71.4-note-highway-rank-d.sql');
+    await db.exec(d50);
+    await db.exec(d50);
+    assert.equal((await one('select rank from note_highway_scores')).rank, 'D');
+    await db.exec("update note_highway_scores set accuracy = 100, rank = 'S'");
 
     const ranking = (await db.query('select * from public.note_highway_ranking($1)', ['x'])).rows;
     assert.deepEqual(ranking.map((r) => [r.player_name, Number(r.score)]), [['Chim Cá', 200]]);
