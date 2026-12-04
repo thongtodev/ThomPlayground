@@ -65,6 +65,15 @@ async function handle(req, res, url) {
       res.setHeader('Cache-Control', 'no-store');
       res.end(JSON.stringify(data));
     };
+  if (kind === 'summary' && req.method === 'GET') {
+    const rows = [];
+    for (const dir of fs.readdirSync(LIB)) {
+      if (!/^[0-9a-f]{64}$/.test(dir)) continue;
+      const store = readJson(path.join(LIB, dir, 'note-highway.json'));
+      for (const v of store?.versions || []) rows.push({ song: dir, version: v.version, status: v.status, publishedAt: v.publishedAt });
+    }
+    return send(200, { rows });
+  }
   if (kind !== 'song' || !id) throw httpError(404, 'Không có API này');
   if (req.method === 'GET' && !action) return send(200, loadStore(id));
   if (req.method !== 'POST') throw httpError(405, 'Phương thức không hỗ trợ');

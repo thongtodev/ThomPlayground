@@ -30,8 +30,27 @@ function token() {
 const rpc = (name, body) =>
   request('/rest/v1/rpc/' + name, { method: 'POST', token: token(), body: JSON.stringify(body), extraHeaders: { 'Content-Type': 'application/json' } });
 
+/** rows [{ song, version, status, publishedAt }] → { songId: { versions, published, lastPublished } } */
+function summarize(rows) {
+  const out = {};
+  for (const r of rows) {
+    const s = (out[r.song] ||= { versions: 0, published: null, lastPublished: null, lastAt: 0 });
+    s.versions++;
+    if (r.status === 'published') s.published = r.version;
+    const at = r.publishedAt ? Number(r.publishedAt) || Date.parse(r.publishedAt) : 0;
+    if (at > s.lastAt) Object.assign(s, { lastAt: at, lastPublished: r.version });
+  }
+  return out;
+}
+
 function localCharts() {
   return {
+    async summary() {
+      const res = await fetch('/__note-highway-admin/summary', { cache: 'no-store' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw Error(data.error || 'Lỗi máy chủ local (' + res.status + ')');
+      return summarize(data.rows || []);
+    },
     async versions(song) {
       return (await local(song.id)).versions || [];
     },
@@ -46,6 +65,10 @@ function localCharts() {
 
 function cloudCharts() {
   return {
+    async summary() {
+      const rows = await request('/rest/v1/note_highway_charts?select=song_id,chart_version,status,published_at&limit=10000', { token: token() });
+      return summarize(rows.map((r) => ({ song: r.song_id, version: r.chart_version, status: r.status, publishedAt: r.published_at })));
+    },
     async versions(song) {
       const rows = await request(
         '/rest/v1/note_highway_charts?select=chart_id,chart_version,status,chart,difficulty_score,created_at,published_at&song_id=eq.' +

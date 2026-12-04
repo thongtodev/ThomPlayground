@@ -35,14 +35,12 @@
   align-items: start;
 }
 .nha-songs {
-  position: sticky;
-  top: 12px;
   display: grid;
   gap: 8px;
-  max-height: calc(100vh - 40px);
-  min-height: 0;
+  min-width: 0;
 }
 .nha-songs input,
+.nha-songs select,
 .nha-tools input,
 .nha-table input,
 .nha-table select {
@@ -55,14 +53,17 @@
   color: var(--a-text, inherit);
   font: inherit;
 }
-.nha-songs input {
+.nha-songs input,
+.nha-songs select {
   width: 100%;
 }
 .nha-songs ul {
   list-style: none;
   margin: 0;
   padding: 0;
+  max-height: min(68vh, 620px);
   overflow: auto;
+  overscroll-behavior: contain;
   border: 1px solid var(--a-line, #ddd);
   border-radius: var(--a-r, 12px);
 }
@@ -90,6 +91,47 @@
 }
 .nha-songs small {
   color: var(--a-faint, #999);
+}
+.nha-chip {
+  justify-self: start;
+  margin-top: 3px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--a-raised, #eee);
+  color: var(--a-muted, #777);
+}
+.nha-chip.is-live {
+  background: var(--a-ok-soft, rgba(134, 217, 174, 0.12));
+  color: var(--a-ok, green);
+}
+.nha-chip.is-hidden {
+  background: var(--a-danger-soft, rgba(240, 138, 138, 0.12));
+  color: var(--a-danger, crimson);
+}
+.nha-chip.is-draft {
+  background: var(--a-accent-soft, rgba(243, 211, 125, 0.12));
+  color: var(--a-accent, #b8860b);
+}
+.nha-live {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: var(--a-r, 12px);
+  border: 1px solid var(--a-line, #ddd);
+  font-weight: 600;
+}
+.nha-live.is-live {
+  border-color: var(--a-ok, green);
+  background: var(--a-ok-soft, rgba(134, 217, 174, 0.12));
+}
+.nha-live.is-hidden {
+  border-color: var(--a-danger, crimson);
+  background: var(--a-danger-soft, rgba(240, 138, 138, 0.12));
 }
 .nha-empty {
   padding: 12px;
@@ -267,8 +309,7 @@
   .nha-layout {
     grid-template-columns: 1fr;
   }
-  .nha-songs {
-    position: static;
-    max-height: 280px;
+  .nha-songs ul {
+    max-height: 300px;
   }
 }

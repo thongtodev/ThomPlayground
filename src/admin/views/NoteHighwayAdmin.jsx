@@ -29,6 +29,15 @@ const TYPES = [
   ['slide', 'Trượt'],
 ];
 const PAGE = 40;
+// What players see for a song, from the summary of its versions.
+const stateOf = (s) => (!s ? 'none' : s.published ? 'live' : s.lastPublished ? 'hidden' : 'draft');
+const STATES = {
+  all: 'Tất cả',
+  live: 'Đang hiện',
+  hidden: 'Đang ẩn',
+  draft: 'Bản nháp',
+  none: 'Chưa có bản đồ',
+};
 
 export default function NoteHighwayAdmin() {
   const [admin, setAdmin] = useState(null),
@@ -44,7 +53,10 @@ export default function NoteHighwayAdmin() {
     [page, setPage] = useState(0),
     [msg, setMsg] = useState(''),
     [busy, setBusy] = useState(''),
-    [play, setPlay] = useState(null);
+    [play, setPlay] = useState(null),
+    [summary, setSummary] = useState({}),
+    [filter, setFilter] = useState('all'),
+    [opened, setOpened] = useState(null); // version number shown in the editor (null: not saved)
   const audio = useRef(null),
     ctx = useRef(null),
     buffers = useRef(new Map());
@@ -54,18 +66,21 @@ export default function NoteHighwayAdmin() {
       .then(async (a) => {
         setAdmin(a);
         setSongs(await a.songs.list());
+        setSummary(await a.charts.summary().catch(() => ({})));
       })
       .catch((e) => setMsg(e.message));
   }, []);
 
   const rows = useMemo(() => {
     const q = fold(query).trim();
-    return songs.filter((s) => !q || fold(s.title + ' ' + (s.artist || '')).includes(q));
-  }, [songs, query]);
+    return songs.filter((s) => (!q || fold(s.title + ' ' + (s.artist || '')).includes(q)) && (filter === 'all' || stateOf(summary[s.id]) === filter));
+  }, [songs, query, filter, summary]);
 
   const check = useMemo(() => (chart && song ? validateChart(chart, { audioHash: song.id, durationMs: song.durationMs }) : null), [chart, song]);
   const report = useMemo(() => (chart?.notes.length ? analyzeChart(chart) : null), [chart]);
   const live = versions.find((v) => v.status === 'published');
+  const lastLive = live ? null : versions.filter((v) => v.publishedAt).sort((a, b) => b.publishedAt - a.publishedAt)[0];
+  const openedVersion = versions.find((v) => v.version === opened);
 
   async function task(label, fn) {
     setBusy(label);
@@ -98,6 +113,7 @@ export default function NoteHighwayAdmin() {
       setVersions(list);
       setAudioUrl(url);
       const start = list.find((v) => v.status === 'published') || list[list.length - 1];
+      setOpened(start?.version ?? null);
       if (start) {
         setChart(start.chart);
         setOrigin('Phiên bản ' + start.version + ' · ' + STATUS[start.status]);
@@ -115,12 +131,17 @@ export default function NoteHighwayAdmin() {
     const { chart: next, quality } = generateChart(analysis);
     setChart(next);
     setDirty(true);
+    setOpened(null);
     setOrigin('Vừa tạo từ phân tích (chưa lưu)');
     setMsg(quality.passed ? 'Đã tạo bản đồ mới cho cả bài.' : 'Đã tạo, nhưng cần xem lại: ' + quality.reasons.join('; '));
   }
 
-  function refreshVersions() {
-    return admin.charts.versions(song).then(setVersions);
+  async function refreshVersions() {
+    // Both at once, so the song list and the status bar change together.
+    const [list, next] = await Promise.all([admin.charts.versions(song), admin.charts.summary().catch(() => summary)]);
+    setVersions(list);
+    setSummary(next);
+    return list;
   }
 
   function save() {
@@ -130,6 +151,7 @@ export default function NoteHighwayAdmin() {
       await refreshVersions();
       setChart(ready);
       setDirty(false);
+      setOpened(version);
       setOrigin('Phiên bản ' + version + ' · Bản nháp');
       setMsg('Đã lưu bản nháp phiên bản ' + version + '. Người chơi chưa thấy cho tới khi phát hành.');
     });
@@ -145,12 +167,41 @@ export default function NoteHighwayAdmin() {
     });
   }
 
+  /** Save the chart in the editor (when changed) and make it the live version, in one step. */
+  function saveAndPublish() {
+    const target = dirty || !openedVersion ? 'mới' : openedVersion.version;
+    if (!confirm('Phát hành phiên bản ' + target + ' của bài này cho người chơi?')) return;
+    task('Đang phát hành…', async () => {
+      let version = opened;
+      if (dirty || !openedVersion) {
+        const ready = prepareForSave(chart, song);
+        version = await admin.charts.save(song, versions, ready, report?.difficultyScore ?? 0);
+        setChart(ready);
+        setDirty(false);
+        setOpened(version);
+      }
+      const list = await admin.charts.versions(song);
+      await admin.charts.publish(song, list, list.find((v) => v.version === version));
+      await refreshVersions();
+      setOrigin('Phiên bản ' + version + ' · Đang phát hành');
+      setMsg('Đã phát hành phiên bản ' + version + '. Người chơi thấy bài này ngay bây giờ.');
+    });
+  }
+
   function unpublish() {
-    if (!confirm('Gỡ bài này khỏi Đêm Diễn Của Thơm? Các phiên bản vẫn được giữ.')) return;
-    task('Đang gỡ…', async () => {
+    if (!confirm('Ẩn bài này khỏi Đêm Diễn Của Thơm? Bản đồ vẫn được giữ, hiện lại lúc nào cũng được.')) return;
+    task('Đang ẩn…', async () => {
       await admin.charts.unpublish(song, versions);
       await refreshVersions();
-      setMsg('Đã gỡ khỏi Đêm Diễn Của Thơm.');
+      setMsg('Đã ẩn bài. Người chơi không thấy bài này nữa.');
+    });
+  }
+
+  function reshow() {
+    task('Đang hiện lại…', async () => {
+      await admin.charts.publish(song, versions, lastLive);
+      await refreshVersions();
+      setMsg('Đã hiện lại bài với phiên bản ' + lastLive.version + '.');
     });
   }
 
@@ -158,6 +209,7 @@ export default function NoteHighwayAdmin() {
     if (dirty && !confirm('Bỏ thay đổi đang sửa để mở phiên bản ' + v.version + '?')) return;
     setChart(v.chart);
     setDirty(false);
+    setOpened(v.version);
     setOrigin('Phiên bản ' + v.version + ' · ' + STATUS[v.status]);
   }
 
@@ -251,12 +303,24 @@ export default function NoteHighwayAdmin() {
             <span className="nha-sr">Tìm bài</span>
             <input type="search" placeholder="Tìm bài hát…" value={query} onChange={(e) => setQuery(e.target.value)} />
           </label>
+          <label>
+            <span className="nha-sr">Lọc theo trạng thái</span>
+            <select value={filter} onChange={(e) => setFilter(e.target.value)}>
+              {Object.entries(STATES).map(([k, l]) => (
+                <option key={k} value={k}>
+                  {l}
+                  {k !== 'all' && ' (' + songs.filter((s) => stateOf(summary[s.id]) === k).length + ')'}
+                </option>
+              ))}
+            </select>
+          </label>
           <ul>
             {rows.map((s) => (
               <li key={s.id}>
                 <button type="button" aria-current={song?.id === s.id ? 'true' : undefined} onClick={() => choose(s)} disabled={Boolean(busy)}>
                   <strong>{s.title}</strong>
                   <small>{s.artist || 'JGKiD'}</small>
+                  <span className={'nha-chip is-' + stateOf(summary[s.id])}>{STATES[stateOf(summary[s.id])]}</span>
                 </button>
               </li>
             ))}
@@ -279,6 +343,26 @@ export default function NoteHighwayAdmin() {
                 {audioUrl && <audio ref={audio} src={audioUrl} controls preload="none" />}
               </div>
 
+              <div className={'nha-live is-' + (live ? 'live' : lastLive ? 'hidden' : 'none')}>
+                <span>
+                  {live
+                    ? 'Đang hiện cho người chơi · phiên bản ' + live.version
+                    : lastLive
+                      ? 'Đang ẩn · người chơi không thấy bài này'
+                      : 'Chưa phát hành · người chơi chưa thấy bài này'}
+                </span>
+                {live && (
+                  <button type="button" className="secondary-button" onClick={unpublish} disabled={Boolean(busy)}>
+                    Ẩn bài
+                  </button>
+                )}
+                {!live && lastLive && (
+                  <button type="button" className="secondary-button" onClick={reshow} disabled={Boolean(busy)}>
+                    Hiện lại bài (phiên bản {lastLive.version})
+                  </button>
+                )}
+              </div>
+
               <div className="nha-actions">
                 <button type="button" className="secondary-button" onClick={regenerate} disabled={Boolean(busy)}>
                   <Icon name="reset" size={16} /> {chart ? 'Tạo lại từ phân tích' : 'Tạo bản đồ'}
@@ -289,8 +373,16 @@ export default function NoteHighwayAdmin() {
                 <button type="button" className="secondary-button" onClick={() => stage(false)} disabled={!chart?.notes.length || !audioUrl || Boolean(busy)}>
                   <Icon name="music" size={16} /> Chơi thử
                 </button>
-                <button type="button" className="primary-button" onClick={save} disabled={!chart || !check?.passed || !dirty || Boolean(busy)}>
-                  Lưu bản nháp mới
+                <button type="button" className="secondary-button" onClick={save} disabled={!chart || !check?.passed || !dirty || Boolean(busy)}>
+                  Lưu bản nháp
+                </button>
+                <button
+                  type="button"
+                  className="primary-button"
+                  onClick={saveAndPublish}
+                  disabled={!chart || !check?.passed || Boolean(busy) || (!dirty && openedVersion?.status === 'published')}
+                >
+                  {!dirty && openedVersion?.status === 'published' ? 'Đang phát hành' : 'Lưu & phát hành'}
                 </button>
               </div>
 
@@ -508,11 +600,6 @@ export default function NoteHighwayAdmin() {
                         {v.status !== 'published' && (
                           <button type="button" className="secondary-button" onClick={() => publish(v)} disabled={Boolean(busy)}>
                             {live && v.version < live.version ? 'Quay lại bản này' : 'Phát hành'}
-                          </button>
-                        )}
-                        {v.status === 'published' && (
-                          <button type="button" className="secondary-button" onClick={unpublish} disabled={Boolean(busy)}>
-                            Gỡ phát hành
                           </button>
                         )}
                       </span>

@@ -19,16 +19,23 @@ export { asset, audioBytes, localLibrary };
 // the bundled library can be tried with a chart generated on the spot. It never reaches rankings.
 const canUseLocalPreview = import.meta.env.DEV && import.meta.env.VITE_PIANO_LOCAL !== 'false';
 
-/** The shared song library, each song marked with its Note Highway chart summary (or none). */
+/** The songs players can pick: the shared library, only the ones with a chart to play (hidden songs are left out). */
 export async function listSongs() {
+  return (await librarySongs()).filter((s) => s.nh);
+}
+
+/** The shared song library, each song marked with its Note Highway chart summary (or none). */
+async function librarySongs() {
   const songs = await listLibrary();
-  if (songs.every((s) => s.bundled) || !CLOUD) return songs.map((s) => ({ ...s, nh: { local: true } }));
+  const hidden = await hiddenLocal();
+  const local = (s) => ({ ...s, nh: hidden.has(s.id) ? null : { local: true } });
+  if (songs.every((s) => s.bundled) || !CLOUD) return songs.map(local);
   const rows = await publishedCharts();
   const bySong = new Map(rows.map((r) => [r.song_id, r]));
   const preview = canUseLocalPreview ? new Set((await json('/piano/catalog.json').catch(() => [])).map((s) => s.id)) : new Set();
   return songs.map((s) =>
     s.bundled
-      ? { ...s, nh: { local: true } }
+      ? local(s)
       : bySong.has(s.id)
         ? {
             ...s,
@@ -43,6 +50,27 @@ export async function listSongs() {
           ? { ...s, nh: { preview: true } }
           : { ...s, nh: null },
   );
+}
+
+/**
+ * Bundled songs Admin hid (they had a published version, none is published now).
+ * Read from the dev/preview Admin server; a plain static build has none.
+ */
+async function hiddenLocal() {
+  try {
+    const res = await fetch('/__note-highway-admin/summary', { cache: 'no-store' });
+    if (!res.ok) return new Set();
+    const by = new Map();
+    for (const r of (await res.json()).rows || []) {
+      const s = by.get(r.song) || { live: false, was: false };
+      if (r.status === 'published') s.live = true;
+      if (r.publishedAt) s.was = true;
+      by.set(r.song, s);
+    }
+    return new Set([...by].filter(([, s]) => s.was && !s.live).map(([id]) => id));
+  } catch {
+    return new Set();
+  }
 }
 
 /** Published charts; none while the Note Highway tables are not set up yet (migration 1.71.0 not run). */
