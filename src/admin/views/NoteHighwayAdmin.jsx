@@ -26,7 +26,6 @@ const TYPES = [
   ['tap', 'Chạm'],
   ['rapid', 'Liên hoàn'],
   ['hold', 'Giữ'],
-  ['slide', 'Trượt'],
 ];
 const PAGE = 40;
 // What players see for a song: one switch, shown or hidden (the rule per back-end is charts.isShown).
@@ -141,6 +140,9 @@ export default function NoteHighwayAdmin() {
     const [list, next] = await Promise.all([admin.charts.versions(song), admin.charts.summary().catch(() => summary)]);
     setVersions(list);
     setSummary(next);
+    // The title line follows the status of the version in the editor (hidden → archived, shown → live).
+    const cur = list.find((v) => v.version === opened);
+    if (cur && !dirty) setOrigin('Phiên bản ' + cur.version + ' · ' + STATUS[cur.status]);
     return list;
   }
 
@@ -250,10 +252,9 @@ export default function NoteHighwayAdmin() {
       notes: chart.notes.map((n) => {
         if (n.id !== id) return n;
         const next = { ...n, ...patch };
-        if ((next.type === 'hold' || next.type === 'slide') && !next.durationMs) next.durationMs = 600;
+        if (next.type === 'hold' && !next.durationMs) next.durationMs = 600;
         if (next.type === 'tap' || next.type === 'rapid') next.durationMs = 0;
-        if (next.type === 'slide' && (next.toLane === undefined || next.toLane === next.lane)) next.toLane = next.lane < LANES - 1 ? next.lane + 1 : next.lane - 1;
-        if (next.type !== 'slide') delete next.toLane;
+        delete next.toLane; // no Slide keys in Đêm Diễn
         return next;
       }),
     });
@@ -435,15 +436,13 @@ export default function NoteHighwayAdmin() {
                     <dd>{Math.round(report.coverage * 100)}%</dd>
                   </div>
                   <div>
-                    <dt>Đôi / Ba</dt>
-                    <dd>
-                      {report.simultaneous.doubles} / {report.simultaneous.triples}
-                    </dd>
+                    <dt>Hợp âm đôi</dt>
+                    <dd>{report.simultaneous.doubles}</dd>
                   </div>
                   <div>
-                    <dt>Giữ / Trượt / Liên hoàn</dt>
+                    <dt>Giữ / Liên hoàn</dt>
                     <dd>
-                      {check.stats.holds} / {check.stats.slides} / {check.stats.rapids}
+                      {check.stats.holds} / {check.stats.rapids}
                     </dd>
                   </div>
                   <div>
@@ -493,7 +492,6 @@ export default function NoteHighwayAdmin() {
                         <th>Làn</th>
                         <th>Loại</th>
                         <th>Dài (ms)</th>
-                        <th>Tới làn</th>
                         <th aria-label="Thao tác" />
                       </tr>
                     </thead>
@@ -547,19 +545,6 @@ export default function NoteHighwayAdmin() {
                               onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
                               aria-label={'Độ dài nốt ' + n.id}
                             />
-                          </td>
-                          <td>
-                            {n.type === 'slide' ? (
-                              <select value={n.toLane} onChange={(e) => change(n.id, { toLane: Number(e.target.value) })} aria-label={'Làn đích nốt ' + n.id}>
-                                {Array.from({ length: LANES }, (_, i) => (
-                                  <option key={i} value={i} disabled={i === n.lane}>
-                                    {i + 1}
-                                  </option>
-                                ))}
-                              </select>
-                            ) : (
-                              '—'
-                            )}
                           </td>
                           <td>
                             <button type="button" className="nha-remove" onClick={() => remove(n.id)} aria-label={'Xóa nốt ' + n.id}>

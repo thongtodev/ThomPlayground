@@ -10,7 +10,7 @@
 //   bpm, beats: [ms], phrases: [[s, e]],   // alignment aids (beat-reactive stage lights)
 //   notes: [{ id, lane, atMs, type, durationMs, toLane? }],   same note shape as Piano Tiles:
 //      'tap' | 'rapid' (tap inside a fast run) | 'hold' | 'slide' (lane → toLane)
-//      notes sharing one atMs form a Double (2) or Triple (3) chord
+//      notes sharing one atMs form a Double chord (never more than CHORD_MAX = 2 keys)
 //   revision, source: 'generator' | 'admin', difficultyReport, review: { needed, reasons }
 // }
 // Scoring units and checkpoints are the Piano Tiles rules (audio-worker/chart.mjs).
@@ -99,8 +99,7 @@ export function validateChart(chart, expect = {}) {
       (sustained ? n.durationMs < MIN_SUSTAIN_MS : n.durationMs !== 0)
     )
       add(errors, 'Nốt sai cấu trúc');
-    if (n.type === 'slide' && (!Number.isInteger(n.toLane) || n.toLane < 0 || n.toLane >= LANES || n.toLane === n.lane))
-      add(errors, 'Nốt trượt cần làn đích khác làn đầu');
+    if (n.type === 'slide') add(errors, 'Đêm Diễn không dùng phím trượt (phím mũi tên): đổi thành phím giữ');
     if (n.type !== 'slide' && n.toLane !== undefined) add(errors, 'Nốt sai cấu trúc');
     if (n.atMs < 0 || end > chart.durationMs) add(errors, 'Nốt nằm ngoài bài hát');
     if (prev && n.atMs < prev.atMs) add(errors, 'Nốt chưa sắp theo thời gian');

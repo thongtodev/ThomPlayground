@@ -8,14 +8,14 @@
 // Nothing is re-analysed and no note is random:
 //   * sung/rapped syllables (onsets) give the notes, line by line, across the whole song;
 //   * density follows the singer: fast lines keep more syllables, slow lines fewer;
-//   * a sustained vowel (holdMs) becomes a Hold, a gliding one (glide) a Slide;
+//   * a sustained vowel (holdMs) becomes a Hold (Đêm Diễn has no Slide keys);
 //   * three or more syllables ≤ 260 ms apart (rap, fast runs) become a Rapid stream;
-//   * stressed, isolated syllables become Double/Triple chords (accents);
+//   * stressed, isolated syllables become Double chords (accents; no Triples);
 //   * instrumental breaks between sung lines (≥ 4 s) follow the beat grid at half density;
 //   * silence before the first line and after the last one stays empty.
 // One balanced chart per song (no difficulty levels). A new generation is a new chart version.
-import { lanesOf, RAPID_GAP_MS, SAME_LANE_GAP_MS } from '../../../audio-worker/chart.mjs';
-import { DEFAULT_APPROACH_MS, DENSITY, GAME_TYPE, HIT_WINDOW_MS, LANES, NH_GENERATOR_VERSION, NH_SCHEMA_VERSION } from './config.js';
+import { RAPID_GAP_MS, SAME_LANE_GAP_MS } from '../../../audio-worker/chart.mjs';
+import { CHORD_MAX, DEFAULT_APPROACH_MS, DENSITY, GAME_TYPE, HIT_WINDOW_MS, LANES, NH_GENERATOR_VERSION, NH_SCHEMA_VERSION } from './config.js';
 import { finalizeChart, repairChart, validateChart } from './chart.js';
 import { analyzeChart } from './difficulty.js';
 
@@ -29,9 +29,6 @@ export const STYLE = Object.freeze({
   holdMax: 3200,
   chordShare: 0.09,
   chordGap: 380,
-  tripleShare: 0.02,
-  slideGlide: 2,
-  slideShare: 0.05,
   maxStep: 2,
   breakMinMs: 4000, // instrumental gap long enough to follow the beat
   breakEveryBeats: 2,
@@ -233,44 +230,23 @@ function assignLanes(notes, style, seed) {
 }
 
 const endOf = (n) => n.t + (n.hold || 0);
-const pathOf = (n) => lanesOf({ type: n.slideTo != null ? 'slide' : 'tap', lane: n.lane, toLane: n.slideTo });
 function laneFree(all, lane, from, to, self) {
   const clear = (x) => endOf(x) <= from - SAME_LANE_GAP_MS - 20 || x.t >= to + SAME_LANE_GAP_MS + 20;
-  return all.every((x) => x === self || x.lane !== lane || clear(x)) && all.every((x) => x === self || x.slideTo == null || !pathOf(x).includes(lane) || clear(x));
+  return all.every((x) => x === self || x.lane !== lane || clear(x));
 }
 
-function assignSlides(notes, style) {
-  const cands = notes.filter((n) => n.hold && !n.chord && Math.abs(n.glide || 0) >= style.slideGlide).sort((a, b) => Math.abs(b.glide) - Math.abs(a.glide));
-  const cap = Math.max(1, Math.round(notes.length * style.slideShare));
-  let count = 0;
-  for (const n of cands) {
-    if (count >= cap) break;
-    const dir = Math.sign(n.glide),
-      dist = Math.abs(n.glide) >= 5 ? 2 : 1;
-    let to = n.lane + dir * dist;
-    if (to < 0 || to >= LANES) to = n.lane + dir;
-    if (to < 0 || to >= LANES) to = n.lane - dir;
-    if (to < 0 || to >= LANES || to === n.lane) continue;
-    const path = lanesOf({ type: 'slide', lane: n.lane, toLane: to });
-    if (!path.every((l) => l === n.lane || laneFree(notes, l, n.t, endOf(n), n))) continue;
-    n.slideTo = to;
-    count++;
-  }
-}
-
-/** Accents: Doubles on stressed isolated syllables, the strongest become Triples. */
+/** Accents: Doubles on stressed isolated syllables. */
 function assignChords(notes, style) {
   const sorted = [...notes].sort((x, y) => x.t - y.t);
   const isolated = sorted.filter((n, i) => {
     const prev = sorted[i - 1],
       next = sorted[i + 1];
-    return n.slideTo == null && !n.rapid && (!prev || n.t - endOf(prev) >= style.chordGap) && (!next || next.t - endOf(n) >= Math.min(style.chordGap, 260) || (!n.hold && next.t - n.t >= style.chordGap));
+    return !n.rapid && (!prev || n.t - endOf(prev) >= style.chordGap) && (!next || next.t - endOf(n) >= Math.min(style.chordGap, 260) || (!n.hold && next.t - n.t >= style.chordGap));
   });
   if (!isolated.length) return;
   const strength = (n) => (Number.isFinite(n.score) ? n.score : n.strength || 0);
   const ranked = [...isolated].sort((x, y) => strength(y) - strength(x) || x.t - y.t);
   const budget = Math.max(1, Math.floor(sorted.length * style.chordShare)),
-    triples = Math.floor(sorted.length * style.tripleShare),
     cut = strength(ranked[Math.min(ranked.length - 1, Math.floor(ranked.length * 0.45))]),
     chosen = [];
   const perPhrase = new Map();
@@ -280,10 +256,9 @@ function assignChords(notes, style) {
     if ((perPhrase.get(n.phrase) || 0) >= 2) continue;
     if (chosen.some((c) => Math.abs(c.t - n.t) < 1800)) continue;
     const order = [n.lane + 2, n.lane - 2, 3 - n.lane, n.lane + 1, n.lane - 1, n.lane + 3, n.lane - 3].filter((l, i, all) => l >= 0 && l < LANES && l !== n.lane && all.indexOf(l) === i);
-    const want = chosen.filter((c) => c.size === 3).length < triples ? 3 : 2,
-      mates = [];
+    const mates = [];
     for (const l of order) {
-      if (mates.length + 1 >= want) break;
+      if (mates.length + 1 >= CHORD_MAX) break;
       if (laneFree(notes, l, n.t, endOf(n), n)) mates.push(l);
     }
     if (!mates.length) continue;
@@ -298,7 +273,7 @@ function assignChords(notes, style) {
 function assignHoldTaps(notes, analysis) {
   const beats = analysis.beats || [];
   for (const n of [...notes]) {
-    if (!n.hold || n.slideTo != null || n.chord || n.hold < 1100) continue;
+    if (!n.hold || n.chord || n.hold < 1100) continue;
     const inside = beats.filter((b) => b > n.t + 380 && b < endOf(n) - 220).slice(0, 2);
     for (const b of inside) {
       if (notes.some((x) => x !== n && Math.abs(x.t - b) < 220)) continue;
@@ -326,7 +301,6 @@ export function generateChart(analysis, { style = STYLE } = {}) {
   assignHolds(notes, style, analysis.durationMs);
   markRuns(notes);
   assignLanes(notes, style, parseInt(analysis.audioHash.slice(0, 8), 16));
-  assignSlides(notes, style);
   assignChords(notes, style);
   assignHoldTaps(notes, analysis);
   let chart = finalizeChart({
@@ -342,8 +316,8 @@ export function generateChart(analysis, { style = STYLE } = {}) {
     beats: analysis.beats || [],
     phrases: analysis.phrases || [],
     notes: notes.map((n) => {
-      const type = n.slideTo != null && !n.chord ? 'slide' : n.hold ? 'hold' : n.rapid && !n.chord ? 'rapid' : 'tap';
-      return { lane: n.lane, atMs: n.t, durationMs: type === 'hold' || type === 'slide' ? n.hold : 0, type, ...(type === 'slide' ? { toLane: n.slideTo } : {}) };
+      const type = n.hold ? 'hold' : n.rapid && !n.chord ? 'rapid' : 'tap';
+      return { lane: n.lane, atMs: n.t, durationMs: type === 'hold' ? n.hold : 0, type };
     }),
     source: 'generator',
   });

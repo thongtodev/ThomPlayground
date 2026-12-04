@@ -77,3 +77,28 @@ test('Đêm Diễn migration runs and its functions work: save, publish, roll ba
     await db.close();
   }
 });
+
+test('noteHighway setting: migration 1.71.2 allows the key, keeps the others, reruns safely; Admin validates it', async () => {
+  const db = new PGlite();
+  try {
+    await db.exec("create table public.game_settings(key text primary key, value jsonb not null, constraint valid_setting check (key in ('radio','terminology')))");
+    await db.exec(`insert into public.game_settings values ('radio', '{}')`);
+    const migration = read('migrations/1.71.2-note-highway-settings.sql');
+    await db.exec(migration);
+    await db.exec(migration);
+    await db.exec(`insert into public.game_settings values ('noteHighway', '{"lockLandscape":true}'), ('terminology', '{}')`);
+    assert.equal((await db.query('select count(*)::int n from public.game_settings')).rows[0].n, 3);
+    await assert.rejects(db.exec(`insert into public.game_settings values ('nope', '{}')`));
+  } finally {
+    await db.close();
+  }
+  const { GAME_SETTING_KEYS } = await import('../src/models/gameSettingsSchema.js');
+  assert.ok(GAME_SETTING_KEYS.includes('noteHighway'));
+  assert.match(read('supabase.sql'), /'terminology','noteHighway'\)\)/);
+  const { validateAdminSetting } = await import('../src/admin/schema/settingsSchema.js');
+  const { DEFAULT_CONFIG } = await import('../src/models/defaultGameConfig.js');
+  assert.deepEqual(DEFAULT_CONFIG.noteHighway, { lockLandscape: true }); // phones play sideways unless Admin turns it off
+  assert.deepEqual(validateAdminSetting('noteHighway', { lockLandscape: false }), {});
+  assert.ok(validateAdminSetting('noteHighway', { lockLandscape: 'yes' }).lockLandscape);
+  assert.ok(validateAdminSetting('noteHighway', { lockLandscape: true, extra: 1 }).value);
+});

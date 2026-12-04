@@ -16,9 +16,9 @@ alter table public.game_assets add constraint valid_slot check (slot in (
  'hero','card-mines','card-mole','card-tic','card-reaction','card-puzzle','card-onet','card-connect4','card-simon','card-jigsaw','mines','mole','mole-bomb','mole-trap','tic-x','tic-o','reaction','reaction-bomb','puzzle-1','puzzle-2','puzzle-3','connect4-red','connect4-yellow','simon-1','simon-2','simon-3','simon-4',
  'icon-logo','icon-home','icon-onet','icon-connect4','icon-simon','icon-jigsaw','card-onet','icon-slipper','icon-sound-on','icon-sound-off','icon-bomb','icon-mines','icon-mole','icon-tic','icon-reaction','icon-puzzle','icon-trophy','icon-gallery','icon-radio','icon-flag','icon-play','icon-pause','icon-reset','icon-lock','icon-micro'
 ));
-create table if not exists public.game_settings (key text primary key, value jsonb not null, updated_at timestamptz not null default now(), constraint valid_setting check (key in ('rewards','radio','puzzleAlbum','moleAppearance','gameAvailability','onetAlbum','jigsawAlbum','minerAlbum','unoAssets','thomDiamondCrops','terminology')));
+create table if not exists public.game_settings (key text primary key, value jsonb not null, updated_at timestamptz not null default now(), constraint valid_setting check (key in ('rewards','radio','puzzleAlbum','moleAppearance','gameAvailability','onetAlbum','jigsawAlbum','minerAlbum','unoAssets','thomDiamondCrops','terminology','noteHighway')));
 alter table public.game_settings drop constraint if exists valid_setting;
-alter table public.game_settings add constraint valid_setting check (key in ('rewards','radio','puzzleAlbum','moleAppearance','gameAvailability','onetAlbum','jigsawAlbum','minerAlbum','unoAssets','thomDiamondCrops','terminology'));
+alter table public.game_settings add constraint valid_setting check (key in ('rewards','radio','puzzleAlbum','moleAppearance','gameAvailability','onetAlbum','jigsawAlbum','minerAlbum','unoAssets','thomDiamondCrops','terminology','noteHighway'));
 create or replace function public.is_game_admin() returns boolean language sql stable security definer set search_path = public as $$
  select exists(select 1 from public.game_admins where user_id=auth.uid());
 $$;
@@ -672,5 +672,5 @@ drop policy if exists uno_receive on realtime.messages;
 create policy uno_receive on realtime.messages for select to authenticated using(extension='broadcast' and public.uno_is_member(realtime.topic()));
 -- Clients cannot broadcast state or read uno_private tables.
 alter table public.game_settings drop constraint if exists valid_setting;
-alter table public.game_settings add constraint valid_setting check(key in ('rewards','radio','puzzleAlbum','moleAppearance','gameAvailability','onetAlbum','jigsawAlbum','minerAlbum','unoAssets','thomDiamondCrops','terminology'));
+alter table public.game_settings add constraint valid_setting check(key in ('rewards','radio','puzzleAlbum','moleAppearance','gameAvailability','onetAlbum','jigsawAlbum','minerAlbum','unoAssets','thomDiamondCrops','terminology','noteHighway'));
 commit;

@@ -20,6 +20,13 @@ export const ADMIN_FIELD_SCHEMAS=Object.freeze({
    {key:'title',label:'Tên trình phát',type:'text',required:true,maxLength:70},
    {key:'youtubeUrl',label:'URL video hoặc playlist YouTube',type:'url',maxLength:1000,placeholder:'https://www.youtube.com/playlist?list=...',validate:'youtube'},
   ]
+ },
+ noteHighway:{
+  title:'Màn chơi Đêm Diễn Của Thơm',
+  note:'Khi bật, điện thoại và máy tính bảng phải xoay ngang mới chơi được: game tự mở toàn màn hình và xoay ngang nếu máy cho phép, còn không thì nhắc người chơi xoay máy. Máy tính không bị ảnh hưởng.',
+  submitLabel:'Lưu cài đặt màn chơi',success:'Đã lưu cài đặt Đêm Diễn Của Thơm.',className:'note-highway-settings',fields:[
+   {key:'lockLandscape',label:'Khóa màn hình ngang trên điện thoại',type:'checkbox'},
+  ]
  }
 });
 
@@ -60,7 +67,7 @@ export function validateField(field,value){
 
 export function validateAdminSetting(key,value){
  const errors={};
- if(key==='moleAppearance'||key==='radio'){
+ if(key==='moleAppearance'||key==='radio'||key==='noteHighway'){
   const schema=ADMIN_FIELD_SCHEMAS[key];
   if(!isRecord(value))return {value:'Dữ liệu cấu hình không hợp lệ.'};
   for(const field of schema.fields){const err=validateField(field,value[field.key]);if(err)errors[field.key]=err;}

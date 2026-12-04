@@ -6,6 +6,7 @@ import { laneAt } from './perspective.js';
 import { RANKS, rankFor } from './config.js';
 import { slideLaneAt, SUSTAINED } from '../../../audio-worker/chart.mjs';
 import Icon from '../../Icon';
+import { enterFullscreen, fullscreenSupported, isFullscreen, onFullscreenChange, PORTRAIT_TOUCH, toggleFullscreen } from './fullscreen.js';
 
 const KEYS = ['KeyD', 'KeyF', 'KeyJ', 'KeyK'];
 const RESUME_PREROLL_MS = 1000;
@@ -44,17 +45,40 @@ export function RankGauge({ percent }) {
 /**
  * The play screen. chart: a Note Highway chart; buffer: the decoded MP3; ctx: its AudioContext.
  * autoplay: the stage plays itself (Admin preview). low: low graphics mode (also switched on
- * automatically when frames get slow).
+ * automatically when frames get slow). landscape: a phone held upright cannot play (Admin setting
+ * noteHighway.lockLandscape): the song waits, or pauses, behind a "turn your phone" screen.
  */
-export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBack, onHome, onReplay, autoplay = false, low: lowInitial = false, onLowChange, title }) {
+export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBack, onHome, onReplay, autoplay = false, low: lowInitial = false, onLowChange, title, landscape = false }) {
   const canvas = useRef(null),
     controls = useRef(null),
     [paused, setPaused] = useState(false),
     [started, setStarted] = useState(false),
     [low, setLow] = useState(lowInitial),
+    [full, setFull] = useState(isFullscreen),
+    [upright, setUpright] = useState(() => landscape && matchMedia(PORTRAIT_TOUCH).matches),
     [hud, setHud] = useState({ score: 0, combo: 0, pct: 0, percent: 0, countdown: 0, judge: null, judgeKey: 0 });
   const lowRef = useRef(low);
   lowRef.current = low;
+  const blockedRef = useRef(upright);
+  blockedRef.current = upright;
+  useEffect(() => onFullscreenChange(setFull), []);
+  const fullscreen = (e) => {
+    e.currentTarget.blur(); // keep Space / Enter for the game, not this button
+    toggleFullscreen(landscape).then(setFull);
+  };
+  // Phones held upright cannot play when Admin locks landscape: pause, and start once turned sideways.
+  useEffect(() => {
+    if (!landscape) return;
+    const mq = matchMedia(PORTRAIT_TOUCH);
+    const sync = () => {
+      blockedRef.current = mq.matches;
+      setUpright(mq.matches);
+      if (mq.matches) controls.current?.halt();
+      else controls.current?.begin();
+    };
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, [landscape]);
 
   useEffect(() => {
     const el = canvas.current,
@@ -82,6 +106,7 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
       raf = 0,
       active = false,
       stopped = false,
+      everStarted = false,
       position = -lead, // game clock (ms on the MP3 clock; negative = lead-in)
       ctxAt = 0,
       basePos = 0,
@@ -134,7 +159,7 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
       setPaused(true);
     }
     async function play(resume = false) {
-      if (active || stopped) return;
+      if (active || stopped || blockedRef.current) return;
       try {
         await ctx.resume();
       } catch {}
@@ -163,6 +188,7 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
       lastWall = 0;
       setPaused(false);
       setStarted(true);
+      everStarted = true;
       raf = requestAnimationFrame(frame);
     }
     function autoplayTo(t) {
@@ -308,6 +334,8 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
     controls.current = {
       play,
       halt,
+      // First start, once the phone is turned sideways (a later turn leaves the pause menu to the player).
+      begin: () => !everStarted && play(false),
       setLow(v) {
         R.setLow(v);
         if (!active) paint(true);
@@ -326,7 +354,7 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
     ctx.addEventListener('statechange', interruption);
     setPaused(false);
     setStarted(false);
-    play(false);
+    if (!blockedRef.current) play(false);
     return () => {
       stopped = true;
       active = false;
@@ -374,9 +402,16 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
           <strong>{title || song.title}</strong>
           <small>{song.artist}</small>
         </div>
-        <button className="nh-pause" onClick={() => controls.current?.halt()} disabled={!started || paused} aria-label="Tạm dừng">
-          <Icon name="pause" size={20} />
-        </button>
+        <div className="nh-tools">
+          {fullscreenSupported() && (
+            <button className="nh-tool" onClick={fullscreen} aria-label={full ? 'Thoát toàn màn hình' : 'Toàn màn hình'} aria-pressed={full}>
+              <Icon name={full ? 'minimize' : 'maximize'} size={20} />
+            </button>
+          )}
+          <button className="nh-tool nh-pause" onClick={() => controls.current?.halt()} disabled={!started || paused} aria-label="Tạm dừng">
+            <Icon name="pause" size={20} />
+          </button>
+        </div>
       </header>
       <div className={'nh-combo' + (hud.combo > 1 ? ' on' : '')} aria-hidden={hud.combo < 2}>
         <small>COMBO</small>
@@ -405,9 +440,22 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
           <button aria-pressed={low} onClick={toggleLow}>
             Đồ họa nhẹ: {low ? 'Bật' : 'Tắt'}
           </button>
-          {document.fullscreenEnabled && (
-            <button onClick={(e) => e.currentTarget.closest('.nh-stage').requestFullscreen?.().catch(() => {})}>Toàn màn hình</button>
+          {fullscreenSupported() && <button onClick={fullscreen}>{full ? 'Thoát toàn màn hình' : 'Toàn màn hình'}</button>}
+        </div>
+      )}
+      {upright && (
+        <div className="nh-rotate" role="dialog" aria-label="Xoay ngang điện thoại">
+          <div className="nh-rotate-phone" aria-hidden="true">
+            <span />
+          </div>
+          <h2>Chim cá xoay ngang điện thoại nha!</h2>
+          <p>Đêm Diễn chơi màn hình ngang, bốn làn phím rộng hơn và dễ chạm hơn. Xoay máy xong là chú Thơm lên hát liền.</p>
+          {fullscreenSupported() && !full && (
+            <button className="nh-primary" onClick={() => enterFullscreen(true).then(setFull)}>
+              Mở toàn màn hình
+            </button>
           )}
+          <button onClick={onBack}>Chọn bài khác</button>
         </div>
       )}
     </section>

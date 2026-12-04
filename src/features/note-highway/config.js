@@ -8,7 +8,7 @@ export { POINTS, WRONG_PENALTY };
 export const GAME_ID = 'note-highway';
 export const GAME_TYPE = 'note_highway';
 export const NH_SCHEMA_VERSION = 1;
-export const NH_GENERATOR_VERSION = 'nh-1.0.0';
+export const NH_GENERATOR_VERSION = 'nh-1.1.0';
 export const LANES = 4;
 export const HIT_WINDOW_MS = 150;
 /** Time a note travels from the far end of the highway to the judgement line. */
@@ -16,7 +16,7 @@ export const APPROACH_RANGE = [1400, 3200];
 export const DEFAULT_APPROACH_MS = 2000;
 /** Notes in any 1 s / 2 s window (a chord counts once): mobile-playable ceilings. */
 export const DENSITY = { per1s: 7, per2s: 12 };
-export const CHORD_MAX = 3;
+export const CHORD_MAX = 2; // Doubles only: three keys at once is too hard on a phone
 
 /**
  * Rank from the share of the maximum score (score / maxScore, %). Highest first.

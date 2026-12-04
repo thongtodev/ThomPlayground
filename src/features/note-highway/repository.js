@@ -6,7 +6,7 @@
 //   * cloud: the published row of note_highway_charts (migrations/1.71.0-note-highway.sql);
 //   * bundled library (public/piano): the version Admin published locally (public/piano/<id>/note-highway.json).
 import { CLOUD, request } from '../../infrastructure/supabase/client.js';
-import { listSongs as listLibrary, asset, audioBytes, json, localLibrary } from '../piano/repository.js';
+import { listSongs as listLibrary, asset, audioBytes, localLibrary } from '../piano/repository.js';
 import { validateChart } from './chart.js';
 import { HISTORY_KEY, RULES } from './config.js';
 
@@ -60,12 +60,26 @@ async function publishedLocal(songs) {
   } catch {}
   await Promise.all(
     songs.map(async (s) => {
-      const store = await json('/piano/' + s.id + '/note-highway.json').catch(() => null);
+      const store = await localStore(s.id);
       const v = store?.versions?.find((x) => x.status === 'published');
       if (v) out.set(s.id, v.version);
     }),
   );
   return out;
+}
+
+/**
+ * A bundled song's chart versions. The dev/preview Admin server first: it reads the file as saved now
+ * (the dev server does not serve a public file written after it started); then the static file.
+ */
+async function localStore(id) {
+  for (const url of ['/__note-highway-admin/song/' + id, '/piano/' + id + '/note-highway.json']) {
+    try {
+      const res = await fetch(url, { cache: 'no-store' });
+      if (res.ok && (res.headers.get('content-type') || '').includes('json')) return await res.json();
+    } catch {}
+  }
+  return null;
 }
 
 /** Published charts; none while the Note Highway tables are not set up yet (migration 1.71.0 not run). */
@@ -83,7 +97,7 @@ async function publishedCharts() {
 /** The published chart of a song: { chart, chartId, version, source }. */
 export async function getChart(song) {
   if (song.bundled) {
-    const store = await json('/piano/' + song.id + '/note-highway.json').catch(() => null);
+    const store = await localStore(song.id);
     const live = store?.versions?.find((v) => v.status === 'published');
     if (!live?.chart) throw Error(NOT_LIVE);
     return { chart: live.chart, chartId: 'local-' + song.id + '-v' + live.version, version: live.version, source: 'published' };

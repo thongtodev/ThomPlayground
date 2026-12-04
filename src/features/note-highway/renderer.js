@@ -524,21 +524,6 @@ export function createRenderer(canvas, chart, { reduced = false } = {}) {
         g.fillStyle = 'rgba(255,255,255,0.95)';
         g.fillRect(m0.x, m0.y - Math.max(1, m0.p * 1.5), m1.x - m0.x, Math.max(2, m0.p * 3));
       }
-      if (n.type === 'rapid' && !missed) {
-        // Stream keys carry two chevrons.
-        const c = project(L, headLane, zHead),
-          u = laneWidthAt(c.p) * 0.16;
-        g.strokeStyle = 'rgba(10,8,26,.85)';
-        g.lineWidth = Math.max(1.2, u * 0.35);
-        for (const dy of [-0.9, 0.9]) {
-          const y = c.y + dy * Math.min(u, (k.bottom - k.top) * 0.22);
-          g.beginPath();
-          g.moveTo(c.x - u * 1.4, y + u * 0.45);
-          g.lineTo(c.x, y - u * 0.45);
-          g.lineTo(c.x + u * 1.4, y + u * 0.45);
-          g.stroke();
-        }
-      }
       g.globalAlpha = 1;
     }
   }

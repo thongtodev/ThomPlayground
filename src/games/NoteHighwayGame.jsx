@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import HighwayStage from '../features/note-highway/HighwayStage.jsx';
 import { asset, audioBytes, bestRecord, checkPlayable, getChart, listSongs, readHistory, saveHistory } from '../features/note-highway/repository.js';
 import { GAME_ID, RULES, SETTINGS_KEY } from '../features/note-highway/config.js';
+import { enterFullscreen, isTouchDevice, leaveFullscreen } from '../features/note-highway/fullscreen.js';
 import Icon from '../Icon';
 import { gameEffect, CountUp } from '../effects/GameEffects.jsx';
 import { useTerminology } from '../mvc/terminology/views/TerminologyProvider.jsx';
@@ -47,7 +48,8 @@ function Cover({ song, className = 'nh-cover' }) {
   );
 }
 
-export default function NoteHighwayGame({ onHome, saveRecord, onEvent, onResultReady, playSound }) {
+export default function NoteHighwayGame({ onHome, saveRecord, onEvent, onResultReady, playSound, stageSettings }) {
+  const landscape = stageSettings?.lockLandscape !== false; // Admin: Đêm Diễn Của Thơm → khóa màn hình ngang
   const terminology = useTerminology(),
     dep = unit('dep', terminology);
   const [songs, setSongs] = useState([]),
@@ -61,6 +63,8 @@ export default function NoteHighwayGame({ onHome, saveRecord, onEvent, onResultR
     [error, setError] = useState(''),
     [settings, setSettings] = useState(readSettings),
     [refreshKey, retry] = useState(0);
+  // Leaving the game leaves fullscreen too (same as UNO).
+  useEffect(() => leaveFullscreen, []);
   const ctx = useRef(null),
     ticket = useRef(0),
     decoded = useRef(new Map()); // song id → AudioBuffer (last two songs): replay starts at once
@@ -118,6 +122,8 @@ export default function NoteHighwayGame({ onHome, saveRecord, onEvent, onResultR
       { song } = target;
     setError('');
     setResult(null);
+    // Still inside the tap: phones go fullscreen and sideways before the song loads.
+    if (landscape && isTouchDevice()) enterFullscreen(true);
     const context = (ctx.current ||= new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }));
     context.resume().catch(() => {});
     try {
@@ -189,6 +195,7 @@ export default function NoteHighwayGame({ onHome, saveRecord, onEvent, onResultR
         onBack={() => setGame(null)}
         onHome={onHome}
         onReplay={() => setGame({ ...game, key: Date.now() })}
+        landscape={landscape}
       />
     );
 
@@ -287,7 +294,7 @@ export default function NoteHighwayGame({ onHome, saveRecord, onEvent, onResultR
               <button className="nh-primary nh-play" disabled={Boolean(busy)} onClick={() => play()}>
                 <Icon name="play" size={18} /> Chơi
               </button>
-              <p className="nh-hint">Phím lao tới đâu, chim cá chạm theo nhịp tới đó nha! Gặp phím dài thì giữ chặt tay, gặp phím trượt thì lướt theo luôn. Chơi trên máy tính thì dùng D F J K nhé!</p>
+              <p className="nh-hint">Phím lao tới đâu, chim cá chạm theo nhịp tới đó nha! Gặp phím dài thì giữ chặt tay tới hết phím nhé. Chơi trên máy tính thì dùng D F J K nhé!</p>
               <label className="nh-toggle">
                 <input type="checkbox" checked={settings.low} onChange={(e) => setSettings((s) => ({ ...s, low: e.target.checked }))} /> Đồ họa nhẹ (máy yếu)
               </label>

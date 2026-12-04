@@ -1,7 +1,7 @@
 /** Shared contract for settings persisted in game_settings; IDs match existing Supabase constraints. */
 export const GAME_SETTING_KEYS = Object.freeze([
   'rewards','radio','puzzleAlbum','moleAppearance','gameAvailability',
-  'onetAlbum','jigsawAlbum','minerAlbum','unoAssets','thomDiamondCrops','terminology',
+  'onetAlbum','jigsawAlbum','minerAlbum','unoAssets','thomDiamondCrops','terminology','noteHighway',
 ]);
 const settingIds=new Set(GAME_SETTING_KEYS);
 export const isGameSettingKey=key=>settingIds.has(key);

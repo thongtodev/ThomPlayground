@@ -146,7 +146,11 @@ test('slide: the finger follows the path with a 0.8 lane tolerance', () => {
 });
 
 test('chart validation: structure, chord size, windows, duration and the dynamic max score', () => {
-  const ok = chartOf([tap(1, 0, 1000), tap(2, 1, 1000), hold(3, 2, 2000, 1000), slide(4, 0, 3, 4000, 1000), tap(5, 3, 6000)]);
+  const ok = chartOf([tap(1, 0, 1000), tap(2, 1, 1000), hold(3, 2, 2000, 1000), hold(4, 0, 4000, 1000), tap(5, 3, 6000)]);
+  // No Slide (arrow) keys in Đêm Diễn.
+  const arrow = validateChart(chartOf([slide(1, 0, 3, 4000, 1000)]));
+  assert.equal(arrow.passed, false);
+  assert.match(arrow.errors.join('; '), /không dùng phím trượt/);
   const v = validateChart(ok, { audioHash: H, durationMs: 60000 });
   assert.equal(v.passed, true, v.errors.join('; '));
   assert.equal(v.stats.units, 2 + 3 + 3 + 1);
@@ -155,6 +159,10 @@ test('chart validation: structure, chord size, windows, duration and the dynamic
   assert.equal(analyzeChart(ok).maxScore, 900);
   const quad = chartOf([tap(1, 0, 1000), tap(2, 1, 1000), tap(3, 2, 1000), tap(4, 3, 1000)]);
   assert.equal(validateChart(quad).passed, false);
+  // No Triples: three keys at once is refused.
+  const triple = validateChart(chartOf([tap(1, 0, 1000), tap(2, 1, 1000), tap(3, 2, 1000)]));
+  assert.equal(triple.passed, false);
+  assert.match(triple.errors.join('; '), /quá 2 phím/);
   assert.equal(validateChart(chartOf([tap(1, 0, 1000)], { hitWindowMs: 200 })).passed, false);
   assert.equal(validateChart(chartOf([tap(1, 0, 61000)])).passed, false);
   assert.equal(validateChart(ok, { audioHash: 'b'.repeat(64) }).passed, false);
@@ -207,6 +215,8 @@ for (const [kind, title] of SONGS) {
     assert.ok(chart.notes.at(-1).atMs + chart.notes.at(-1).durationMs <= chart.durationMs);
     const s = quality.stats;
     assert.ok(s.maxIn1s <= 7 && s.maxIn2s <= 12, 'density');
+    assert.equal(s.triples, 0, 'no Triple chords');
+    assert.equal(s.slides, 0, 'no Slide (arrow) keys');
     if (kind === 'nhanh') assert.ok(s.rapids > 0);
     if (kind === 'nhiều hold và hợp âm') assert.ok(s.holds > 20 && s.chords > 0);
   });
