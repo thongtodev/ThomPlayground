@@ -5,6 +5,7 @@ import {getTableEffects} from '../uno/tableEffects.js';
 import {TableEffects,locateEffects} from '../uno/TableEffects.jsx';
 import {getPlayableDraw} from '../uno/drawnSelection';
 import {getUnoEffect} from '../uno/effects';
+import {gameEffect} from '../effects/GameEffects.jsx';
 import React,{useState,useEffect,useRef} from 'react';
 import {unoClient,connectUno,unoRequest} from '../uno/client';
 import {UnoCard,CARD_MAP,COLORS} from '../uno/Card';
@@ -69,7 +70,10 @@ export function UnoGame({onHome,onEvent,assets={},playSound=()=>{},soundEnabled=
   else if(prev?.id!==next.id||next.status!=='playing')setUnoEffect(null);
   if(prev?.id===next.id&&prev.status==='playing'){const added=next.hand.filter(id=>!prev.hand.includes(id));if(added.length){setDrawn(added);setDrawPulse(n=>n+1);}}
   roomRef.current=next;setRoom(next);localStorage.setItem(ROOM_KEY,next.code);setStatus('');
-  if(prev&&next.version>prev.version){const playableDraw=getPlayableDraw(prev,next);focusDrawn.current=!!playableDraw;setSelected(playableDraw);setColorPicker(false);soundRef.current(event?.kind==='uno'?1046:event?.kind==='catch'?196:next.status==='finished'?880:next.effect==='draw'?260:530,event?.kind==='catch'?.18:.07);}
+  if(prev&&next.version>prev.version){const playableDraw=getPlayableDraw(prev,next);focusDrawn.current=!!playableDraw;setSelected(playableDraw);setColorPicker(false);
+   // The end of a game: a win jingle and confetti for the winner, a falling jingle for the others.
+   if(prev.status!=='finished'&&next.status==='finished')gameEffect({type:next.winner===next.me?'win':'lose'});
+   else soundRef.current(event?.kind==='uno'?1046:event?.kind==='catch'?196:next.effect==='draw'?260:530,event?.kind==='catch'?.18:.07);}
  }
  useEffect(()=>{if(tableFx?.deal&&!tableFx.located&&rootRef.current)setTableFx({...locateEffects(tableFx,rootRef.current),located:true});},[tableFx?.key,room?.version]);
  useEffect(()=>{if(!drawn.length)return;const timer=setTimeout(()=>setDrawn([]),900);return()=>clearTimeout(timer);},[drawn]);

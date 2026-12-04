@@ -6,6 +6,7 @@ import SongRanking from '../features/piano/SongRanking.jsx';
 import Stage from '../features/piano/Stage.jsx';
 import { asset, audioBytes, getPack, listSongs, localLibrary } from '../features/piano/repository.js';
 import Icon from '../Icon';
+import { gameEffect } from '../effects/GameEffects.jsx';
 import { useTerminology } from '../mvc/terminology/views/TerminologyProvider.jsx';
 import { label, unit } from '../mvc/terminology/controller/terminologyController.js';
 import '../styles/piano.css';
@@ -68,7 +69,9 @@ export default function PianoTilesGame({ onHome, saveRecord, onEvent, onResultRe
   const ctx = useRef(null),
     ticket = useRef(0),
     // Decoded audio + charts of the last songs played: a replay starts at once.
-    loaded = useRef(new Map());
+    loaded = useRef(new Map()),
+    // Win/lose effect for the result about to show (fired once it is on screen).
+    outcome = useRef(null);
   const LOADED_MAX = 2;
 
   useEffect(() => {
@@ -94,6 +97,12 @@ export default function PianoTilesGame({ onHome, saveRecord, onEvent, onResultRe
       clearInterval(timer);
     };
   }, [refreshKey]);
+  useEffect(() => {
+    if (!result || !outcome.current) return;
+    const type = outcome.current;
+    outcome.current = null;
+    gameEffect(type === 'win' ? { type: 'win' } : { type: 'lose', selector: '.piano-result' });
+  }, [result]);
   useEffect(
     () => () => {
       ticket.current++;
@@ -173,6 +182,7 @@ export default function PianoTilesGame({ onHome, saveRecord, onEvent, onResultRe
     const common = { id: game.base.id, verse: game.verse, level: game.level, rev: game.rev, song: game.base, display: game.song.title };
     if (r.failed) {
       // Out of hearts: no record, no leaderboard entry; show how far the player got.
+      outcome.current = 'lose';
       setResult({ ...r, ...common, tier: 0, totalMs: game.map.durationMs });
       setGame(null);
       return;
@@ -225,6 +235,8 @@ export default function PianoTilesGame({ onHome, saveRecord, onEvent, onResultRe
       },
     });
     if (game.verse === 1 && entry.tier >= 3) {
+      // 3★: straight on to Crown. Celebrated once here; the Crown run has its own result.
+      gameEffect({ type: 'win' });
       setResult(null);
       setGame(
         stageFor(game.base, game.pack, game.buffer, 2, {
@@ -234,6 +246,7 @@ export default function PianoTilesGame({ onHome, saveRecord, onEvent, onResultRe
       );
       return;
     }
+    outcome.current = entry.tier >= 1 ? 'win' : 'lose';
     setResult({
       ...entry,
       ...common,

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const source=readFileSync(new URL('../src/thomDiamondEngine.js',import.meta.url),'utf8');
 const data=JSON.parse(readFileSync(new URL('../src/data/thomDiamondLevels.json',import.meta.url),'utf8'));
-const body=source.replace(/^import levelData.*\n/,'').replace(/^export /gm,'');
+const body=source.replace(/^import levelData.*\r?\n/m,'').replace(/^export /gm,'');
 const engine=new Function('levelData',body+'\nreturn {createLevelState,applyBooster,swapAndResolve,resolveBoard,comboBlast};')(data);
 const board=()=>Array.from({length:49},(_,i)=>({speaker:0,dust:0,piece:{id:i+1,tile:`tile-${i}`,special:null,direction:null,prop:false,ice:0,lock:0}}));
 const level={tileSet:Array.from({length:49},(_,i)=>`spawn-${i}`),activeTileCount:49,specialsEnabled:[],exitColumns:[2,3,4]};

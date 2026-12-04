@@ -26,7 +26,7 @@ test('all thirteen games have a single registry entry and independent module', a
 test('stylesheet entry imports only existing files in a deliberate order', () => {
   const source = read('styles.css');
   const imports = [...source.matchAll(/@import ['"]([^'"]+)['"]/g)];
-  assert.equal(imports.length, 17);
+  assert.equal(imports.length, 19);
   assert.equal(imports[0][1], './styles/00-design-tokens.css');
   imports.forEach(([, file], index) => {
     assert.ok(existsSync(new URL('../src/' + file, import.meta.url)));

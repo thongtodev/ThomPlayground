@@ -315,7 +315,7 @@ export function PlayerHand({
                     : "Lá này chưa đánh được nhé"
                   : "Chạm lá để chọn"}
         </span>
-        {mobile && myTurn && room.drew && !room.pending && (
+        {myTurn && room.drew && !room.pending && (
           <button
             className="uno-pass"
             disabled={busy}

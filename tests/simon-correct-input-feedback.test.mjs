@@ -8,11 +8,15 @@ const end = source.indexOf('\nasync function renderSquareImage', start);
 const simon = source.slice(start, end);
 
 test('Nhớ Lời Thơm highlights a correct player selection before advancing', () => {
-  assert.match(simon, /if\(!correct\)\{setWrong\(index\);playSound\(180,.14\);feedbackTimer\.current=setTimeout/);
+  assert.match(simon, /if\(sequence\[at\]!==index\)\{inputLock\.current=true;setActive\(-1\);setWrong\(index\);playSound\(180,.14\);feedbackTimer\.current=setTimeout/);
   assert.match(simon, /setActive\(index\);playSound\(\[390,490,590,720\]\[index\]/);
   assert.match(simon, /feedbackTimer\.current=setTimeout\(\(\)=>\{/);
-  assert.match(simon, /setActive\(-1\);const next=inputIndex\+1;/);
-  assert.match(simon, /\},260\);/);
+  // Fast taps: the next step counts at once (read from a ref), the light stays 220 ms,
+  // and a finished round pauses 750 ms before the next playback.
+  assert.match(simon, /const next=at\+1;inputRef\.current=next;setInputIndex\(next\);/);
+  assert.match(simon, /setActive\(-1\);\},220\);return;\}/);
+  assert.match(simon, /\},750\);/);
+  assert.doesNotMatch(simon, /inputLock\.current=false;\},\[phase,inputIndex\]/);
 });
 
 test('Simon has no response deadline; only incorrect answers cost a life', () => {
@@ -20,7 +24,7 @@ test('Simon has no response deadline; only incorrect answers cost a life', () =>
   assert.doesNotMatch(simon, /hết thời gian phản hồi|s phản hồi/);
   assert.match(simon, /Không giới hạn thời gian trả lời/);
   assert.match(simon, /Trả lời sai sẽ mất một mạng, nên nhớ tập trung nhé!/);
-  assert.match(simon, /const press=index=>\{[\s\S]*?if\(!correct\)\{setWrong\(index\);/);
+  assert.match(simon, /const press=index=>\{[\s\S]*?if\(sequence\[at\]!==index\)\{inputLock\.current=true;setActive\(-1\);setWrong\(index\);/);
 });
 
 test('Simon feedback timer is cleared on restart, life loss, finish and unmount', () => {

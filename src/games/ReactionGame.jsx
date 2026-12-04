@@ -25,6 +25,9 @@ function ReactionGame({onHome,playSound,saveRecord,images,onEvent,onRestart}) {
   const t=setTimeout(()=>{setBombAvoided(x=>x+1);setStatus('avoided');setValue('Đã né bom!');playSound(650,.07);},1150);
   return()=>clearTimeout(t);
  },[phase,status,signal,playSound]);
+ // Switching app or tab pauses the game; a signal shown meanwhile does not count.
+ const [restored,setRestored]=useState(Boolean(saved));
+ useEffect(()=>{if(phase!=='playing')return;const pause=()=>{setRestored(false);setStatus(s=>s==='go'?'waiting':s);setPhase('paused');};const hidden=()=>{if(document.hidden)pause();};document.addEventListener('visibilitychange',hidden);window.addEventListener('pagehide',pause);return()=>{document.removeEventListener('visibilitychange',hidden);window.removeEventListener('pagehide',pause);};},[phase]);
  const start=()=>{resumeRef.current='playing';finished.current=false;setRound(1);setTimes([]);setValue(null);setSignal('thom');setBombHits(0);setBombAvoided(0);setStatus('waiting');setPhase('playing');};
  const tap=event=>{tapPoint.current=event?{x:event.clientX,y:event.clientY}:null;if(phase!=='playing')return;
   if(status==='waiting'){setStatus('early');setValue('Bấm quá sớm!');playSound(170,.15);}
@@ -46,7 +49,7 @@ function ReactionGame({onHome,playSound,saveRecord,images,onEvent,onRestart}) {
  const complete=['early','measured','bomb-hit','avoided'].includes(status);
  return <GameFrame game={GAMES[3]} images={images} onHome={onHome} onReset={()=>setPhase('ready')} onRestart={onRestart} stats={[{label:'Lượt',value:`${round}/5`},{label:'Gần nhất',value:value===null?'—':typeof value==='number'?`${value} ms`:value},...(mode==='bomb'?[{label:'Né bom',value:bombAvoided},{label:'Chạm bom',value:bombHits}]:[])]}>
  {mode==='bomb'&&<div className="reaction-legend"><span><img src={images.reaction||DEFAULT_IMAGE} alt=""/> Chạm chú Thơm</span><span><span className="reaction-bomb-icon"><Icon name="bomb"/></span> Không chạm bom</span></div>}
- <button className={`reaction-zone ${status} ${status==='go'&&signal==='bomb'?'reaction-trap':''}`} onPointerDown={tap} disabled={complete}>
+ <button className={`reaction-zone ${status} ${status==='go'&&signal==='bomb'?'reaction-trap':''}`} onPointerDown={tap} onKeyDown={e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();tap(null);}}} disabled={complete}>
  <div className="reaction-zone-inner">{status==='waiting'&&<><span className="reaction-symbol"><Icon name="hourglass" size={42}/></span><h2>CHỜ TÍN HIỆU...</h2><p>Chờ chú xuất hiện đã, chim cá đừng vội nha!</p></>}
  {status==='go'&&(signal==='bomb'?<><div className="reaction-bomb-visual">{images['reaction-bomb']?<img src={images['reaction-bomb']} alt="Bom"/>:<span><Icon name="bomb" size={42}/></span>}</div><h2>BOM ĐÓ, ĐỪNG CHẠM!</h2><p>Đợi bom đi rồi mình bắt chú nha!</p></>:<><Mascot size="md" src={images.reaction||DEFAULT_IMAGE}/><h2>CHÚ ĐÂY! CHẠM NÀO!</h2><p>Chạm vào chú Thơm</p></>)}
  {status==='early'&&<><span className="reaction-symbol"><Icon name="close" size={42}/></span><h2>VỘI QUÁ RỒI NÈ!</h2><p>Chú chưa ra mà, mình thử lại nha!</p></>}
@@ -54,7 +57,7 @@ function ReactionGame({onHome,playSound,saveRecord,images,onEvent,onRestart}) {
  {status==='bomb-hit'&&<><span className="reaction-symbol"><Icon name="bomb" size={42}/></span><h2>TRÚNG BOM!</h2><p>Lần sau đừng chạm vào bom</p></>}
  {status==='avoided'&&<><span className="reaction-symbol"><Icon name="shield" size={42}/></span><h2>NÉ BOM THÀNH CÔNG!</h2><p>Không chạm là đúng</p></>}</div></button>
  {complete&&<button className="primary-button next-round" onClick={next}>{status==='early'?'Chú chưa ra mà, mình thử lại nha!':round===5?'Xem kết quả':'Lượt tiếp theo'}</button>}
- {phase==='paused'&&<div className="overlay"><div className="result-card"><span className="result-emoji"><Icon name="save" size={36}/></span><h2>Chim cá còn một ván đang đợi nè!</h2><p>Tiến trình 5 lượt đã được lưu. Tiếp tục khi bạn sẵn sàng.</p><button className="primary-button" onClick={()=>setPhase(resumeRef.current)}>Chơi tiếp ván trước</button><button className="text-button" onClick={()=>{clearGameSession('reaction');start();}}>Chơi ván mới</button></div></div>}
+ {phase==='paused'&&<div className="overlay"><div className="result-card"><span className="result-emoji"><Icon name="save" size={36}/></span><h2>{restored?'Chim cá còn một ván đang đợi nè!':'Tạm dừng'}</h2><p>Tiến trình 5 lượt đã được lưu. Tiếp tục khi bạn sẵn sàng.</p><button className="primary-button" onClick={()=>{setRestored(false);setPhase(resumeRef.current);}}>{restored?'Chơi tiếp ván trước':'Tiếp tục'}</button><button className="text-button" onClick={()=>{clearGameSession('reaction');start();}}>Chơi ván mới</button></div></div>}
  </GameFrame>;
 }
 

@@ -22,6 +22,7 @@ export function createEffects({ reduced = false } = {}) {
   let shakeUntil = 0,
     shakePower = 0,
     seed = 7;
+  const lastSpark = [0, 0, 0, 0]; // wall time of the last hold spark per lane
   // Deterministic pseudo-random (no Math.random: stable visuals in tests).
   const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
 
@@ -53,9 +54,15 @@ export function createEffects({ reduced = false } = {}) {
         color = GRADE_COLORS[grade] || GRADE_COLORS.Good,
         scale = Math.max(0.8, m.lane / 90);
       if (ghost) ghosts.push({ ...rect, born: now, life: 220 });
-      rings.push({ x, y, born: now, life: 380, color, max: m.lane * 0.75 });
-      lanes.push({ lane, born: now, life: 260, color });
-      burst(x, y, grade === 'Perfect' ? null : color, grade === 'Perfect' ? 16 : grade === 'Good' ? 11 : 7, scale, now);
+      if (grade === 'Bad') {
+        // Bad is only just in time: a small dim ring, no burst.
+        rings.push({ x, y, born: now, life: 300, color, max: m.lane * 0.5, alpha: 0.5 });
+        lanes.push({ lane, born: now, life: 200, color, alpha: 0.5 });
+      } else {
+        rings.push({ x, y, born: now, life: 380, color, max: m.lane * 0.75 });
+        lanes.push({ lane, born: now, life: 260, color });
+        burst(x, y, grade === 'Perfect' ? null : color, grade === 'Perfect' ? 16 : 11, scale, now);
+      }
       texts.push({ text: GRADE_TEXT[grade], x, y: Math.max(m.head * 0.5, y - m.head * 0.8), born: now, life: 650, color, size: m.lane * 0.2 });
     },
     miss(rect, lane, m, now) {
@@ -80,13 +87,20 @@ export function createEffects({ reduced = false } = {}) {
         shakePower = Math.max(2, m.lane * 0.04);
       }
     },
-    /** A tap on the wrong key (empty board or not the lowest key): the lane blinks red. */
-    wrong(lane, now) {
+    /** A tap on the wrong key (empty board or not the lowest key): the lane blinks red, "−25" shows the score lost. */
+    wrong(lane, m, now) {
       lanes.push({ lane, born: now, life: 220, color: GRADE_COLORS.Miss });
+      texts.push({ text: 'Sai −25', x: lane * m.lane + m.lane / 2, y: m.hitY - m.head * 0.5, born: now, life: 500, color: GRADE_COLORS.Wrong, size: m.lane * 0.15 });
     },
-    /** Sparks while a hold is being held. */
+    /** A chord key pressed, waiting for its partner: a neutral glow, no grade yet. */
+    glow(lane, now) {
+      lanes.push({ lane, born: now, life: 240, color: '#ffffff', alpha: 0.6 });
+    },
+    /** Sparks while a hold is being held (rate capped by wall time, the same on 60 and 120 Hz screens). */
     holding(lane, m, now) {
-      if (reduced || rnd() > 0.45) return;
+      if (reduced || now - lastSpark[lane] < 16) return;
+      lastSpark[lane] = now;
+      if (rnd() > 0.45) return;
       burst(lane * m.lane + m.lane / 2 + (rnd() - 0.5) * m.lane * 0.5, m.hitY, GRADE_COLORS.Perfect, 1, Math.max(0.6, m.lane / 120), now);
     },
     combo(n, m, now) {
@@ -111,7 +125,7 @@ export function createEffects({ reduced = false } = {}) {
         const grad = g.createLinearGradient(0, m.hitY, 0, m.hitY - m.h * 0.55);
         grad.addColorStop(0, f.color);
         grad.addColorStop(1, 'rgba(255,255,255,0)');
-        g.globalAlpha = 0.45 * (1 - k);
+        g.globalAlpha = 0.45 * (f.alpha ?? 1) * (1 - k);
         g.fillStyle = grad;
         g.fillRect(f.lane * m.lane, m.hitY - m.h * 0.55, m.lane, m.h * 0.55 + m.head * 0.4);
       }
@@ -139,7 +153,7 @@ export function createEffects({ reduced = false } = {}) {
           rings.splice(i, 1);
           continue;
         }
-        g.globalAlpha = 1 - k;
+        g.globalAlpha = (r.alpha ?? 1) * (1 - k);
         g.strokeStyle = r.color;
         g.lineWidth = Math.max(2, r.max * 0.08 * (1 - k));
         g.beginPath();

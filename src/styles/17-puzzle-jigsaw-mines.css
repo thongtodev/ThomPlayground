@@ -1,0 +1,232 @@
+/* Puzzle, Jigsaw and Mines polish. */
+
+/* ---- Ghép Thơm Đi! (sliding puzzle) ----
+   Tiles keep a fixed DOM order; each one is placed by translate() from its current index
+   (--col/--row), so a moved tile slides with a CSS transition. */
+.puzzle-board.puzzle-board-sliding {
+  --pz-pad: 5px;
+  --pz-gap: 4px;
+  position: relative;
+  display: block;
+}
+
+.puzzle-board-sliding > .puzzle-tile {
+  position: absolute;
+  left: var(--pz-pad);
+  top: var(--pz-pad);
+  width: calc((100% - 2 * var(--pz-pad) - (var(--n) - 1) * var(--pz-gap)) / var(--n));
+  height: calc((100% - 2 * var(--pz-pad) - (var(--n) - 1) * var(--pz-gap)) / var(--n));
+  transform: translate(calc(var(--col) * (100% + var(--pz-gap))), calc(var(--row) * (100% + var(--pz-gap))));
+  transition: transform .14s cubic-bezier(.2,.7,.3,1), scale .1s ease, filter .12s ease, box-shadow .12s ease;
+  z-index: 1;
+  cursor: default;
+}
+
+.puzzle-board-sliding > .puzzle-tile.empty {
+  z-index: 0;
+  transition: none;
+  pointer-events: none;
+}
+
+.puzzle-board-sliding > .puzzle-tile.movable {
+  cursor: pointer;
+}
+
+@media (hover:hover) {
+  .puzzle-board-sliding > .puzzle-tile.movable:hover {
+    filter: brightness(1.08);
+    box-shadow: inset 0 0 0 2px #fff9, 0 2px 8px #0005;
+    z-index: 2;
+  }
+}
+
+.puzzle-board-sliding > .puzzle-tile.movable:active {
+  scale: .96;
+  filter: brightness(.95);
+}
+
+.puzzle-board-sliding > .puzzle-tile:focus-visible {
+  outline: 3px solid #f6cf67;
+  outline-offset: -3px;
+  z-index: 3;
+}
+
+@media (max-width:600px) {
+  .puzzle-board.puzzle-board-sliding {
+    --pz-gap: 3px;
+  }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .puzzle-board-sliding > .puzzle-tile {
+    transition: none;
+  }
+}
+
+/* ---- Mảnh Ghép Nhà Thơm (jigsaw) ---- */
+.jigsaw-piece-button.touch-dragging {
+  opacity: .35;
+  filter: none;
+}
+
+.jigsaw-drag-ghost {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 3000;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.jigsaw-drag-ghost-inner {
+  position: absolute;
+  inset: 0;
+  transform: scale(1.1);
+  filter: drop-shadow(0 10px 14px #0907128c);
+}
+
+.jigsaw-drag-ghost .jigsaw-piece-svg {
+  transition: none;
+  filter: drop-shadow(0 0 4px #ffe08a99);
+}
+
+.jigsaw-target-slot.drop-target {
+  z-index: 4;
+  border-radius: 6px;
+  background: #8edcc62e;
+  outline: 3px dashed #8edcc6;
+  outline-offset: -3px;
+}
+
+.jigsaw-tray-wrap.drop-target {
+  border-color: #8edcc6;
+  box-shadow: inset 0 0 0 2px #8edcc666;
+}
+
+@media (hover:hover) {
+  .jigsaw-piece-button:hover .jigsaw-piece-svg {
+    filter: drop-shadow(0 0 4px #fff7) drop-shadow(0 3px 4px #09051290);
+  }
+}
+
+/* ---- Dò mìn ---- */
+.mine-notice {
+  width: min(100%,650px);
+  margin: -6px auto 10px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  background: #f6cf6722;
+  color: #f8e2a6;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.mine-zoom-toggle {
+  display: none;
+  align-items: center;
+  gap: 5px;
+  min-height: 38px;
+  padding: 7px 10px;
+  border: 1px solid #ffffff33;
+  border-radius: 9px;
+  background: #171222;
+  color: #f4ecf8;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.mine-board-scroll {
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+  overflow: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.mine-board-scroll > .mine-board {
+  touch-action: pan-x pan-y;
+}
+
+.mine-cell {
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.mine-board:not(.ended) .mine-cell:not(.revealed) {
+  cursor: pointer;
+}
+
+.mine-board .mine-cell.revealed {
+  cursor: default;
+}
+
+@media (hover:hover) {
+  .mine-board:not(.ended) .mine-cell:not(.revealed):not(.flagged):hover {
+    background: #988ca3;
+    border-color: #c9bdd3;
+  }
+  .mine-board:not(.ended) .mine-cell.flagged:hover {
+    filter: brightness(1.06);
+  }
+}
+
+.mine-board:not(.ended) .mine-cell:not(.revealed):active {
+  filter: brightness(.88);
+}
+
+/* Number colours, classic order adapted to the cream revealed cells. */
+.mine-cell.n1 { color: #2f6fd6; }
+.mine-cell.n2 { color: #2e8b57; }
+.mine-cell.n3 { color: #d43d48; }
+.mine-cell.n4 { color: #263596; }
+.mine-cell.n5 { color: #8a2b2b; }
+.mine-cell.n6 { color: #12858a; }
+.mine-cell.n7 { color: #241a2c; }
+.mine-cell.n8 { color: #7d7584; }
+
+/* The mine that was clicked. */
+.mine-board .mine-cell.bomb.exploded {
+  background: #e23b45;
+  border-color: #ffd0d3;
+  box-shadow: inset 0 0 0 2px #fff5, 0 0 10px #e23b4599;
+  z-index: 1;
+}
+
+/* A flag on a safe cell, shown after a loss. */
+.mine-board .mine-cell.flagged.wrong-flag {
+  background: #f3c3bd;
+}
+
+.mine-cell.wrong-flag::after {
+  content: '';
+  position: absolute;
+  inset: 14%;
+  background:
+    linear-gradient(45deg,transparent 44%,#c6263a 44%,#c6263a 56%,transparent 56%),
+    linear-gradient(-45deg,transparent 44%,#c6263a 44%,#c6263a 56%,transparent 56%);
+  pointer-events: none;
+}
+
+/* Phones: cells at least 32 px; the board scrolls, or "Cả bàn" fits it to the screen. */
+@media (max-width:767px) {
+  .mine-zoom-toggle {
+    display: inline-flex;
+  }
+  .mine-toolbar {
+    gap: 8px;
+  }
+  .mine-toolbar .level-chip {
+    margin-left: auto;
+  }
+  .mine-board-scroll:not(.fit) > .mine-board {
+    min-width: calc(var(--cols) * 32px + (var(--cols) - 1) * 2px);
+    gap: 2px;
+  }
+  .mine-board-scroll:not(.fit) .mine-cell {
+    font-size: 16px;
+    border-radius: 4px;
+  }
+}

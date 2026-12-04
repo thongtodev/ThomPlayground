@@ -57,3 +57,7 @@
 @media(prefers-reduced-motion:reduce){.fx-unlock-marker,.fx-rank-rise{animation:none}.fx-turn-clock circle+circle{transition:none}.fx-miner-flight{display:none}}
 .fx-combo-face{position:absolute;right:0;top:0;font-size:28px;z-index:8;pointer-events:none;animation:fx-pop .3s both}
 @media(prefers-reduced-motion:reduce){.fx-combo-face{animation:none}}
+
+/* Lose moment: the board dims briefly (gameEffect type 'lose'). */
+.fx-lose{filter:grayscale(.55) brightness(.82);transition:filter .25s ease}
+@media (prefers-reduced-motion: reduce){.fx-lose{transition:none}}

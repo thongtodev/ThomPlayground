@@ -105,8 +105,9 @@ export class PianoRun {
   advance(t) {
     if (t < this.last) return;
     this.last = t;
-    for (const c of [...this.pending.values()]) if (t > c.deadline) this.failChord(c);
-    for (const [lane, h] of [...this.holds]) {
+    // (Deleting the current entry while iterating a Map is safe.)
+    for (const c of this.pending.values()) if (t > c.deadline) this.failChord(c);
+    for (const [lane, h] of this.holds) {
       if (h.chord) continue; // a chord hold scores once every key of its beat is down
       while (h.next < h.cps.length && h.cps[h.next] <= t) {
         const cp = h.cps[h.next++],
@@ -133,7 +134,36 @@ export class PianoRun {
     const h = this.holds.get(lane);
     if (h && !h.broken) return h.note;
     const n = this.lanes[lane][this.index[lane]];
-    return n && t >= n.atMs - this.early && t <= n.atMs + this.late && n.atMs <= this.lowest() + this.window * 0.66 ? n : null;
+    return n && t >= n.atMs - this.early && t <= n.atMs + this.late && this.inOrder(n, t) ? n : null;
+  }
+  /**
+   * Keys are played in falling order: n can be tapped unless an older key of
+   * another lane (more than a Good window before it) is still waiting and can
+   * still be played well. An older key already past its Good window does not
+   * block n: tapping n loses it (see skipOlder).
+   */
+  inOrder(n, t) {
+    const near = this.window * 0.66;
+    for (let l = 0; l < 4; l++) {
+      const m = this.lanes[l][this.index[l]];
+      if (m && m !== n && n.atMs > m.atMs + near && t <= m.atMs + near) return false;
+    }
+    return true;
+  }
+  /** n is tapped: older keys of other lanes past their Good window are Miss. */
+  skipOlder(n, t) {
+    const near = this.window * 0.66;
+    for (let l = 0; l < 4; l++) {
+      let m;
+      while ((m = this.lanes[l][this.index[l]]) && m !== n && n.atMs > m.atMs + near && t > m.atMs + near) {
+        const chord = this.chordOf.get(m.id);
+        if (chord) this.failChord({ notes: chord, deadline: t });
+        else {
+          this.index[l]++;
+          this.judge(m, 'Miss', t);
+        }
+      }
+    }
   }
   /**
    * A tap in a lane shortly before its key's timing window (guessing, or tapping
@@ -148,7 +178,7 @@ export class PianoRun {
       n = this.lanes[lane][i],
       prev = this.lanes[lane][i - 1];
     if (!n || t >= n.atMs - this.early || t < n.atMs - this.early - EARLY_MISS_MS) return false;
-    if (n.atMs > this.lowest() + this.window * 0.66) return false;
+    if (!this.inOrder(n, t)) return false;
     if (prev && t <= prev.atMs + prev.durationMs + this.late) return false;
     const chord = this.chordOf.get(n.id);
     if (chord) this.failChord({ notes: chord, deadline: t });
@@ -203,6 +233,7 @@ export class PianoRun {
       }
       return false;
     }
+    this.skipOlder(n, t);
     const grade = gradeFor(n.atMs - t, this.window) || 'Bad';
     this.index[lane]++;
     this.contacts.set(id, x);
@@ -230,8 +261,8 @@ export class PianoRun {
     const order = GRADES.slice(0, 3),
       grade = order[Math.max(...[...c.presses.values()].map((p) => order.indexOf(p.grade)))];
     for (const n of c.notes) {
-      const h = [...this.holds.values()].find((x) => x.note === n);
-      if (h) {
+      const h = this.holds.get(n.lane);
+      if (h && h.note === n) {
         h.chord = false;
         h.pressGrade = grade;
         this.grades.set(n.id, grade);
@@ -260,11 +291,23 @@ export class PianoRun {
   move(id, x) {
     if (this.contacts.has(id)) this.contacts.set(id, x);
   }
-  /** Finger lifted. A hold stops scoring checkpoints (it can be re-grabbed). */
+  /**
+   * Finger lifted. A hold let go before its end is over (broken). Another
+   * finger still down in the lane keeps the hold going. Returns the hold's
+   * note when this release broke it (null otherwise).
+   */
   release(lane, t, id = 'L' + lane) {
     this.contacts.delete(id);
     const h = this.holds.get(lane);
-    if (!h) return;
+    if (!h) return null;
+    if (h.note.type !== 'slide') {
+      for (const x of this.contacts.values())
+        if (Math.abs(x - lane) < 0.5) {
+          this.advance(t);
+          return null;
+        }
+    }
+    const wasBroken = h.broken;
     const end = h.note.atMs + h.note.durationMs;
     // Letting go within the Good window before the end counts as holding to the end.
     if (end - t <= this.window * 0.66 && (h.note.type !== 'slide' || this.held(h, end))) h.full = true;
@@ -276,6 +319,7 @@ export class PianoRun {
       if (!h.full) h.broken = true;
     }
     this.advance(t);
+    return h.broken && !wasBroken ? h.note : null;
   }
   /** Pause: stop counting held time but keep holds open so they can be re-grabbed (not broken). */
   suspend() {

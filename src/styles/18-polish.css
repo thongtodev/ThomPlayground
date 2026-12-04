@@ -1,0 +1,31 @@
+/* Shared polish: hover/press states, short feedback labels. */
+
+/* Onet: the matched pair fades out while its path is shown. */
+.onet-cell.onet-leaving{animation:onet-leave .38s ease-in forwards}
+@keyframes onet-leave{0%{transform:scale(1);opacity:1}35%{transform:scale(1.08);opacity:1}100%{transform:scale(.55);opacity:0}}
+.onet-connection polyline{animation-duration:.16s!important}
+@media (prefers-reduced-motion: reduce){.onet-cell.onet-leaving{animation:none;opacity:.4}}
+
+/* UNO: the end of a game is shown to every player (loser in calm colours), and
+   "Qua lượt" is available on every layout after drawing a playable card. */
+.uno-mobile-table .uno-fx-message.is-loser{display:grid}
+.uno-fx-message.is-loser{border-color:#9aa3c7}
+.uno-fx-message.is-loser strong{color:#dfe3f5}
+.uno-pass{min-height:44px;padding:0 18px;border-radius:999px;border:2px solid #ebc77d;background:#2b233b;color:#fff3d6;font-weight:800;cursor:pointer}
+.uno-pass:hover:not(:disabled){background:#3a2f50}
+.uno-pass:active:not(:disabled){transform:translateY(1px)}
+
+/* Home cards: the hover lift only on devices with a real pointer (it stuck after a tap
+   on phones); every device gets a press state. */
+@media (hover:none){.game-card:hover{transform:none;box-shadow:none}}
+.game-card:active{transform:scale(.98);transition-duration:.08s}
+
+/* Onet and Thơm Lấp Lánh cells: hover and press feedback. */
+@media (hover:hover){
+ .onet-cell:not(.onet-empty):not(:disabled):hover{filter:brightness(1.08);box-shadow:0 0 0 2px #ffffffb3 inset}
+ .tkc-cell:not(:disabled):hover{filter:brightness(1.1)}
+}
+.onet-cell:not(.onet-empty):active{transform:scale(.94)}
+.tkc-cell{cursor:pointer}
+.tkc-cell:active{filter:brightness(.92)}
+@media (prefers-reduced-motion: reduce){.game-card:active,.onet-cell:not(.onet-empty):active{transform:none}}

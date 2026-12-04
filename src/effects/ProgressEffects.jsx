@@ -20,19 +20,19 @@ export function useRoundFeedback(phase,seconds,selector='.game-heading',roundKey
   const active=['playing','playback','input'].includes(phase);
   if(!old||phase==='ready'){lastCue.current.clear();return;}
   if(active&&(['ready','won','lost','result','over'].includes(old.phase)||old.roundKey!==roundKey)){
-   lastCue.current.clear();const title=document.querySelector('.game-heading h1')?.textContent;gameEffect({type:'message',selector,label:`${title?title+' · ':''}Chim cá sẵn sàng chưa? Chơi cùng chú nào!`,duration:2200});
-  }else if(active&&old.phase==='paused')gameEffect({type:'message',selector,label:'Chim cá về rồi, mình chơi tiếp nha!',duration:1800});
+   lastCue.current.clear();gameEffect({type:'message',selector,label:'Bắt đầu nào!',duration:1200});
+  }else if(active&&old.phase==='paused')gameEffect({type:'message',selector,label:'Chơi tiếp nha!',duration:1100});
   if(!active||!['playing','playback','input'].includes(old.phase))return;
   const cue=countdownCue(old.seconds,seconds),id=String(seconds);
   if(cue&&!lastCue.current.has(id)){
    lastCue.current.add(id);
-   gameEffect({type:'pop',selector:'.fx-clock',label:cue==='warning'?'Còn 10 giây nè chim cá ơi!':undefined,sound:cue==='tick'?660:undefined,duration:1800});
+   gameEffect({type:'pop',selector:'.fx-clock',label:cue==='warning'?'Còn 10 giây!':undefined,sound:cue==='tick'?660:undefined,duration:1800});
   }
  },[phase,seconds,roundKey,selector]);
 }
 export function useNearFinish(phase,remaining){
  const said=useRef(false);
- useEffect(()=>{if(['ready','won','lost'].includes(phase)){said.current=false;return;}if(phase==='playing'&&remaining>0&&remaining<=3&&!said.current){said.current=true;gameEffect({type:'message',selector:'.game-heading',label:'Sắp thấy nguyên chú rồi, cố thêm xíu nha chim cá!',duration:2200});}},[phase,remaining]);
+ useEffect(()=>{if(['ready','won','lost'].includes(phase)){said.current=false;return;}if(phase==='playing'&&remaining>0&&remaining<=3&&!said.current){said.current=true;gameEffect({type:'message',selector:'.game-heading',label:'Sắp xong rồi!',duration:2200});}},[phase,remaining]);
 }
 export function useOnetMotion(board,phase){
  const old=useRef(null);

@@ -61,8 +61,11 @@ const JigsawPieceGraphic=memo(function JigsawPieceGraphic({piece,size,imageSrc,r
  </svg>;
 });
 
-function JigsawPieceButton({piece,size,imageSrc,rotation=0,selected=false,source='tray',onClick,onDragStart,onDragEnd,onDragOver,onDrop,onPointerDown,onPointerMove,onPointerUp,onPointerCancel,dragging=false}){
- return <button type="button" data-juice-piece={piece} className={`jigsaw-piece-button ${source==='board'?'on-board':'in-tray'} ${selected?'selected':''} ${dragging?'touch-dragging':''}`} draggable onClick={onClick} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragOver={onDragOver} onDrop={onDrop} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerCancel} aria-label={`Mảnh ghép ${piece+1}${rotation?`, xoay ${rotation} độ`:''}`}>
+// Mouse, pen and touch all drag through one pointer path (pointer capture); native HTML5 drag is disabled.
+const preventNativeDrag=e=>e.preventDefault();
+function JigsawPieceButton({piece,size,imageSrc,rotation=0,selected=false,source='tray',onClick,onPointerDown,onPointerMove,onPointerUp,onPointerCancel,dragging=false}){
+ const facing=normalizeJigsawRotation(rotation);
+ return <button type="button" data-juice-piece={piece} className={`jigsaw-piece-button ${source==='board'?'on-board':'in-tray'} ${selected?'selected':''} ${dragging?'touch-dragging':''}`} draggable={false} onDragStart={preventNativeDrag} onClick={onClick} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerCancel} onLostPointerCapture={onPointerCancel} aria-label={`Mảnh ghép ${piece+1}${facing?`, xoay ${facing} độ`:''}`}>
   <JigsawPieceGraphic piece={piece} size={size} imageSrc={imageSrc} rotation={rotation}/>
  </button>;
 }
@@ -71,6 +74,10 @@ function JigsawGame({onAlbums,onHome,playSound=()=>{},images={},album=[],onEvent
  const [initialSession]=useState(()=>loadGameSession('jigsaw'));const savedRef=useRef(initialSession);const snapshot=savedRef.current;const saved=snapshot && levelLabel(album,`${snapshot.chosen?.id}-${snapshot.difficulty}`)?snapshot:null;const resumeRef=useRef(resumePhase(saved));
  const [phase,setPhase]=useState(()=>restoredPhase(saved)),[difficulty,setDifficulty]=useState(()=>saved?.difficulty||'easy'),[chosen,setChosen]=useState(()=>saved?.chosen||null),[placements,setPlacements]=useState(()=>saved?.placements||[]),[tray,setTray]=useState(()=>saved?.tray||[]),[rotations,setRotations]=useState(()=>saved?.rotations||{}),[moves,setMoves]=useState(()=>saved?.moves||0),[seconds,setSeconds]=useState(()=>saved?.seconds||0),[selectedPiece,setSelectedPiece]=useState(null),[dragged,setDragged]=useState(null),[showSample,setShowSample]=useState(false),[showWinImage,setShowWinImage]=useState(false),[showWinImagePreview,setShowWinImagePreview]=useState(false),[imageSrc,setImageSrc]=useState(DEFAULT_IMAGE),[winResult,setWinResult]=useState(null);
  const [layout,setLayout]=useState(()=>saved?(saved.layout||'tray'):'board');
+ // spin: running display angle per piece, so 270°→360° turns forward instead of spinning back to 0°.
+ // rotations stays normalized (0/90/180/270) for the solved check and the saved session.
+ const [spin,setSpin]=useState({}),[ghost,setGhost]=useState(null),[dropTarget,setDropTarget]=useState(null),ghostRef=useRef(null);
+ const angleOf=piece=>spin[piece]??(rotations[piece]||0);
  usePieceMotion(".jigsaw-piece-button[data-juice-piece]",placements,phase==='playing'||phase==='won');
  useGameJuice('jigsaw',{phase,placements,rotations,moves});
  useRoundFeedback(phase);
@@ -102,12 +109,12 @@ function JigsawGame({onAlbums,onHome,playSound=()=>{},images={},album=[],onEvent
   const size=mode==='easy'?3:5;finished.current=false;
   const initialRotations=Object.fromEntries(Array.from({length:size*size},(_,i)=>[i,Math.floor(Math.random()*4)*90]));
   if(Object.values(initialRotations).every(v=>v===0))initialRotations[size*size-1]=90;
-  setChosen(image);setDifficulty(mode);setLayout('board');setPlacements(shuffleJigsaw(size));setTray([]);setRotations(initialRotations);setMoves(0);setSeconds(0);setSelectedPiece(null);setDragged(null);setShowSample(false);setShowWinImage(false);setShowWinImagePreview(false);setWinResult(null);setPhase('playing');
+  setChosen(image);setDifficulty(mode);setLayout('board');setPlacements(shuffleJigsaw(size));setTray([]);setRotations(initialRotations);setSpin({});setMoves(0);setSeconds(0);setSelectedPiece(null);setDragged(null);setShowSample(false);setShowWinImage(false);setShowWinImagePreview(false);setWinResult(null);setPhase('playing');
  };
- const reset=()=>{finished.current=false;setPhase('ready');setChosen(null);setPlacements([]);setTray([]);setRotations({});setMoves(0);setSeconds(0);setSelectedPiece(null);setDragged(null);setShowSample(false);setShowWinImage(false);setShowWinImagePreview(false);setWinResult(null);};
+ const reset=()=>{finished.current=false;touchDragRef.current=null;setGhost(null);setDropTarget(null);setSpin({});setPhase('ready');setChosen(null);setPlacements([]);setTray([]);setRotations({});setMoves(0);setSeconds(0);setSelectedPiece(null);setDragged(null);setShowSample(false);setShowWinImage(false);setShowWinImagePreview(false);setWinResult(null);};
  const complete=(next,nextRotations,count)=>{
   if(finished.current||!isJigsawSolved(next,nextRotations))return;
-  if(!jigsawProgress[chosen.id]?.easy&&!jigsawProgress[chosen.id]?.hard)markNews('photo','jigsaw',[chosen.id]);if(difficulty==='easy'&&!jigsawProgress[chosen.id]?.easy){markNews('level','jigsaw',[chosen.id]);gameEffect({type:'message',label:'Mở thêm một màn rồi nè, chim cá thử tiếp nha!',duration:2200});}finished.current=true;setShowWinImage(true);setPhase('won');saveRecord('jigsaw',{label:`${count} thao tác`,value:count,kind:'steps'});
+  if(!jigsawProgress[chosen.id]?.easy&&!jigsawProgress[chosen.id]?.hard)markNews('photo','jigsaw',[chosen.id]);if(difficulty==='easy'&&!jigsawProgress[chosen.id]?.easy){markNews('level','jigsaw',[chosen.id]);gameEffect({type:'message',label:'Mở màn mới!',duration:1800});}finished.current=true;gameEffect({type:'win',selector:'.jigsaw-real-board'});setShowWinImage(true);setPhase('won');saveRecord('jigsaw',{label:`${count} thao tác`,value:count,kind:'steps'});
   const label=`${count} thao tác · ${fmt(seconds)}`;
   const variant=`${chosen.id}-${difficulty}`;
    const variantLabel=levelLabel(album,variant);
@@ -142,6 +149,7 @@ function JigsawGame({onAlbums,onHome,playSound=()=>{},images={},album=[],onEvent
   if(phase!=='playing'||!selectedPiece||!Number.isInteger(selectedPiece.id))return;
   const piece=selectedPiece.id;
   const nextRotations={...rotations,[piece]:normalizeJigsawRotation((rotations[piece]||0)+direction)};
+  setSpin(old=>({...old,[piece]:(old[piece]??(rotations[piece]||0))+direction}));
   playSound(460,.04);setRotations(nextRotations);
   const count=moves+1;setMoves(count);complete(placements,nextRotations,count);
  };
@@ -162,18 +170,33 @@ function JigsawGame({onAlbums,onHome,playSound=()=>{},images={},album=[],onEvent
   if(selectedPiece){swapSelectedWith({source:'tray',id:piece});return;}
   setSelectedPiece({source:'tray',id:piece});
  };
+ const dropTargetAt=(x,y)=>{
+  const target=document.elementFromPoint(x,y);
+  const slot=target?.closest?.('[data-jigsaw-slot]');
+  if(slot)return `slot:${slot.dataset.jigsawSlot}`;
+  return target?.closest?.('.jigsaw-tray-wrap')?'tray':null;
+ };
  const handleTouchPointerDown=(piece,source,index=null)=>(e)=>{
-  if(e.pointerType==='mouse'||phase!=='playing')return;
-  touchDragRef.current={id:piece,source,index,pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,moved:false};
+  if(phase!=='playing'||(e.pointerType==='mouse'&&e.button!==0)||touchDragRef.current)return;
+  const rect=e.currentTarget.getBoundingClientRect();
+  touchDragRef.current={id:piece,source,index,pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,moved:false,threshold:e.pointerType==='mouse'?5:10,offsetX:e.clientX-rect.left,offsetY:e.clientY-rect.top,width:rect.width,height:rect.height,x:rect.left,y:rect.top};
   try{e.currentTarget.setPointerCapture(e.pointerId);}catch{}
  };
  const handleTouchPointerMove=e=>{
   const drag=touchDragRef.current;
-  if(!drag||drag.pointerId!==e.pointerId||drag.moved)return;
-  const distance=Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY);
-  if(!drag.moved&&distance<12)return;
-  drag.moved=true;
-  setDragged({id:drag.id,source:drag.source,touch:true});
+  if(!drag||drag.pointerId!==e.pointerId)return;
+  drag.x=e.clientX-drag.offsetX;drag.y=e.clientY-drag.offsetY;
+  if(!drag.moved){
+   const distance=Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY);
+   if(distance<drag.threshold)return;
+   drag.moved=true;
+   setDragged({id:drag.id,source:drag.source,touch:true});
+   setGhost({id:drag.id,width:drag.width,height:drag.height});
+  }
+  // The floating copy follows the pointer without a React render per move.
+  if(ghostRef.current)ghostRef.current.style.transform=`translate3d(${drag.x}px,${drag.y}px,0)`;
+  const over=dropTargetAt(e.clientX,e.clientY);
+  setDropTarget(drag.source==='board'&&over===`slot:${drag.index}`?null:over);
  };
  const handleTouchPointerUp=e=>{
   const drag=touchDragRef.current;
@@ -202,13 +225,20 @@ function JigsawGame({onAlbums,onHome,playSound=()=>{},images={},album=[],onEvent
    const slot=placements.indexOf(drag.id);
    if(slot>=0)returnToTray(slot);
   }
+  setGhost(null);setDropTarget(null);
   setDragged(null);
+ };
+ // Cancel (pointercancel, lost capture, Escape): nothing moves; the piece stays where it was.
+ const cancelDrag=()=>{
+  const drag=touchDragRef.current;touchDragRef.current=null;
+  if(drag?.moved)suppressTouchClickRef.current=Date.now();
+  setGhost(null);setDropTarget(null);setDragged(null);
  };
  const handleTouchPointerCancel=e=>{
-  if(touchDragRef.current?.pointerId===e.pointerId)touchDragRef.current=null;
-  suppressTouchClickRef.current=Date.now();
-  setDragged(null);
+  if(touchDragRef.current?.pointerId!==e.pointerId)return;
+  cancelDrag();
  };
+ useEffect(()=>{if(!ghost)return;const key=e=>{if(e.key==='Escape')cancelDrag();};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);},[ghost]);
  const handlePieceClick=callback=>(e)=>{
   if(suppressTouchClickRef.current&&Date.now()-suppressTouchClickRef.current<250){
    e.preventDefault();e.stopPropagation();return;
@@ -225,13 +255,6 @@ function JigsawGame({onAlbums,onHome,playSound=()=>{},images={},album=[],onEvent
   }
   if(piece!=null)setSelectedPiece({source:'board',id:piece,index:slot});
  };
- const handleNativeDragEnd=()=>{
-  suppressTouchClickRef.current=Date.now();
-  setDragged(null);
- };
- const handleDropOnBoard=(e,slot)=>{e.preventDefault();let item=dragged;if(!item){const raw=e.dataTransfer.getData('text/plain');if(raw.startsWith('piece:'))item={id:Number(raw.slice(6))};}if(item)movePieceToBoard(item.id,slot);setDragged(null);};
- const handleDropOnTray=e=>{e.preventDefault();let item=dragged;if(!item){const raw=e.dataTransfer.getData('text/plain');if(raw.startsWith('piece:'))item={id:Number(raw.slice(6))};}if(item){const slot=placements.indexOf(item.id);if(slot>=0)returnToTray(slot);}setDragged(null);};
- const handleDropOnTrayPiece=(e,targetPiece)=>{e.preventDefault();e.stopPropagation();let item=dragged;if(!item){const raw=e.dataTransfer.getData('text/plain');if(raw.startsWith('piece:'))item={id:Number(raw.slice(6))};}if(!item||item.id===targetPiece)return;const from=tray.indexOf(item.id),to=tray.indexOf(targetPiece);if(from>=0&&to>=0){const next=[...tray];const [moved]=next.splice(from,1);next.splice(to,0,moved);setTray(next);}else if(placements.includes(item.id)){const slot=placements.indexOf(item.id);returnToTray(slot);}setDragged(null);};
  if(phase==='ready')return <><main className="game-intro puzzle-intro jigsaw-intro"><button className="back-link" onClick={onHome}>Tất cả trò chơi</button><div className="intro-card puzzle-intro-card"><div className="intro-icon"><Icon name="puzzle" size={48}/></div><div className="eyebrow">JIGSAW PUZZLE · THƠM PLAYGROUND</div><h1>Mảnh Ghép Nhà Thơm</h1><p>Một bức hình đã bị chia thành nhiều mảnh nhỏ. Hãy tìm đúng vị trí, xoay và ghép lại để bức hình của chú Thơm hiện ra nhé!</p><div className="new-game-rules"><span><Icon name="hand"/> Kéo thả hoặc chạm hai mảnh để đổi chỗ, ghép chú Thơm lại nào!</span><span><Icon name="rotate"/> Đổi chỗ thì mảnh vẫn giữ nguyên hướng nha. Muốn xoay, chim cá dùng nút trái hoặc phải nhé!</span><span><Icon name="target"/> Đưa tất cả mảnh về đúng vị trí và đúng hướng để hoàn thành.</span><span><Icon name="layers"/> Thắng cấp độ Dễ để mở khóa cấp độ Khó.</span></div><div className="puzzle-difficulty-guide"><span><b>Dễ</b> · 3×3</span><span><b>Khó</b> · 5×5 · Mở sau khi thắng Dễ</span></div>
   
   {album.length?<div className="puzzle-level-grid">{album.map((image,index)=><JigsawLevelCard key={image.id} image={image} index={index} record={jigsawProgress[image.id]||{}} onChoose={begin}/>)}</div>:<p className="puzzle-empty-album">Chưa có hình trong album. Admin hãy thêm ảnh vào Mảnh Ghép Nhà Thơm.</p>}
@@ -240,8 +263,8 @@ function JigsawGame({onAlbums,onHome,playSound=()=>{},images={},album=[],onEvent
  return <><Frame game={GAME_META.jigsaw} onHome={onHome} onReset={reset} onRestart={onRestart} stats={stats}>
   <div className="jigsaw-game-toolbar"><span>{total} mảnh jigsaw</span></div>
   <div className="jigsaw-board jigsaw-real-board" style={{'--jigsaw-n':n}} aria-label={`Bàn ghép hình jigsaw ${n} nhân ${n}`}>
-   {placements.map((piece,slot)=> <div key={slot} className={`jigsaw-target-slot ${piece!=null?'occupied':''}`} data-jigsaw-slot={slot} onDragOver={e=>e.preventDefault()} onDrop={e=>handleDropOnBoard(e,slot)} onClick={handlePieceClick(()=>selectBoardSlot(slot))} aria-label={`Vị trí ghép ${slot+1}`}>
-    {piece==null?<JigsawPieceGraphic piece={slot} size={n} imageSrc={imageSrc} outline/>:<JigsawPieceButton piece={piece} size={n} imageSrc={imageSrc} rotation={rotations[piece]||0} selected={selectedPiece?.source==='board'&&selectedPiece.id===piece} source="board" dragging={dragged?.id===piece&&dragged?.source==='board'} onClick={handlePieceClick(e=>{e.stopPropagation();selectBoardSlot(slot);})} onPointerDown={handleTouchPointerDown(piece,'board',slot)} onPointerMove={handleTouchPointerMove} onPointerUp={handleTouchPointerUp} onPointerCancel={handleTouchPointerCancel} onDragStart={e=>{e.stopPropagation();setDragged({id:piece,source:'board'});e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',`piece:${piece}`);}} onDragEnd={handleNativeDragEnd}/>}
+   {placements.map((piece,slot)=> <div key={slot} className={`jigsaw-target-slot ${piece!=null?'occupied':''} ${dropTarget===`slot:${slot}`?'drop-target':''}`} data-jigsaw-slot={slot} onClick={handlePieceClick(()=>selectBoardSlot(slot))} aria-label={`Vị trí ghép ${slot+1}`}>
+    {piece==null?<JigsawPieceGraphic piece={slot} size={n} imageSrc={imageSrc} outline/>:<JigsawPieceButton piece={piece} size={n} imageSrc={imageSrc} rotation={angleOf(piece)} selected={selectedPiece?.source==='board'&&selectedPiece.id===piece} source="board" dragging={dragged?.id===piece&&dragged?.source==='board'} onClick={handlePieceClick(e=>{e.stopPropagation();selectBoardSlot(slot);})} onPointerDown={handleTouchPointerDown(piece,'board',slot)} onPointerMove={handleTouchPointerMove} onPointerUp={handleTouchPointerUp} onPointerCancel={handleTouchPointerCancel}/>}
    </div>)}
   </div>
   <div className="jigsaw-piece-tools jigsaw-board-actions">
@@ -249,15 +272,16 @@ function JigsawGame({onAlbums,onHome,playSound=()=>{},images={},album=[],onEvent
    <button type="button" disabled={!selectedPiece||phase!=='playing'} onClick={()=>rotateSelected(90)}><Icon name="rotate-cw" size={16}/> Xoay phải</button>
    <button type="button" onClick={()=>setShowSample(true)}><Icon name="image" size={16}/> Xem hình mẫu</button>
   </div>
-  {layout==='tray'&&<div className="jigsaw-tray-wrap" onDragOver={e=>e.preventDefault()} onDrop={handleDropOnTray}>
+  {layout==='tray'&&<div className={`jigsaw-tray-wrap ${dropTarget==='tray'?'drop-target':''}`}>
    <div className="jigsaw-tray-heading"><b>Khay mảnh ghép</b><small>{tray.length} mảnh còn lại · Chọn mảnh rồi chọn vị trí, hoặc kéo thả</small></div>
    <div className={`jigsaw-tray jigsaw-real-tray difficulty-${difficulty}`}>
-    {tray.map(piece=><div className="jigsaw-tray-cell" key={piece} data-jigsaw-piece={piece} onDragOver={e=>e.preventDefault()} onDrop={e=>handleDropOnTrayPiece(e,piece)}>
-     <JigsawPieceButton piece={piece} size={n} imageSrc={imageSrc} rotation={rotations[piece]||0} selected={selectedPiece?.source==='tray'&&selectedPiece.id===piece} dragging={dragged?.id===piece&&dragged?.source==='tray'} onClick={handlePieceClick(()=>selectTrayPiece(piece))} onPointerDown={handleTouchPointerDown(piece,'tray')} onPointerMove={handleTouchPointerMove} onPointerUp={handleTouchPointerUp} onPointerCancel={handleTouchPointerCancel} onDragStart={e=>{setDragged({id:piece,source:'tray'});e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',`piece:${piece}`);}} onDragEnd={handleNativeDragEnd}/>
+    {tray.map(piece=><div className="jigsaw-tray-cell" key={piece} data-jigsaw-piece={piece}>
+     <JigsawPieceButton piece={piece} size={n} imageSrc={imageSrc} rotation={angleOf(piece)} selected={selectedPiece?.source==='tray'&&selectedPiece.id===piece} dragging={dragged?.id===piece&&dragged?.source==='tray'} onClick={handlePieceClick(()=>selectTrayPiece(piece))} onPointerDown={handleTouchPointerDown(piece,'tray')} onPointerMove={handleTouchPointerMove} onPointerUp={handleTouchPointerUp} onPointerCancel={handleTouchPointerCancel}/>
     </div>)}
    </div>
   </div>}
-  <p className="jigsaw-touch-hint">Chạm hai mảnh để đổi chỗ. Chọn mảnh rồi xoay trái hoặc phải.</p>
+  {ghost&&createPortal(<div ref={ghostRef} className="jigsaw-drag-ghost" style={{width:ghost.width,height:ghost.height,transform:`translate3d(${touchDragRef.current?.x??0}px,${touchDragRef.current?.y??0}px,0)`}} aria-hidden="true"><div className="jigsaw-drag-ghost-inner"><JigsawPieceGraphic piece={ghost.id} size={n} imageSrc={imageSrc} rotation={angleOf(ghost.id)}/></div></div>,document.body)}
+  <p className="jigsaw-touch-hint">Kéo thả hoặc chạm hai mảnh để đổi chỗ. Chọn mảnh rồi xoay trái hoặc phải.</p>
   {showSample&&<div className="overlay jigsaw-sample-overlay" onClick={()=>setShowSample(false)}><div className="result-card jigsaw-sample-modal" onClick={e=>e.stopPropagation()}><button className="close-modal" onClick={()=>setShowSample(false)} aria-label="Đóng"><Icon name="close"/></button><h2>Hình gốc cần ghép</h2><img src={chosen?.url||DEFAULT_IMAGE} alt="Ảnh gốc đầy đủ của Màn"/></div></div>}
   {phase==='won'&&showWinImage&&createPortal(<div className="overlay jigsaw-unlocked-overlay" role="dialog" aria-modal="true" aria-label="Ghép hình thành công"><div className="result-card jigsaw-result"><button type="button" className="image-review-close" onClick={closeWinImage} aria-label="Đóng hình gốc, xem bảng thành tích"><Icon name="close" size={19}/></button><Icon name="trophy" size={42}/><h2>Ghép thành công!</h2><RewardReveal/>{hasNews('photo','jigsaw',chosen?.id)&&<p>Thêm một chú Thơm vào bộ sưu tập của chim cá nè!</p>}<img className="jigsaw-unlocked-full-image" src={chosen?.url||DEFAULT_IMAGE} onClick={()=>setShowWinImagePreview(true)} role="button" tabIndex={0} onKeyDown={event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();setShowWinImagePreview(true);}}} alt="Nhấn để xem ảnh gốc đầy đủ đã mở khóa"/><p>{difficultyName[difficulty]} · {moves} thao tác · {fmt(seconds)}</p><button type="button" className="primary-button" onClick={openCollection}>Bộ sưu tập hình ảnh</button></div></div>,document.body)}
   {showWinImagePreview&&chosen&&createPortal(<div className="overlay puzzle-collection-overlay puzzle-collection-preview-overlay unlocked-image-preview-overlay" onClick={event=>{event.preventDefault();event.stopPropagation();setShowWinImagePreview(false);}}><div className="result-card puzzle-collection-modal" onClick={event=>event.stopPropagation()}><button type="button" className="close-modal" onClick={event=>{event.preventDefault();event.stopPropagation();setShowWinImagePreview(false);}} aria-label="Đóng hình"><Icon name="close" size={19}/></button><h2>Ảnh đã mở khóa</h2><img src={chosen.url||DEFAULT_IMAGE} alt="Ảnh gốc đầy đủ đã mở khóa"/></div></div>,document.body)}{phase==='paused'&&<div className="overlay"><div className="result-card"><span className="result-emoji"><Icon name="save" size={36}/></span><h2>Chim cá còn một ván đang đợi nè!</h2><p>Vị trí mảnh ghép, hướng xoay và thời gian đã được lưu.</p><button className="primary-button" onClick={()=>setPhase(resumeRef.current)}>Chơi tiếp ván trước</button><button className="text-button" onClick={reset}>Chọn màn khác / chơi mới</button></div></div>}

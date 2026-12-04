@@ -356,6 +356,42 @@ test('keys are played in falling order; keys falling together can be tapped in a
   assert.equal(r2.press(1, 5610), 'hit');
 });
 
+test('a key tapped on time is not Wrong when an older key of another lane is already past its Good window', () => {
+  const run = new PianoRun({ hitWindowMs: 150, notes: [tap(1, 0, 1000), tap(2, 1, 1200)] });
+  assert.equal(run.target(1, 1050), null, 'the older key can still be played well: falling order');
+  assert.equal(run.press(1, 1200), 'hit');
+  assert.deepEqual([run.grades.get(1), run.grades.get(2), run.counts.Miss, run.combo], ['Miss', 'Perfect', 1, 1]);
+  assert.equal(run.press(0, 1210), false, 'the skipped key is lost');
+  // An older chord is lost as a whole; an older hold loses its checkpoints too.
+  const chord = new PianoRun({ hitWindowMs: 150, notes: [tap(1, 0, 1000), tap(2, 2, 1000), hold(3, 1, 1050, 1000), tap(4, 3, 1200)] });
+  chord.fitTile(230);
+  assert.equal(chord.press(3, 1200), 'hit');
+  assert.deepEqual([chord.grades.get(1), chord.grades.get(2), chord.grades.get(3), chord.grades.get(4)], ['Miss', 'Miss', 'Miss', 'Perfect']);
+  assert.equal(chord.counts.Miss, 5); // 2 chord keys + hold start + 2 checkpoints
+  // A guess just before the window of a key skips nothing while the older key can still be played.
+  const early = new PianoRun({ hitWindowMs: 150, notes: [tap(1, 0, 1000), tap(2, 1, 1300)] });
+  assert.equal(early.earlyMiss(1, 1060), false);
+  assert.equal(early.counts.Miss, 0);
+});
+
+test('a second finger in a held lane does not break the hold when it lifts', () => {
+  const run = new PianoRun({ hitWindowMs: 150, notes: [hold(1, 0, 1000, 1000)] });
+  assert.equal(run.press(0, 1000, 'a', 0), 'hit');
+  assert.equal(run.press(0, 1200, 'b', 0.1), 'regrab');
+  assert.equal(run.release(0, 1300, 'b'), null, 'the first finger is still down');
+  run.advance(2001);
+  assert.deepEqual([run.counts.Perfect, run.counts.Miss], [3, 0]);
+  // The last finger lifting early breaks it, reported at once.
+  const early = new PianoRun({ hitWindowMs: 150, notes: [hold(1, 0, 1000, 1000)] });
+  early.press(0, 1000, 'a', 0);
+  early.press(0, 1100, 'b', 0);
+  assert.equal(early.release(0, 1200, 'b'), null);
+  assert.equal(early.release(0, 1300, 'a')?.id, 1);
+  assert.equal(early.release(0, 1310, 'a'), null, 'reported once');
+  early.advance(2100);
+  assert.deepEqual([early.counts.Perfect, early.counts.Miss], [1, 2]);
+});
+
 // --- Generator on a synthetic recording with known syllables -----------------
 const SR = 44100;
 function synth() {

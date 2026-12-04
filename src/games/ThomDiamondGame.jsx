@@ -139,7 +139,7 @@ function ResultOverlay({onShowRanking,won,level,state,stars,onRetry,onMap,onNext
  return <div className="tkc-overlay"><section className={`tkc-result-card ${won?'won':'lost'}`}><span className="tkc-result-emoji">{won?'💎':'🫣'}</span><span className="eyebrow">Màn {level.id} · {won?'Hoàn thành':'Hết lượt'}</span><h2>{won?'Qua màn rồi, chim cá ơi!':'Hết lượt mất rồi, chim cá ơi!'}</h2><p>{won?(level.id===100?'Chặng Dưới Ánh Đèn đã hoàn thành! Cùng xem lại hành trình 100 màn nha.':'Ghép ngon lành luôn! Mình sang màn tiếp theo nha?'):'Còn chút nữa thôi! Mình thử lại màn này nha.'}</p>{won&&<div className="tkc-result-stars">{[1,2,3].map(n=><span key={n} className={n<=stars?'earned':''}>★</span>)}</div>}{won&&<div className="tkc-bonus-breakdown"><span>{dep.charAt(0).toLocaleUpperCase('vi-VN')+dep.slice(1)} ghép <b>{fmt(state.baseScore??state.score)}</b></span><span>Thưởng {state.bonusMoves||0} lượt × {fmt(state.moveBonusRate||0)} <b>+{fmt(state.moveBonus||0)}</b></span><small>Lượt được cộng từ đạo cụ không tính thưởng.</small></div>}<div className="tkc-result-stats"><span><small>Tổng {dep}</small><b>{fmt(state.score)}</b></span><span><small>Lượt đã dùng</small><b>{Math.max(0,level.moveLimit+(state.extraMovesGranted||0)-state.movesLeft)}</b></span></div>{state.loot?.length>0&&<p><b>Đạo cụ vừa nhận</b> · {state.loot.map(key=>boosterNames[key]).join(" + ")}</p>}<div className="tkc-result-actions">{won&&onShowRanking&&<button className="secondary-button" onClick={onShowRanking}><Icon name="trophy" size={16}/> Gửi kỷ lục</button>}{won&&<button className="primary-button" onClick={onNext}>{level.id===100?'Về bản đồ 100 màn':'Sang màn tiếp!'} <Icon name="play" size={16}/></button>}<button className={won?'secondary-button':'primary-button'} onClick={onRetry}><Icon name="rotate" size={16}/> Thử lại nha!</button><button className="text-button" onClick={onMap}>Về bản đồ</button></div></section></div>;
 }
 
-export default function ThomDiamondGame({onShowRanking,onHome,images={},onEvent,adminCrops={},practice=false,onExitPractice}){
+export default function ThomDiamondGame({onShowRanking,onHome,images={},onEvent,adminCrops={},practice=false,onExitPractice,soundEnabled,onToggleSound}){
  const terminology=useTerminology();
  const dep=unit('dep',terminology);
  const [progress,setProgress]=useState(()=>practice?{unlockedLevel:100,results:{},boosters:{hammer:99,swap:99,shuffle:99,extra:99}}:loadThomDiamondProgress());
@@ -148,7 +148,11 @@ export default function ThomDiamondGame({onShowRanking,onHome,images={},onEvent,
  const dragStart=useRef(null),boardRef=useRef(null),playToken=useRef(0),timers=useRef(new Set()),busyRef=useRef(false),invalidTimer=useRef(null),noticeTimer=useRef(null);
  const [view,setView]=useState(null),[busy,setBusy]=useState(false),[tileImages,setTileImages]=useState({});
  const cropSignature=JSON.stringify(adminCrops||{});
- const [soundOn,setSoundOn]=useState(()=>{try{return localStorage.getItem('tkc-sound')!=='off';}catch{return true;}});
+ // The site-wide sound switch wins when the hub provides it; the game's own switch is the fallback.
+ const [localSound,setLocalSound]=useState(()=>{try{return localStorage.getItem('tkc-sound')!=='off';}catch{return true;}});
+ const siteSound=typeof soundEnabled==='boolean'&&typeof onToggleSound==='function';
+ const soundOn=siteSound?soundEnabled:localSound;
+ const toggleSound=()=>{if(siteSound){onToggleSound();return;}setLocalSound(v=>{try{localStorage.setItem('tkc-sound',v?'off':'on');}catch{}return !v;});};
  const effectsOn=true;
  const reduced=()=>!effectsOn||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  const sleep=ms=>new Promise(resolve=>{if(!ms){resolve();return;}const pending={timer:null,resolve};pending.timer=setTimeout(()=>{timers.current.delete(pending);resolve();},ms);timers.current.add(pending);});
@@ -179,7 +183,9 @@ export default function ThomDiamondGame({onShowRanking,onHome,images={},onEvent,
   }
   if(token!==playToken.current)return;
   setView(null);setState(result.state);busyRef.current=false;setBusy(false);
-  if(result.summary.won){if(effectsOn||soundOn)gameEffect({type:effectsOn?'celebrate':'sound',selector:'.tkc-board',sound:soundOn?880:undefined});finishWin(result.state,selectedLevel);}
+  if(result.summary.won){if(effectsOn||soundOn)gameEffect({type:effectsOn?'win':'sound',selector:'.tkc-board',sound:!effectsOn&&soundOn?880:undefined});finishWin(result.state,selectedLevel);}
+  // Out of moves: a falling jingle and the board dims briefly before the result card.
+  else if(result.state.phase==='lost'&&(effectsOn||soundOn))gameEffect({type:effectsOn?'lose':'sound',selector:'.tkc-board',sound:!effectsOn&&soundOn?247:undefined});
  };
 
  const playBooster=async(updated,type,indices=[])=>{
@@ -356,7 +362,7 @@ export default function ThomDiamondGame({onShowRanking,onHome,images={},onEvent,
   <div className="tkc-board-help">Chạm hai quân kề nhau hoặc vuốt để ghép Thơm <span>↔</span></div>
   </div>
   <section className="tkc-boosters"><div className="tkc-booster-heading"><b>Đạo cụ hỗ trợ</b><small>Qua màn lần đầu nhận 1 đạo cụ. Mỗi lần đạt 3 sao nhận thêm 1 Búa Thơm.</small></div><div className="tkc-booster-row"><button className={boosterMode==='hammer'?'active':''} disabled={state.phase!=='playing'||paused||busy} onClick={()=>useBooster('hammer')}><BoosterIcon type="hammer"/><b>Búa Thơm</b><small>x{state.boosters.hammer||0}</small></button><button className={boosterMode==='swap'?'active':''} disabled={state.phase!=='playing'||paused||busy} onClick={()=>useBooster('swap')}><BoosterIcon type="swap"/><b>Đổi chỗ</b><small>x{state.boosters.swap||0}</small></button><button disabled={state.phase!=='playing'||paused||busy} onClick={()=>useBooster('shuffle')}><BoosterIcon type="shuffle"/><b>Xáo trộn</b><small>x{state.boosters.shuffle||0}</small></button><button disabled={state.phase!=='playing'||paused||busy} onClick={()=>useBooster('extra')}><BoosterIcon type="extra"/><b>Thêm 5 lượt</b><small>x{state.boosters.extra||0}</small></button></div></section>
-  <div className="tkc-footer-note"><button type="button" className="tkc-option" onClick={()=>{setSoundOn(v=>{localStorage.setItem('tkc-sound',v?'off':'on');return !v;});}}>{soundOn?'🔊 Âm thanh':'🔇 Tắt âm'}</button></div>
+  <div className="tkc-footer-note"><button type="button" className="tkc-option" onClick={toggleSound}>{soundOn?'🔊 Âm thanh':'🔇 Tắt âm'}</button></div>
   {paused&&<div className="tkc-overlay"><section className="tkc-result-card"><span className="tkc-result-emoji">⏸️</span><h2>Chim cá nghỉ tay xíu nha!</h2><p>Chú giữ bàn rồi, khi nào sẵn sàng thì mình chơi tiếp.</p><button className="primary-button" onClick={()=>setPaused(false)}>Chơi tiếp nào!</button><button className="secondary-button" onClick={retry}>Thử lại nha!</button><button className="text-button" onClick={toMap}>Về bản đồ</button></section></div>}
   {(state.phase==='won'||state.phase==='lost')&&<ResultOverlay onShowRanking={practice?null:onShowRanking} won={state.phase==='won'} level={level} state={state} stars={stars} onRetry={retry} onMap={toMap} onNext={()=>{if(level.id<100)startLevel(level.id+1);else toMap();}}/>}
  </main>;

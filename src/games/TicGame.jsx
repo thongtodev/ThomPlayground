@@ -43,7 +43,8 @@ function TicGame({onHome,playSound,saveRecord,images,onEvent,onRestart}) {
    const aiStreak=gameMode==='ai'?recordAiOutcome('tic',wonByPlayer):0;
   onEvent({type:'tic_finish',mode:gameMode,won:wonByPlayer,completed:'tic',boardSize:size,difficulty:ai,result:{gameId:'tic',gameName:'Thơm X Thơm O',title:result.winner==='draw'?'Ngang tài ngang sức nha chim cá!':wonByPlayer?'Chim cá giỏi quá, thắng rồi nè!':'Ván này chú thắng nha, làm ván nữa không?',summary:`Bàn ${size}×${size} · ${gameMode==='ai'?`Đấu với chú Thơm · ${levelName}`:'Hai người chơi'} · ${result.winner==='draw'?'Hòa':`Bên ${result.winner} thắng`}.`,variant:`${size}-${gameMode==='ai'?ai:'local'}`,variantLabel:`${size}×${size} · ${gameMode==='ai'?levelName:'Hai người'}`,metricKind:'wins',metricValue:winCount,metricLabel:`${winCount} trận thắng`,eligible:wonByPlayer,details:{aiStreak,size,mode:gameMode,difficulty:ai,winner:result.winner,playerMark}}});
    if(gameMode==='ai'&&result.winner===playerMark)saveRecord('tic',{label:`Thắng chú Thơm ${size}×${size}`,value:1,kind:'win'});
-   playSound(result.winner==='draw'?450:720);
+   // Win/lose moment: a jingle and confetti for the player's win, a falling jingle and a dimmed board when chú Thơm wins.
+   if(result.winner==='draw')playSound(450);else gameEffect({type:gameMode==='ai'&&!wonByPlayer?'lose':'win',selector:'.tic-board'});
  };
  useEffect(()=>{
    if(phase!=='playing'||mode!=='ai'||turn!==aiMark||outcome)return;

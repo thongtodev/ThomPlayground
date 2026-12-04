@@ -7,9 +7,15 @@ import {afterConnectFourDrop} from './connectFourDropTiming.js';
 
 const EVENT='thom-game-effect';
 export const reduced=()=>globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+// Win/lose moments: gameEffect({type:'win'|'lose', selector?, label?}) at the moment
+// the round is decided. The result dialog does not celebrate again right after a win.
+let lastWinAt=-Infinity;
+export const WIN_NOTES=[660,880,1175],LOSE_NOTES=[392,311,247];
 export function gameEffect(detail){
+ if(detail?.type==='win')lastWinAt=Date.now();
  if(typeof window!=='undefined'&&!document.hidden)window.dispatchEvent(new CustomEvent(EVENT,{detail}));
 }
+export const celebratedRecently=(ms=8000)=>Date.now()-lastWinAt<ms;
 const active=new WeakMap();
 export function moveVisual(el,frames,options={}){
  if(!el||reduced()||document.hidden)return;
@@ -30,7 +36,16 @@ export function GameEffects({playSound,scope}){
    const id=++serial.current;
    if(d.sound)sound.current?.(d.sound,.07);
    if(d.haptic&&!reduced())navigator.vibrate?.(18);
-   if(d.type==='celebrate'&&!reduced()){
+   if(d.type==='win'||d.type==='lose'){
+    // A short rising (win) or falling (lose) three-note jingle.
+    (d.type==='win'?WIN_NOTES:LOSE_NOTES).forEach((f,i)=>{const t=setTimeout(()=>{timers.delete(t);sound.current?.(f,.09);},i*(d.type==='win'?110:170));timers.add(t);});
+   }
+   if(d.type==='lose'){
+    if(!reduced())navigator.vibrate?.([40,60,40]);
+    if(el){el.classList.add('fx-lose');const t=setTimeout(()=>{timers.delete(t);el.classList.remove('fx-lose');},900);timers.add(t);}
+    const c=moveVisual(el,{x:[0,-7,7,-4,3,0]},{duration:.42});if(c){controls.add(c);c.then(()=>controls.delete(c),()=>controls.delete(c));}
+   }
+   if((d.type==='celebrate'||d.type==='win')&&!reduced()){
     burst ||= confetti.create(canvas.current,{resize:true,disableForReducedMotion:true});
     burst({particleCount:innerWidth<600?28:48,spread:65,startVelocity:24,ticks:95,origin:{x:.5,y:.48},colors:['#efc66d','#8edcc6','#ed9dbe'],gravity:1.1,scalar:.8});
    }
@@ -39,7 +54,7 @@ export function GameEffects({playSound,scope}){
    }else if(d.type==='pop'){
     const c=moveVisual(el,{scale:[1,1.1,1]});if(c){controls.add(c);c.then(()=>controls.delete(c));}
    }
-   if(d.label||['spark','dust','celebrate','ring','line','buff'].includes(d.type)){
+   if(d.label||['spark','dust','celebrate','ring','line','buff','win'].includes(d.type)){
     setItems(old=>[...old.filter(item=>!d.label||!item.label).slice(-5),{...d,...point,id}]);
     const t=setTimeout(()=>{setItems(old=>old.filter(i=>i.id!==id));timers.delete(t);},d.duration||(d.type==='line'?600:d.label?1300:650));timers.add(t);
    }
@@ -80,7 +95,7 @@ export function useGameJuice(game,state){
   if(game==='mole'&&state.hit&&state.hit!==p.hit){
    const hole=all('.mole-hole')[state.hit.index];
    gameEffect({type:state.hit.kind==='bomb'?'shake':'spark',element:hole?.querySelector('.mole-hit-feedback'),point:center(hole),haptic:state.hit.kind==='bomb'});
-   if(state.combo===3||state.combo===5)gameEffect({type:'spark',element:hole,label:'Chim cá tặng chuẩn quá, chú nhận không kịp luôn!',duration:2200,sound:state.combo===3?880:1040});
+   if(state.combo===3||state.combo===5)gameEffect({type:'spark',element:hole,label:`Combo ${state.combo}!`,duration:1200,sound:state.combo===3?880:1040});
   }
   if(game==='tic'&&state.board!==p.board){
    all('.tic-token.fx-last-move').forEach(el=>el.classList.remove('fx-last-move'));
@@ -127,7 +142,7 @@ export function useGameJuice(game,state){
   if(game==='simon'){
    if(state.active>=0&&state.active!==p.active)pop(all('.simon-pad-image')[state.active]);
    if(state.wrong>=0&&state.wrong!==p.wrong)gameEffect({type:'shake',element:all('.simon-pad-image')[state.wrong]});
-   if(state.completed>p.completed&&state.completed%3===0)gameEffect({type:'spark',selector:'.simon-status',label:'Chim cá nhớ đỉnh quá ta!'});
+   if(state.completed>p.completed&&state.completed%3===0)gameEffect({type:'spark',selector:'.simon-status',label:'Nhớ đỉnh quá!'});
   }
   if(game==='reaction'&&state.status!==p.status){
    if(state.status==='go')moveVisual(document.querySelector('.reaction-zone .mascot-image'),{scale:[1,1.05,1]},{duration:.18});
@@ -138,7 +153,7 @@ export function useGameJuice(game,state){
   if(game==='miner'){
    if(state.carried&&!p.carried)gameEffect({type:'dust',selector:'.miner-carried',sound:['rock','boulder'].includes(state.carried.kind)?180:360,label:['rock','boulder'].includes(state.carried.kind)?'Cục này hơi nặng, đợi chú kéo lên nha!':undefined,duration:1800});
    if(state.gain&&state.gain!==p.gain)gameEffect({type:'spark',selector:'.miner-character-art'});
-   if(state.motion==='swing'&&p.motion==='in'&&!p.carried)gameEffect({type:'pop',selector:'.miner-hook path',label:'Hụt xíu thôi, chim cá canh lại nha!',duration:1800});
+   if(state.motion==='swing'&&p.motion==='in'&&!p.carried)gameEffect({type:'pop',selector:'.miner-hook path',label:'Hụt rồi!',duration:1000});
   }
  });
 }
@@ -150,8 +165,10 @@ export function ResultEffects({result,playSound}){
  const ref=useRef(null);
  useEffect(()=>{
   if(ref.current===result)return;ref.current=result;
-  if(isCelebration(result))gameEffect({type:'celebrate',duration:2200,label:result.isNewBest?'Chim cá vượt kỷ lục của mình rồi nè!':undefined});
-  if(result.isNewBest)playSound?.(1040,.12);
+  // A win already celebrated when it happened: the dialog only adds the record label.
+  if(isCelebration(result)&&!celebratedRecently())gameEffect({type:'celebrate',duration:2200,label:result.isNewBest?'Kỷ lục mới!':undefined});
+  else if(result.isNewBest)gameEffect({type:'pop',label:'Kỷ lục mới!',duration:1600});
+  if(result.isNewBest&&isCelebration(result))playSound?.(1040,.12);
  },[result,playSound]);
  return result.isNewBest?<div className="game-record-badge">✦ Kỷ lục mới!</div>:null;
 }

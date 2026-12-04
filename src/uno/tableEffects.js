@@ -31,6 +31,6 @@ export function getTableEffects(prev,next,cards){
   }
  }
  fx.turn=next.status==='playing'&&!next.pending&&next.turn===next.me&&(prev.turn!==next.me||!!prev.pending);
- if(prev.status!=='finished'&&next.status==='finished'&&next.winner)fx.winner=name(next.winner);
+ if(prev.status!=='finished'&&next.status==='finished'&&next.winner){fx.winner=name(next.winner);fx.winnerIsMe=next.winner===next.me;}
  return fx;
 }

@@ -27,7 +27,7 @@ function ConnectFourGame({onHome,images={},playSound=()=>{},onEvent=()=>{},onRes
   const label=winner===null?'Ngang tài ngang sức nha chim cá!':mode==='ai'?(eligible?'Bạn chiến thắng':'Chú Thơm chiến thắng'):`Bên ${winner==='R'?'Đỏ':'Vàng'} chiến thắng`;
   const aiStreak=mode==='ai'?recordAiOutcome('connect4',eligible):0;
   onEvent({type:'connect4_finish',won:eligible,mode,difficulty,completed:'connect4',result:{gameId:'connect4',gameName:GAME_META.connect4.name,title:winner===null?'Ngang tài ngang sức nha chim cá!':mode==='ai'?(eligible?'Bạn đã nối đủ bốn quân!':'Chú Thơm đã nối đủ bốn quân!'):`${winner==='R'?'Đỏ':'Vàng'} đã nối đủ bốn quân!`,summary:`${mode==='ai'?`Đấu với chú Thơm · ${difficultyName[difficulty]}`:'Hai người chơi'} · ${count} lượt thả quân · ${label}.`,variant:`${mode}-${mode==='ai'?difficulty:'local'}`,variantLabel:mode==='ai'?`Đấu với chú Thơm · ${difficultyName[difficulty]}`:'Hai người chơi',metricKind:'score',metricValue:eligible?Math.max(1,100-count):0,metricLabel:eligible?`Thắng trong ${count} lượt`:'Chưa có chiến thắng',eligible:eligible&&mode==='ai',details:{aiStreak,mode,difficulty,winner,moves:count,rows:CONNECT_ROWS,cols:CONNECT_COLS}}});
-  playSound(eligible?760:350,.12);
+  if(winner===null)playSound(450,.12);else gameEffect({type:mode==='ai'&&!eligible?'lose':'win',selector:'.connect4-board'});
  };
  // Only show the winning line once the final disc has finished falling.
  // The same completion gate handles human and BOT turns; rapid taps cannot race it.

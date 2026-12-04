@@ -88,6 +88,7 @@ export default function Stage({ song, map, ctx, buffer, onFinish, onBack, onHome
       outOfHearts = false,
       heartsLost = 0, // missed beats: both keys of a missed chord cost one heart
       dropped = new Set(), // holds/slides let go before their end
+      sky = null, // cached board gradients { h, fill, press }
       metrics = boardMetrics(1, 1, map.approachMs);
     // Every judgement (taps, hold ends, misses) drives the board effects.
     run.onJudge = (note, grade, t, kind) => {
@@ -97,6 +98,8 @@ export default function Stage({ song, map, ctx, buffer, onFinish, onBack, onHome
         // hold; holding to the very end shows a Perfect at the end of the key.
         const end = note.atMs + note.durationMs;
         if (grade === 'Miss') {
+          // A hold/slide never touched already shows "Miss" for its start.
+          if (run.missed.has(note.id)) return;
           if (!dropped.has(note.id)) {
             dropped.add(note.id);
             fx.dropped(note.type === 'slide' ? Math.round(slideLaneAt(note, t)) : note.lane, metrics, wall);
@@ -193,6 +196,8 @@ export default function Stage({ song, map, ctx, buffer, onFinish, onBack, onHome
       source.start(audioAtCtx, ((map.startMs || 0) + audioFrom) / 1000, Math.max(0.05, (map.durationMs - audioFrom) / 1000));
       active = true;
       first = 0;
+      // The HUD throttle runs on the game clock, which a resume rewinds by the pre-roll.
+      lastHud = -Infinity;
       setPaused(false);
       setStarted(true);
       raf = requestAnimationFrame(frame);
@@ -236,12 +241,13 @@ export default function Stage({ song, map, ctx, buffer, onFinish, onBack, onHome
       g.clearRect(0, 0, w, h);
       const shake = frozen ? 0 : fx.offset(wall);
       if (shake) g.translate(shake, 0);
-      // Board: soft sky gradient with thin white lane lines.
-      g.fillStyle = tileGradient(0, h, COLORS.skyTop, COLORS.skyBottom);
+      // Board: soft sky gradient with thin white lane lines (gradients kept until the size changes).
+      if (!sky || sky.h !== h) sky = { h, fill: tileGradient(0, h, COLORS.skyTop, COLORS.skyBottom), press: tileGradient(h, 0, COLORS.press, 'rgba(255,255,255,0)') };
+      g.fillStyle = sky.fill;
       g.fillRect(-10, 0, w + 20, h);
       for (let l = 0; l < 4; l++)
         if (pressedLanes.has(l)) {
-          g.fillStyle = tileGradient(h, 0, COLORS.press, 'rgba(255,255,255,0)');
+          g.fillStyle = sky.press;
           g.fillRect(l * m.lane, 0, m.lane, h);
         }
       for (let l = 1; l < 4; l++) {
@@ -418,17 +424,15 @@ export default function Stage({ song, map, ctx, buffer, onFinish, onBack, onHome
       }
       owners.set(id, { lane, hit: Boolean(hit) });
       if (hit) {
-        // Taps get their effect from onJudge; a hold lights up as soon as it is grabbed.
-        if (hit === 'hit' && target.durationMs > 0)
-          fx.hit(tileBounds(target, t, metrics), lane, run.holds.get(lane)?.pressGrade || 'Good', metrics, performance.now(), {
-            ghost: false,
-          });
+        // Keys (and hold starts) get their effect from onJudge. A chord key pressed
+        // while waiting for its partner shows no grade yet, only a soft glow.
+        if (hit === 'hit' && run.waiting(target.id)) fx.glow(lane, performance.now());
         return;
       }
       // A tap on an empty part of the board, or on a key above one that is still
       // waiting: Wrong (−25 and the combo breaks).
       const spam = run.stray(t);
-      fx.wrong(lane, performance.now());
+      fx.wrong(lane, metrics, performance.now());
       // Random tapping: a burst of Wrong taps costs a heart.
       if (spam && lives) {
         heartsLost++;
@@ -441,8 +445,14 @@ export default function Stage({ song, map, ctx, buffer, onFinish, onBack, onHome
       const { lane, hit } = owners.get(id);
       owners.delete(id);
       if (![...owners.values()].some((o) => o.lane === lane)) pressedLanes.delete(lane);
-      if (active && hit) run.release(lane, now(), id);
-      else run.contacts.delete(id);
+      if (!active || !hit) return void run.contacts.delete(id);
+      // Another finger still down in this lane keeps a hold going (engine checks contacts).
+      const broke = run.release(lane, now(), id);
+      if (broke && !dropped.has(broke.id)) {
+        // Let go early: shown at once, not at the next checkpoint.
+        dropped.add(broke.id);
+        fx.dropped(broke.lane, metrics, performance.now());
+      }
     }
     const laneOf = (e) => {
       const r = el.getBoundingClientRect();
