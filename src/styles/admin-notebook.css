@@ -1,0 +1,755 @@
+/* ==========================================================================
+   Thơm Admin in the "Sổ ô ly của fan" world (DESIGN.md, 19-notebook.css).
+   admin-shell.css keeps the console layout; this file only re-inks it: the
+   --a-* tokens follow the notebook tokens (light paper by day, the lamp-off
+   sheet with html[data-theme="dark"]), and the few literal colours of the old
+   dark console are replaced. Loaded after admin-shell.css.
+   ========================================================================== */
+
+.adm {
+  --a-bg: var(--nb-paper);
+  --a-side: var(--nb-paper);
+  --a-surface: var(--nb-paper);
+  --a-raised: color-mix(in srgb, var(--nb-ink) 5%, var(--nb-paper));
+  --a-field: var(--nb-paper);
+  --a-line: var(--nb-line-strong);
+  --a-line-strong: var(--nb-rule);
+  --a-text: var(--nb-text);
+  --a-muted: var(--nb-text-soft);
+  --a-faint: color-mix(in srgb, var(--nb-text-soft) 78%, var(--nb-paper));
+  --a-accent: var(--nb-ink);
+  --a-accent-ink: var(--nb-action-text);
+  --a-accent-soft: var(--nb-hover-wash);
+  --a-danger: #c0335f;
+  --a-danger-soft: color-mix(in srgb, var(--nb-hl-pink) 22%, transparent);
+  --a-ok: #2f7d4f;
+  --a-ok-soft: color-mix(in srgb, var(--nb-hl-green) 26%, transparent);
+  --a-r: 6px;
+  --a-r-lg: 4px;
+  --adm-mark: #29243d;
+  --adm-hand-radius: 16px 20px 14px 22px / 20px 14px 22px 16px;
+  background-color: var(--nb-paper);
+  background-image:
+    repeating-linear-gradient(0deg, var(--nb-line-strong) 0 1px, transparent 1px 28px),
+    repeating-linear-gradient(90deg, var(--nb-line-strong) 0 1px, transparent 1px 28px),
+    repeating-linear-gradient(0deg, var(--nb-line) 0 1px, transparent 1px 7px);
+  color: var(--nb-text);
+  font-family: var(--nb-font-print);
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] .adm {
+  --a-danger: #ff9ec7;
+  --a-ok: #a6ec8a;
+  color-scheme: dark;
+}
+
+.adm ::selection {
+  background: color-mix(in srgb, var(--nb-hl-yellow) var(--nb-hl-alpha), transparent);
+  color: var(--adm-mark);
+}
+
+/* ---------- Sidebar: the left page, with the double margin rule ---------- */
+
+.adm-sidebar {
+  border-right: 0;
+  background-image:
+    linear-gradient(90deg, transparent calc(100% - 6px), var(--nb-margin) calc(100% - 6px) calc(100% - 4px),
+      transparent calc(100% - 4px) calc(100% - 2px), var(--nb-margin) calc(100% - 2px));
+}
+
+.adm-brand b {
+  color: var(--nb-ink);
+  font-family: var(--nb-font-hand);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: .01em;
+}
+
+.adm-brand-mark,
+.adm .admin-logo {
+  background: color-mix(in srgb, var(--nb-hl-yellow) var(--nb-hl-alpha), transparent);
+  color: var(--adm-mark);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--nb-sticker-edge), 1px 3px 5px var(--nb-shadow);
+  transform: rotate(-6deg);
+}
+
+.adm .admin-nav-label {
+  color: var(--nb-ink);
+  font-family: var(--nb-font-hand);
+  font-size: 12.5px;
+  letter-spacing: .04em;
+  text-transform: none;
+  opacity: .8;
+}
+
+.adm .admin-game-nav-item {
+  border-radius: 8px;
+  color: var(--nb-text);
+  font-weight: 500;
+}
+
+.adm .admin-game-nav-item .admin-game-nav-icon {
+  color: var(--nb-ink);
+}
+
+.adm .admin-game-nav-item:hover,
+.adm-link:hover,
+.adm .admin-slot:hover {
+  background: var(--nb-hover-wash);
+  color: var(--nb-text);
+}
+
+/* The chosen page is marked with the highlighter, ink flipped dark as on the home sheet. */
+.adm .admin-game-nav-item.selected,
+.adm .admin-slot.chosen {
+  background: color-mix(in srgb, var(--nb-hl-yellow) var(--nb-hl-alpha), transparent);
+  border-radius: 3px 10px 4px 12px / 10px 4px 12px 3px;
+  color: var(--adm-mark);
+  font-weight: 700;
+}
+
+.adm .admin-game-nav-item.selected .admin-game-nav-icon,
+.adm .admin-slot.chosen small {
+  color: var(--adm-mark);
+}
+
+.adm-sidebar-foot {
+  border-top: 1.5px dashed var(--nb-rule);
+}
+
+.adm-link {
+  color: var(--nb-ink);
+}
+
+.adm-icon-button {
+  border: 1.5px solid var(--nb-rule);
+  background: var(--nb-paper);
+  color: var(--nb-ink);
+}
+
+/* ---------- Page head: the sheet's header band ---------- */
+
+.adm-pagehead {
+  background: var(--nb-paper);
+  backdrop-filter: none;
+  border-bottom: 2px solid var(--nb-rule);
+}
+
+.adm-pagehead-icon {
+  background: color-mix(in srgb, var(--nb-hl-yellow) var(--nb-hl-alpha), transparent);
+  color: var(--adm-mark);
+  border-radius: 50%;
+  transform: rotate(-5deg);
+}
+
+.adm-pagehead h1,
+.adm .admin-login h1 {
+  color: var(--nb-ink);
+  font-family: var(--nb-font-hand);
+  font-weight: 700;
+  letter-spacing: .01em;
+}
+
+.adm-pill,
+.adm .tkc-admin-count {
+  background: transparent;
+  border: 1.5px solid var(--nb-rule);
+  color: var(--nb-ink);
+}
+
+/* ---------- Cards: loose sheets laid on the grid ---------- */
+
+.adm .admin-feature-section,
+.adm .uno-admin,
+.adm .admin-preview-block,
+.adm .admin-sidebar,
+.adm .admin-choice-panel,
+.adm .admin-login {
+  border: 1.5px solid var(--nb-rule);
+  border-radius: 4px;
+  background: var(--nb-paper);
+  box-shadow: 2px 3px 0 var(--nb-line-strong);
+}
+
+.adm .admin-feature-section h2,
+.adm .uno-admin h2,
+.adm .admin-library-heading h2,
+.adm .admin-sidebar h2,
+.adm .admin-preview-copy h2,
+.adm .admin-choice-panel h3,
+.adm .nh-admin h2,
+.adm .note-highway-admin h2 {
+  color: var(--nb-ink);
+  font-family: var(--nb-font-hand);
+  font-weight: 700;
+  letter-spacing: .01em;
+}
+
+.adm .admin-feature-section h3,
+.adm .game-album-subtitle {
+  color: var(--nb-ink);
+  font-weight: 700;
+}
+
+.adm .eyebrow {
+  color: var(--nb-ink);
+  font-family: var(--nb-font-hand);
+  letter-spacing: .04em;
+  opacity: .8;
+}
+
+/* ---------- Buttons: hand-drawn edges, ink action ---------- */
+
+.adm .primary-button,
+.adm .secondary-button,
+.adm .admin-logout,
+.adm .admin-upload,
+.adm .admin-bulk-delete,
+.adm .piano-admin button,
+.adm .uno-admin button,
+.adm .game-album-crop-button,
+.adm .tkc-admin-reset {
+  border: 1.5px solid var(--nb-ink);
+  border-radius: var(--adm-hand-radius);
+  background: var(--nb-paper);
+  color: var(--nb-ink);
+}
+
+.adm .secondary-button:hover,
+.adm .admin-logout:hover,
+.adm .piano-admin button:hover,
+.adm .uno-admin button:hover,
+.adm .game-album-crop-button:hover,
+.adm .tkc-admin-reset:hover {
+  background: var(--nb-hover-wash);
+  border-color: var(--nb-ink);
+}
+
+.adm .primary-button,
+.adm .admin-upload,
+.adm .piano-admin .piano-primary {
+  border-color: var(--nb-action);
+  background: var(--nb-action);
+  color: var(--nb-action-text);
+}
+
+.adm .primary-button:hover,
+.adm .admin-upload:hover,
+.adm .piano-admin .piano-primary:hover {
+  border-color: var(--nb-action-hover);
+  background: var(--nb-action-hover);
+}
+
+.adm .text-button {
+  color: var(--nb-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--nb-rule);
+  text-underline-offset: 3px;
+}
+
+.adm .admin-bulk-delete,
+.adm .admin-reward-actions .admin-logout {
+  border-color: var(--a-danger);
+  background: transparent;
+  color: var(--a-danger);
+}
+
+.adm .admin-bulk-delete:not(:disabled):hover,
+.adm .admin-reward-actions .admin-logout:hover {
+  background: var(--a-danger-soft);
+}
+
+.adm .admin-game-nav-item:focus-visible,
+.adm button:focus-visible,
+.adm a:focus-visible,
+.adm summary:focus-visible {
+  outline-color: var(--nb-focus);
+}
+
+/* ---------- Fields: written on the line ---------- */
+
+.adm input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),
+.adm select,
+.adm textarea {
+  border: 1.5px solid var(--nb-rule);
+  border-radius: 6px;
+  background: var(--nb-paper);
+  color: var(--nb-text);
+}
+
+.adm input:focus,
+.adm select:focus,
+.adm textarea:focus {
+  border-color: var(--nb-ink);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--nb-hl-yellow) 45%, transparent);
+}
+
+.adm input[type=checkbox],
+.adm input[type=radio],
+.adm input[type=range] {
+  accent-color: var(--nb-ink);
+}
+
+/* ---------- Messages: a highlighter note in the margin ---------- */
+
+.adm .admin-error {
+  border: 0;
+  border-left: 4px solid var(--a-danger);
+  border-radius: 2px;
+  background: var(--a-danger-soft);
+  color: var(--nb-text);
+}
+
+.adm .admin-success,
+.adm .game-album-crop-notice {
+  border: 0;
+  border-left: 4px solid var(--a-ok);
+  border-radius: 2px;
+  background: var(--a-ok-soft);
+  color: var(--nb-text);
+}
+
+.adm .admin-loading,
+.adm .piano-admin-msg {
+  border: 1.5px dashed var(--nb-rule);
+  background: var(--nb-paper);
+  color: var(--nb-text-soft);
+}
+
+/* ---------- Game on/off rows ---------- */
+
+.adm .game-toggle-row,
+.adm .admin-reward-item,
+.adm .admin-slot-group,
+.adm .admin-gallery-group,
+.adm .puzzle-album-group,
+.adm .terminology-group,
+.adm .game-album-preview-item,
+.adm .puzzle-album-option,
+.adm .tkc-admin-tile,
+.adm .tkc-admin-world-toggle,
+.adm .terminology-preview,
+.adm .tkc-admin-editor,
+.adm .admin-usage-note,
+.adm .admin-image-card,
+.adm .admin-bulk-toolbar {
+  border: 1.5px solid var(--nb-line-strong);
+  background: var(--nb-paper);
+  color: var(--nb-text);
+}
+
+.adm .admin-reward-item[open] {
+  border-color: var(--nb-rule);
+}
+
+.adm .admin-reward-item.invalid {
+  border-color: var(--a-danger);
+}
+
+.adm .game-toggle-name b {
+  color: var(--nb-text);
+}
+
+.adm .game-toggle-name small {
+  color: var(--nb-text-soft);
+}
+
+.adm .game-toggle-icon {
+  color: var(--nb-ink);
+}
+
+.adm .game-toggle-track {
+  background: color-mix(in srgb, var(--nb-text-soft) 35%, var(--nb-paper));
+  box-shadow: inset 0 0 0 1.5px var(--nb-rule);
+}
+
+.adm .game-toggle-track:before {
+  background: var(--nb-paper);
+  box-shadow: 0 0 0 1.5px var(--nb-rule);
+}
+
+.adm .game-toggle-row input:checked + .game-toggle-track {
+  background: color-mix(in srgb, var(--nb-hl-green) var(--nb-hl-alpha), transparent);
+  box-shadow: inset 0 0 0 1.5px var(--nb-ink);
+}
+
+.adm .game-toggle-row input:checked + .game-toggle-track:before {
+  background: var(--nb-ink);
+  box-shadow: none;
+}
+
+.adm .game-toggle-row input:focus-visible + .game-toggle-track {
+  outline-color: var(--nb-focus);
+}
+
+/* ---------- Tabs and chip groups: outlined, the chosen one highlighted ---------- */
+
+.adm .admin-gallery-scopes,
+.adm .admin-gallery-filters,
+.adm .piano-chips {
+  border: 1.5px solid var(--nb-rule);
+  border-radius: 10px;
+  background: var(--nb-paper);
+}
+
+.adm .admin-gallery-scopes button,
+.adm .admin-gallery-filters button,
+.adm .piano-admin .piano-chips button {
+  border: 0;
+  background: none;
+  color: var(--nb-text-soft);
+}
+
+.adm .admin-gallery-scopes button:hover,
+.adm .admin-gallery-filters button:hover,
+.adm .piano-admin .piano-chips button:hover {
+  background: var(--nb-hover-wash);
+  color: var(--nb-text);
+}
+
+.adm .admin-gallery-scopes button.active,
+.adm .admin-gallery-filters button.active,
+.adm .piano-admin .piano-chips button[aria-pressed=true] {
+  background: color-mix(in srgb, var(--nb-hl-yellow) var(--nb-hl-alpha), transparent);
+  color: var(--adm-mark);
+  box-shadow: none;
+}
+
+/* ---------- Image library ---------- */
+
+.adm .admin-image-card.active,
+.adm .puzzle-album-option.active,
+.adm .tkc-admin-tile.selected {
+  border-color: var(--nb-ink);
+  outline: 0;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--nb-hl-yellow) var(--nb-hl-alpha), transparent);
+}
+
+.adm .admin-thumb,
+.adm .admin-preview-image {
+  border: 2px solid var(--nb-sticker-edge);
+  box-shadow: 1px 2px 4px var(--nb-shadow);
+}
+
+.adm .admin-image-delete {
+  border: 1.5px solid var(--nb-rule);
+  background: var(--nb-paper);
+  color: var(--nb-text-soft);
+}
+
+.adm .admin-gallery-empty {
+  border: 1.5px dashed var(--nb-rule);
+  background: var(--nb-paper);
+  color: var(--nb-text-soft);
+}
+
+.adm .admin-sticky-actions {
+  border-top: 1.5px dashed var(--nb-rule);
+  background: var(--nb-paper);
+  backdrop-filter: none;
+}
+
+/* ---------- Piano and Đêm Diễn lists (piano-admin.css loads later; .adm wins) ---------- */
+
+.adm .piano-admin-list button {
+  border: 1.5px solid var(--nb-line-strong);
+  border-radius: 6px;
+  background: var(--nb-paper);
+  color: var(--nb-text);
+}
+
+.adm .piano-admin-list button[aria-current=true] {
+  border-color: var(--nb-ink);
+  background: color-mix(in srgb, var(--nb-hl-yellow) 30%, var(--nb-paper));
+}
+
+.adm .piano-admin .piano-hint,
+.adm .piano-admin-list small {
+  color: var(--nb-text-soft);
+}
+
+.adm .piano-quality.ok,
+.adm .piano-validator.ok {
+  background: var(--a-ok-soft);
+  color: var(--nb-text);
+}
+
+.adm .piano-quality.bad {
+  background: var(--a-danger-soft);
+  color: var(--nb-text);
+}
+
+.adm .piano-admin-msg {
+  border-radius: 6px;
+}
+
+.adm .piano-warnings {
+  color: var(--a-danger);
+}
+
+.adm .piano-audio-bar,
+.adm .piano-inspector,
+.adm .piano-section-row {
+  border-color: var(--nb-line-strong);
+  background: var(--nb-paper);
+}
+
+/* ---------- Overlays ---------- */
+
+.crop-modal-backdrop {
+  background: rgba(24, 22, 40, .62);
+  backdrop-filter: none;
+}
+
+@media (max-width: 900px) {
+  .adm-sidebar {
+    box-shadow: 4px 0 18px var(--nb-shadow);
+  }
+  .adm-scrim {
+    background: rgba(24, 22, 40, .55);
+  }
+}
+
+@media (max-width: 600px) {
+  .adm .admin-feature-section,
+  .adm .uno-admin,
+  .adm .admin-preview-block,
+  .adm .admin-sidebar,
+  .adm .admin-choice-panel {
+    border-radius: 4px;
+  }
+}
+
+/* ---------- Leftover literals from the old console (02, 03, 06, 11, 13, 16) ---------- */
+
+.adm .admin-feature-section p,
+.adm .admin-bulk-count,
+.adm .admin-image-state,
+.adm .game-album-preview-item small,
+.adm .tkc-admin-heading p,
+.adm .tkc-admin-world header small,
+.adm .tkc-admin-world-toggle span,
+.adm .tkc-admin-tile small,
+.adm .tkc-admin-editor-copy p,
+.adm .tkc-admin-controls label {
+  color: var(--nb-text-soft);
+}
+
+.adm .admin-bulk-select-all,
+.adm .admin-bulk-count b,
+.adm .tkc-admin-controls label b,
+.adm .uno-assets-grid b,
+.adm .uno-assets-grid code {
+  color: var(--nb-text);
+}
+
+.adm .tkc-admin-tile.has-crop small {
+  color: var(--a-ok);
+}
+
+/* "+" / "−" on the folded groups: a small outlined box, like a checklist mark. */
+.adm .admin-slot-group > summary::after,
+.adm .admin-gallery-group > summary::after,
+.adm .puzzle-album-group > summary::after {
+  border: 1.5px solid var(--nb-rule);
+  border-radius: 5px;
+  background: transparent;
+  color: var(--nb-ink);
+}
+
+.adm .admin-gallery-group[open] > summary,
+.adm .puzzle-album-group[open] > summary {
+  border-bottom: 1.5px dashed var(--nb-rule);
+  background: transparent;
+}
+
+.adm .admin-slot.chosen {
+  border-color: transparent;
+}
+
+.adm .admin-image-bulk-check {
+  border: 1.5px solid var(--nb-rule);
+  background: var(--nb-paper);
+  color: var(--nb-text);
+}
+
+.adm .admin-bulk-select-all input,
+.adm .admin-image-bulk-check input,
+.adm .tkc-admin-controls input[type=range] {
+  accent-color: var(--nb-ink);
+}
+
+/* UNO: one paper slot per card; the card art itself keeps its own colours. */
+.adm .uno-assets-grid article {
+  border: 1.5px solid var(--nb-line-strong);
+  border-radius: 6px;
+  background: var(--nb-paper);
+}
+
+/* Album tiles and Thơm Lấp Lánh frames: photo slots with a sticker edge. */
+.adm .game-album-tile {
+  border: 2px solid var(--nb-sticker-edge);
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px var(--nb-line-strong), 1px 2px 4px var(--nb-shadow);
+}
+
+.adm .tkc-admin-tiles .tkc-admin-tile img,
+.adm .tkc-admin-original,
+.adm .tkc-admin-preview {
+  background: var(--a-raised);
+}
+
+.adm .tkc-admin-original span {
+  background: var(--nb-paper);
+  border: 1px solid var(--nb-rule);
+  color: var(--nb-ink);
+}
+
+.adm .tkc-admin-preview-stage {
+  border: 1.5px dashed var(--nb-rule);
+  background: repeating-conic-gradient(var(--a-raised) 0% 25%, var(--nb-paper) 0% 50%) 50% / 18px 18px;
+}
+
+.adm .tkc-admin-preview {
+  border: 2px solid var(--nb-ink);
+}
+
+/* Piano/Đêm Diễn editors paint with the --ds-* tokens (piano.css even forces
+   .piano-primary with !important), so the tokens themselves are re-inked here. */
+.adm {
+  --ds-surface: var(--nb-paper);
+  --ds-border: var(--nb-line-strong);
+  --ds-text: var(--nb-text);
+  --ds-text-muted: var(--nb-text-soft);
+  --ds-focus: var(--nb-action);
+  --ds-ink: var(--nb-action-text);
+}
+
+.adm .piano-publish-actions,
+.adm .piano-audio-bar {
+  border: 1.5px solid var(--nb-rule);
+  border-radius: 6px;
+  box-shadow: 0 -2px 0 var(--nb-paper);
+}
+
+.adm .piano-section-row.verse-1 {
+  border-color: color-mix(in srgb, var(--nb-hl-blue) 80%, var(--nb-ink));
+}
+
+.adm .piano-section-row.verse-2 {
+  border-color: color-mix(in srgb, var(--nb-hl-yellow) 70%, var(--nb-ink));
+}
+
+.adm .piano-segments,
+.adm .piano-inspector {
+  border: 1.5px solid var(--nb-line-strong);
+}
+
+.adm .nha-head h2,
+.adm .piano-admin h2 {
+  color: var(--nb-ink);
+  font-family: var(--nb-font-hand);
+}
+
+/* ---------- Crop dialog: a lit sheet portalled to <body> (outside .adm) ---------- */
+
+.crop-modal-dialog {
+  background-color: var(--nb-paper);
+  background-image: repeating-linear-gradient(0deg, var(--nb-line) 0 1px, transparent 1px 28px);
+  border: 1.5px solid var(--nb-rule);
+  border-radius: 4px;
+  box-shadow: 3px 5px 0 var(--nb-line-strong), 0 22px 60px rgba(24, 22, 40, .35);
+  color: var(--nb-text);
+  font-family: var(--nb-font-print);
+}
+
+.crop-modal-dialog .crop-heading h3 {
+  color: var(--nb-ink);
+  font-family: var(--nb-font-hand);
+  font-weight: 700;
+}
+
+.crop-modal-dialog :is(.crop-heading p, .crop-note, .crop-canvas-wrap small, .game-album-tip) {
+  color: var(--nb-text-soft);
+}
+
+.crop-modal-dialog :is(.crop-controls label, .crop-picked-color) {
+  color: var(--nb-text);
+}
+
+.crop-modal-dialog .crop-canvas-wrap canvas {
+  border: 3px solid var(--nb-sticker-edge);
+  border-radius: 6px;
+  box-shadow: 0 0 0 1.5px var(--nb-rule), 1px 3px 6px var(--nb-shadow);
+}
+
+.crop-modal-dialog :is(input[type=range], input[type=checkbox]) {
+  accent-color: var(--nb-ink);
+}
+
+.crop-modal-dialog input[type=color] {
+  border: 1.5px solid var(--nb-rule);
+}
+
+.crop-modal-dialog :is(.primary-button, .secondary-button, .admin-logout, .text-button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1.5px solid var(--nb-ink);
+  border-radius: 16px 20px 14px 22px / 20px 14px 22px 16px;
+  background: var(--nb-paper);
+  color: var(--nb-ink);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.crop-modal-dialog :is(.secondary-button, .admin-logout, .text-button):hover {
+  background: var(--nb-hover-wash);
+}
+
+.crop-modal-dialog .primary-button {
+  border-color: var(--nb-action);
+  background: var(--nb-action);
+  color: var(--nb-action-text);
+}
+
+.crop-modal-dialog .primary-button:hover {
+  border-color: var(--nb-action-hover);
+  background: var(--nb-action-hover);
+}
+
+.crop-modal-dialog :is(button, input):focus-visible {
+  outline: 2px solid var(--nb-focus);
+  outline-offset: 2px;
+}
+
+.crop-modal-dialog .admin-error {
+  border: 0;
+  border-left: 4px solid #c0335f;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--nb-hl-pink) 22%, transparent);
+  color: var(--nb-text);
+}
+
+.crop-modal-dialog .crop-controls :is(input[type=range], input[type=checkbox]) {
+  accent-color: var(--nb-ink);
+}
+
+/* The chosen song is highlighted like the chosen page in the sidebar. */
+.adm .piano-admin-list button[aria-current=true] {
+  border-color: var(--nb-ink);
+  background: color-mix(in srgb, var(--nb-hl-yellow) var(--nb-hl-alpha), transparent);
+  color: var(--adm-mark);
+}
+
+.adm .piano-admin-list button[aria-current=true] small {
+  color: var(--adm-mark);
+}

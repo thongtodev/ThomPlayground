@@ -1,5 +1,5 @@
 /* 19 · World "Sổ ô ly của fan" (see .impeccable/surfaces/home.md).
-   Scope: every route except Admin (.app-shell.nb-world).
+   Scope: every route (.app-shell.nb-world); Admin is re-inked from these tokens in admin-notebook.css.
    Light paper by day; with the lamp off (html[data-theme="dark"], set by src/theme.js:
    auto follows the device, or the reader picks Sáng / Tối) the sheet is dark, while the
    active sheet (intro, result note, UNO lobby) stays lit. */

@@ -13,6 +13,8 @@ import { HISTORY_KEY, RULES } from './config.js';
 export { asset, audioBytes, localLibrary };
 
 const NOT_LIVE = 'Bài này chưa lên sân khấu, chim cá chọn bài khác nha!';
+// Errors whose message is written for players (the game shows it as is; others get a plain line).
+const forPlayers = (message) => Object.assign(Error(message), { forPlayers: true });
 
 /** The songs players can pick: only those with a published chart. */
 export async function listSongs() {
@@ -99,18 +101,21 @@ export async function getChart(song) {
   if (song.bundled) {
     const store = await localStore(song.id);
     const live = store?.versions?.find((v) => v.status === 'published');
-    if (!live?.chart) throw Error(NOT_LIVE);
+    if (!live?.chart) throw forPlayers(NOT_LIVE);
     return { chart: live.chart, chartId: 'local-' + song.id + '-v' + live.version, version: live.version, source: 'published' };
   }
   const rows = await request('/rest/v1/note_highway_charts?status=eq.published&song_id=eq.' + song.id + '&select=chart_id,chart_version,chart&limit=1');
-  if (!rows.length) throw Error(NOT_LIVE);
+  if (!rows.length) throw forPlayers(NOT_LIVE);
   return { chart: rows[0].chart, chartId: rows[0].chart_id, version: rows[0].chart_version, source: 'published' };
 }
 
 /** A chart must match the decoded MP3 before it can be played. */
 export function checkPlayable(chart, song, durationMs) {
   const v = validateChart(chart, { audioHash: song.id, durationMs });
-  if (!v.passed) throw Error('Bản đồ của bài này chưa khớp với nhạc (' + v.errors[0] + '). Báo Admin tạo lại giúp chú nha!');
+  if (!v.passed) {
+    console.warn('Note Highway: chart does not match the audio', v.errors);
+    throw forPlayers('Bản đồ của bài này chưa khớp với nhạc. Chim cá báo Admin tạo lại giúp chú nha!');
+  }
   return v;
 }
 

@@ -1,4 +1,4 @@
-/* Note Highway · song library (on the notebook page) and the music stage (a lit stage at night). */
+/* Note Highway · song library (on the notebook page) and the music stage (a fans' concert at night). */
 
 /* ---------- Library, song sheet and result: written in the notebook ---------- */
 .nh-library {
@@ -16,11 +16,52 @@
   clip: rect(0 0 0 0);
 }
 .nh-library-head {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 2px;
   margin-bottom: 16px;
+  padding-right: 128px;
+}
+.nh-library.is-open .nh-library-head {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 10px;
+  padding-right: 0;
+}
+.nh-library.is-open .nh-library-head h1 {
+  order: 0;
+  font-size: 20px;
+}
+.nh-head-thom {
+  position: absolute;
+  top: 8px;
+  right: 6px;
+  width: 104px;
+  margin: 0;
+  padding: 5px 5px 18px;
+  background: var(--nb-sticker-edge, #fff);
+  box-shadow: 1px 3px 6px var(--nb-shadow);
+  transform: rotate(4deg);
+}
+.nh-head-thom::before {
+  content: '';
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  width: 62px;
+  height: 20px;
+  background: var(--nb-tape);
+  border-left: 1px dashed var(--nb-tape-edge);
+  border-right: 1px dashed var(--nb-tape-edge);
+  transform: translateX(-50%) rotate(-6deg);
+}
+.nh-head-thom img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 .nh-library-head .back-link {
   background: none;
@@ -37,13 +78,6 @@
   font-size: clamp(30px, 6vw, 42px);
   line-height: 1.15;
   color: var(--nb-ink);
-}
-.nh-library-head .eyebrow {
-  order: 2;
-  color: var(--nb-text-soft);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  font-weight: 600;
 }
 .nh-library-head p {
   order: 3;
@@ -63,6 +97,10 @@
   background: var(--nb-paper);
   color: var(--nb-text);
   font: inherit;
+}
+.nh-search input::placeholder {
+  color: var(--nb-text-soft);
+  opacity: 1;
 }
 .nh-rows {
   list-style: none;
@@ -133,19 +171,44 @@
   color: var(--nb-text-soft);
   font-size: 12px;
 }
+.nh-library .rank-S {
+  --rk: var(--nb-hl-yellow);
+}
+.nh-library .rank-A {
+  --rk: var(--nb-hl-pink);
+}
+.nh-library .rank-B {
+  --rk: var(--nb-hl-blue);
+}
+.nh-library .rank-C {
+  --rk: var(--nb-hl-green);
+}
+.nh-library .rank-D {
+  --rk: transparent;
+}
 .nh-song-meta b,
-.nh-result-rank {
+.nh-result-rank b {
+  padding: 0 0.14em;
   font-family: var(--nb-font-hand);
   color: var(--nb-ink);
+  background-image: linear-gradient(color-mix(in srgb, var(--rk) var(--nb-hl-alpha), transparent), color-mix(in srgb, var(--rk) var(--nb-hl-alpha), transparent));
+  background-repeat: no-repeat;
+  background-position: 0 88%;
+  background-size: 100% 0.38em;
 }
 .nh-song-meta b {
-  display: inline-grid;
-  place-items: center;
-  min-width: 34px;
-  height: 34px;
-  border: 2px solid var(--nb-ink);
-  border-radius: 50%;
-  font-size: 18px;
+  font-size: 22px;
+  line-height: 1;
+}
+.nh-library .rank-D b,
+.nh-song-meta b.rank-D {
+  color: var(--nb-text-soft);
+}
+:root[data-theme='dark'] .nh-song-meta b,
+:root[data-theme='dark'] .nh-result-rank b {
+  background-image: linear-gradient(var(--rk), var(--rk));
+  background-position: 0 94%;
+  background-size: 100% 0.14em;
 }
 .nh-muted,
 .nh-hint {
@@ -183,6 +246,43 @@
   padding: 18px;
   border: var(--nb-dash, 2px dashed rgba(58, 47, 150, 0.6));
   border-radius: var(--nb-dash-radius, 10px);
+  scroll-margin-top: 8px;
+}
+.nh-result:focus,
+.nh-detail:focus {
+  outline: none;
+}
+/* A failure: a pink highlighter under the line, and its own way to try again. */
+.nh-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin: 0 0 14px;
+}
+.nh-error p {
+  margin: 0;
+  color: var(--nb-ink);
+  font-weight: 600;
+}
+.nh-error p span {
+  background-image: linear-gradient(color-mix(in srgb, var(--nb-hl-pink) var(--nb-hl-alpha), transparent), color-mix(in srgb, var(--nb-hl-pink) var(--nb-hl-alpha), transparent));
+  background-repeat: no-repeat;
+  background-position: 0 90%;
+  background-size: 100% 0.42em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.nh-error button {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1.5px solid var(--nb-rule);
+  border-radius: 14px;
+  background: transparent;
+  color: var(--nb-ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
 }
 .nh-detail-back {
   background: none;
@@ -268,6 +368,31 @@
   margin: 8px 0 4px;
   font-size: 16px;
 }
+.nh-help {
+  margin: 12px 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--nb-text-soft);
+}
+.nh-help summary {
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--nb-ink);
+  font-weight: 700;
+  cursor: pointer;
+}
+.nh-help summary:focus-visible {
+  outline: 2px solid var(--nb-ink);
+  outline-offset: 2px;
+}
+.nh-help ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+.nh-help b {
+  color: var(--nb-ink);
+}
 .nh-toggle {
   display: flex;
   align-items: center;
@@ -275,13 +400,46 @@
   color: var(--nb-text-soft);
   font-size: 13px;
 }
-.nh-result {
-  text-align: center;
+.nh-result-hero {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 22px;
+  align-items: center;
 }
-.nh-result-cover {
-  width: 72px;
-  height: 72px;
-  margin: 0 auto 8px;
+.nh-thom-note {
+  position: relative;
+  width: 132px;
+  margin: 10px 0 0 4px;
+  padding: 6px 6px 8px;
+  background: var(--nb-sticker-edge, #fff);
+  box-shadow: 1px 3px 6px var(--nb-shadow);
+  transform: rotate(-3deg);
+}
+.nh-thom-note::before {
+  content: '';
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  width: 70px;
+  height: 22px;
+  background: var(--nb-tape);
+  border-left: 1px dashed var(--nb-tape-edge);
+  border-right: 1px dashed var(--nb-tape-edge);
+  transform: translateX(-50%) rotate(5deg);
+}
+.nh-thom-note img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.nh-thom-note figcaption {
+  margin-top: 6px;
+  font-family: var(--nb-font-hand);
+  font-size: 13px;
+  line-height: 1.35;
+  color: #3a2f96;
+  text-align: center;
+  text-wrap: balance;
 }
 .nh-result-kicker {
   margin: 0;
@@ -289,24 +447,28 @@
   font-weight: 600;
 }
 .nh-result-rank {
-  margin: 8px auto 2px;
-  width: 96px;
-  height: 96px;
-  display: grid;
-  place-items: center;
-  font-size: 60px;
-  line-height: 1;
-  border: 3px solid var(--nb-ink);
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--nb-hl-yellow) 55%, transparent);
-}
-.nh-result.rank-D .nh-result-rank {
-  background: none;
+  margin: 8px 0 0;
+  font-family: var(--nb-font-hand);
+  font-size: 20px;
   color: var(--nb-text-soft);
+  line-height: 1;
+}
+.nh-result-rank b {
+  margin-left: 6px;
+  font-size: 64px;
+  line-height: 1;
+}
+.nh-next {
+  margin: 6px 0 0;
+  color: var(--nb-text-soft);
+  font-size: 13px;
+}
+.nh-result-body {
+  margin-top: 6px;
 }
 .nh-badges {
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   flex-wrap: wrap;
   gap: 6px;
   min-height: 8px;
@@ -327,7 +489,7 @@
 }
 .nh-judgements {
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   flex-wrap: wrap;
   gap: 4px 14px;
   font-size: 13px;
@@ -338,7 +500,7 @@
 }
 .nh-actions {
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 14px;
@@ -400,6 +562,28 @@
   touch-action: none;
   display: block;
 }
+/* The side screens: Thơm's photo, whole and sharp, in a thin frame of a lane's colour. */
+.nh-side {
+  position: absolute;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 2px solid rgba(255, 95, 168, 0.75);
+  border-radius: 4px;
+  background: #0b0918;
+  pointer-events: none;
+}
+.nh-side-1 {
+  border-color: rgba(69, 214, 255, 0.75);
+}
+.nh-side img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+}
 .nh-progress {
   position: absolute;
   top: env(safe-area-inset-top);
@@ -428,10 +612,11 @@
 .nh-score small,
 .nh-combo small {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
-  letter-spacing: 0.16em;
-  color: rgba(246, 242, 255, 0.7);
+  letter-spacing: 0.08em;
+  color: rgba(246, 242, 255, 0.88);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
 }
 .nh-score b {
   display: block;
@@ -457,17 +642,27 @@
   font-size: 18px;
   font-weight: 900;
 }
+/* Same five colours as the notebook's rank highlighters. */
 .nh-rank-letter.rank-S {
-  background: #ffc94a;
+  background: #ffe45c;
   color: #1a1030;
 }
 .nh-rank-letter.rank-A {
-  background: #45d6ff;
-  color: #0b1830;
+  background: #ff9ec7;
+  color: #1a1030;
 }
 .nh-rank-letter.rank-B {
-  background: #9b86ff;
-  color: #120c2c;
+  background: #8fd0ff;
+  color: #0b1830;
+}
+.nh-rank-letter.rank-C {
+  background: #a6ec8a;
+  color: #10240a;
+}
+.nh-rank-letter.rank-D,
+.nh-rank-letter.is-wait {
+  background: rgba(255, 255, 255, 0.16);
+  color: rgba(246, 242, 255, 0.9);
 }
 .nh-rank-track {
   position: relative;
@@ -480,7 +675,7 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #9b86ff, #45d6ff 70%, #ffc94a);
+  background: #ffe45c;
   transition: width 0.2s ease-out;
 }
 .nh-rank-track em {
@@ -488,9 +683,10 @@
   top: 11px;
   transform: translateX(-50%);
   font-style: normal;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
-  color: rgba(246, 242, 255, 0.45);
+  color: rgba(246, 242, 255, 0.7);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
 }
 .nh-rank-track em::before {
   content: '';
@@ -557,6 +753,10 @@
 .nh-combo.on {
   opacity: 1;
 }
+/* The LED wall shows the combo; the HUD counter is for low graphics (no wall drawn). */
+.nh-stage:not(.nh-low) .nh-combo {
+  display: none;
+}
 .nh-combo b {
   display: block;
   font-size: clamp(34px, 8vw, 56px);
@@ -577,29 +777,26 @@
   letter-spacing: 0.08em;
   pointer-events: none;
   animation: nh-judge 0.6s ease-out forwards;
-  -webkit-text-stroke: 1px rgba(0, 0, 0, 0.35);
+  font-family: 'Playpen Sans', 'Be Vietnam Pro', cursive;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  text-shadow: 0 3px 8px rgba(0, 0, 0, 0.75);
 }
 .nh-judge.grade-Perfect {
-  color: #fff3b0;
-  text-shadow: 0 0 18px #ffc94a, 0 0 4px #fff;
+  color: #ffe45c;
 }
 .nh-judge.grade-Good {
-  color: #7ff0c0;
-  text-shadow: 0 0 12px rgba(46, 220, 150, 0.7);
+  color: #a6ec8a;
 }
 .nh-judge.grade-Bad {
-  color: #ffab5c;
-  text-shadow: 0 0 10px rgba(255, 130, 40, 0.6);
+  color: #ffb877;
 }
 .nh-judge.grade-Miss {
-  color: #ff5468;
-  text-shadow: 0 0 10px rgba(255, 60, 80, 0.6);
+  color: #ff9ec7;
 }
 .nh-judge.grade-Wrong {
-  color: #ff8fa0;
+  color: #ff9ec7;
   font-size: clamp(18px, 5vw, 30px);
-  letter-spacing: 0.2em;
-  text-decoration: line-through 3px rgba(255, 84, 104, 0.8);
 }
 @keyframes nh-judge {
   0% {
@@ -634,7 +831,8 @@
   font-size: clamp(54px, 14vw, 96px);
   font-weight: 900;
   color: #fff;
-  text-shadow: 0 0 24px #9b86ff;
+  font-family: 'Playpen Sans', 'Be Vietnam Pro', cursive;
+  text-shadow: 0 4px 12px rgba(0, 0, 0, 0.7);
   pointer-events: none;
 }
 .nh-autoplay {
@@ -653,19 +851,56 @@
 .nh-overlay {
   position: absolute;
   inset: 0;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  padding: calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 12px);
+  overflow-y: auto;
+  background: rgba(7, 6, 15, 0.86);
+}
+.nh-pause-card {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  align-items: stretch;
   gap: 10px;
-  background: rgba(7, 6, 15, 0.82);
+  width: min(100%, 360px);
 }
-.nh-overlay h2 {
-  margin: 0 0 8px;
+.nh-pause-card h2 {
+  margin: 0 0 4px;
+  text-align: center;
+  font-family: 'Playpen Sans', 'Be Vietnam Pro', cursive;
   font-size: 28px;
 }
+.nh-pause-card .nh-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.nh-pause-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.nh-pause-quiet {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 6px;
+  margin-top: 4px;
+}
+.nh-overlay .nh-pause-quiet button {
+  min-width: 0;
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 0;
+  color: rgba(246, 242, 255, 0.85);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(246, 242, 255, 0.35);
+}
 .nh-overlay button {
-  min-width: 220px;
   min-height: 46px;
   padding: 10px 18px;
   border: 1.5px solid rgba(255, 255, 255, 0.35);
@@ -677,9 +912,9 @@
   cursor: pointer;
 }
 .nh-overlay .nh-primary {
-  background: #fff;
+  background: #ffe45c;
   color: #1a1030;
-  border-color: #fff;
+  border-color: #ffe45c;
 }
 /* Admin locks landscape: a phone held upright waits behind this screen. */
 .nh-rotate {
@@ -721,9 +956,22 @@
   cursor: pointer;
 }
 .nh-rotate .nh-primary {
-  background: #fff;
   color: #1a1030;
-  border-color: #fff;
+}
+.nh-rotate-art {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+.nh-rotate-thom {
+  width: 84px;
+  height: auto;
+  border: 4px solid #fafaf6;
+  transform: rotate(-4deg);
+}
+.nh-rotate .nh-primary {
+  background: #ffe45c;
+  border-color: #ffe45c;
 }
 .nh-rotate-phone {
   display: grid;
@@ -757,9 +1005,7 @@
   outline: 3px solid #ffc94a;
   outline-offset: 2px;
 }
-.nh-low .nh-judge,
 .nh-low .nh-combo b {
-  text-shadow: none;
   animation: none;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -784,6 +1030,107 @@
   100% {
     opacity: 0;
     transform: translate(-50%, -50%);
+  }
+}
+@media (max-width: 600px) {
+  .nh-library {
+    padding-left: 26px;
+  }
+  .nh-library-head {
+    padding-right: 92px;
+  }
+  .nh-head-thom {
+    width: 76px;
+  }
+  .nh-result-hero {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+  }
+  .nh-result-hero .nh-badges {
+    justify-content: center;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .nh-library-head p {
+    display: none;
+  }
+  /* The intro line is hidden here: keep the header tall enough for Thơm's sticker, so it never
+     sits on the search field. */
+  .nh-library:not(.is-open) .nh-library-head {
+    min-height: 100px;
+  }
+  .nh-head-thom {
+    top: 2px;
+    width: 64px;
+    padding: 4px 4px 12px;
+  }
+  .nh-head-thom::before {
+    width: 44px;
+    height: 16px;
+  }
+  .nh-library-head {
+    margin-bottom: 8px;
+  }
+  .nh-detail,
+  .nh-result {
+    padding: 12px 16px;
+  }
+  .nh-result {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+  .nh-result-hero {
+    grid-template-columns: auto 1fr;
+    justify-items: start;
+    text-align: left;
+    gap: 14px;
+  }
+  .nh-result-hero .nh-badges {
+    justify-content: flex-start;
+  }
+  .nh-thom-note {
+    width: 96px;
+  }
+  .nh-thom-note figcaption {
+    font-size: 12px;
+  }
+  .nh-result-rank b {
+    font-size: 48px;
+  }
+  .nh-result-grid,
+  .nh-facts {
+    margin: 0 0 8px;
+  }
+  .nh-actions {
+    margin-top: 8px;
+  }
+  .nh-detail-cover {
+    width: 56px;
+    height: 56px;
+  }
+  .nh-detail .nh-hint {
+    margin: 4px 0;
+  }
+  .nh-pause-card {
+    width: min(100%, 520px);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .nh-pause-card h2 {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+  .nh-pause-quiet {
+    grid-column: 1 / -1;
+  }
+  .nh-pause-row {
+    grid-template-columns: 1fr;
+  }
+  .nh-rotate-thom {
+    width: 64px;
   }
 }
 @media (max-width: 520px) {

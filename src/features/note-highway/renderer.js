@@ -1,6 +1,9 @@
 // Canvas renderer of the 2.5D highway and the music stage around it.
 // Everything is drawn from the time it is given (the audio clock), so the
 // picture is the same at 30, 60 or 120 frames per second.
+// The stage is a fans' concert for Thơm, not a neon club: an LED wall that pulses with the music
+// and cheers the player's combo, Thơm's photos on the two upright side screens, warm follow-spots, a crowd waving lightsticks with the beat and
+// two hand-lettered banners. No glows (DESIGN.md: no casino or neon cues).
 import { highwayLayout, project, scaleAt, depthOf, depthAtY } from './perspective.js';
 import { slideLaneAt } from '../../../audio-worker/chart.mjs';
 
@@ -48,13 +51,47 @@ function seeded(seed) {
   return () => ((s = Math.imul(s ^ (s >>> 15), 0x2c1b3c6d) + 0x9e3779b9) >>> 0) / 4294967296;
 }
 
-export function createRenderer(canvas, chart, { reduced = false } = {}) {
+// Lightstick and banner colours: the notebook's highlighter yellow and lilac, the hub's own.
+const STICKS = ['#ffe45c', '#cdb0ff', '#ffe45c', '#ff9ec7'];
+const BANNERS = ['Chú Thơm ơi!', 'Quách Văn Thơm'];
+// The LED wall cheers these combos (then every 100): [left band, right band].
+const CHEER_MS = 1800;
+function cheerFor(before, now) {
+  if (now <= before) return null;
+  for (const m of [25, 50]) if (before < m && now >= m) return ['Combo', m + '!'];
+  const hundred = Math.floor(now / 100) * 100;
+  return hundred >= 100 && before < hundred ? ['Bùng nổ!', String(hundred)] : null;
+}
+
+/** Draws img to fill a w×h box (cropped), anchored at fy (0 top … 1 bottom) vertically. */
+function fill(b, img, w, h, fy = 0.5) {
+  const k = Math.max(w / img.width, h / img.height),
+    iw = img.width * k,
+    ih = img.height * k;
+  b.drawImage(img, (w - iw) / 2, (h - ih) * fy, iw, ih);
+}
+/** Draws img whole inside a w×h box, centred. */
+function fit(b, img, w, h) {
+  const k = Math.min(w / img.width, h / img.height),
+    iw = img.width * k,
+    ih = img.height * k;
+  b.drawImage(img, (w - iw) / 2, (h - ih) / 2, iw, ih);
+}
+
+/**
+ * keys: letters drawn under the lanes (keyboard players), or null on touch screens.
+ */
+export function createRenderer(canvas, chart, { reduced = false, keys = null } = {}) {
   const g = canvas.getContext('2d');
   let L = null,
     NEAR = -0.05,
     S = null, // stage screens
     cover = null, // the song's cover image, once loaded
+    crowd = [], // lightsticks, from the layout
+    cheer = null, // { text: [left, right], at: wall ms } while the LED wall cheers a combo
+    lastCombo = 0,
     bg = null,
+    banners = [], // [x, y, width, text, tilt] of the fan banners, from the layout
     low = false,
     beatIndex = 0,
     lastBeat = -Infinity;
@@ -62,7 +99,7 @@ export function createRenderer(canvas, chart, { reduced = false } = {}) {
   const bursts = []; // { lane, grade, wall }
   const rnd = seeded(parseInt(String(chart.audioHash || '1').slice(0, 8), 16));
   const particles = Array.from({ length: 36 }, () => ({ x: rnd(), y: rnd(), r: 0.6 + rnd() * 1.8, v: 0.02 + rnd() * 0.05, a: 0.25 + rnd() * 0.5 }));
-  const shards = Array.from({ length: 14 }, () => ({ x: rnd(), y: rnd(), r: 0.012 + rnd() * 0.03, v: 0.01 + rnd() * 0.025, a: rnd() * 6.28, spin: (rnd() - 0.5) * 0.6, ph: rnd() * 6.28, c: Math.floor(rnd() * 4) }));
+  const fans = Array.from({ length: 120 }, () => ({ x: rnd(), y: rnd(), c: Math.floor(rnd() * STICKS.length), ph: rnd() * 6.28, len: 0.7 + rnd() * 0.5 }));
   const leds = Array.from({ length: 320 }, () => ({ x: rnd(), y: rnd(), c: Math.floor(rnd() * 4), a: 0.2 + rnd() * 0.6 }));
 
   /** Screens of the stage set, from the layout: a big LED screen behind the far end of the road, smaller tilted ones on the sides. */
@@ -70,59 +107,142 @@ export function createRenderer(canvas, chart, { reduced = false } = {}) {
     const { w, h, cx, farY, portrait } = L;
     const top = h * 0.025,
       bottom = farY + h * (portrait ? 0.16 : 0.3),
-      mw = portrait ? w * 0.84 : Math.min(w * 0.44, (bottom - top) * 1.9);
+      mw = portrait ? w * 0.84 : Math.min(w * 0.5, (bottom - top) * 2.4);
     const main = { x: cx - mw / 2, y: top, w: mw, h: bottom - top, skew: 0 };
-    const side = portrait
-      ? [{ x: -w * 0.05, y: h * 0.2, w: w * 0.3, skew: w * 0.035 }]
-      : [{ x: w * 0.03, y: h * 0.2, w: w * 0.19, skew: w * 0.022 }];
-    const sides = side.flatMap((s) => {
-      const sh = s.w * 0.6;
-      return [
-        { ...s, h: sh },
-        { x: w - s.x - s.w, y: s.y + s.skew, w: s.w, h: sh, skew: -s.skew },
-      ];
-    });
+    // Side screens stand upright and face the player (3:4, the photos' own shape), wholly in view:
+    // below the score and buttons (about 118 CSS px), clear of the road. On a short landscape
+    // phone they reach further down (the banners go under them) so Thơm is big enough to see.
+    // The photos themselves are <img> elements over the canvas (HighwayStage), sharp at any DPR.
+    const s = portrait ? { x: w * 0.02, w: w * 0.26 } : { x: w * 0.03, w: w * 0.2 },
+      dpr = canvas.width / (canvas.clientWidth || canvas.width),
+      short = h / dpr < 520,
+      high = Math.max(top, 118 * dpr),
+      low = h * (short && !portrait ? 0.74 : 0.57),
+      beside = besideRoad(low)[0] - s.x - w * 0.02;
+    let sh = low - high,
+      sw = Math.min(sh * 0.75, s.w, beside);
+    sh = sw / 0.75;
+    const y = high + (low - high - sh) / 2;
+    const sides =
+      sw < 40
+        ? []
+        : [
+            { x: s.x, y, w: sw, h: sh, skew: 0 },
+            { x: w - s.x - sw, y, w: sw, h: sh, skew: 0 },
+          ];
     return { main, sides, horizon: bottom };
   }
 
-  /** One screen: the song's cover (or a colour field), tinted, with scanlines and a lit frame. */
-  function paintScreen(b, s, alpha, tint) {
+  /**
+   * One screen: the photo is always shown whole (never cropped: no face cut off), in the middle
+   * of the screen over a dimmed backdrop (the song's cover on the big screen, the same photo on a side one).
+   * clear: the photo at full brightness, no night tint or LED rows (the side screens).
+   * Without images: a colour field.
+   */
+  function paintScreen(b, s, { photo = null, backdrop = null, clear = false, field = true, alpha = 0.6, tint = LANE_COLORS[3] }) {
     b.save();
     b.setTransform(1, s.skew / s.w, 0, 1, s.x, s.y);
-    b.fillStyle = 'rgba(6,5,16,0.92)';
-    b.fillRect(-5, -5, s.w + 10, s.h + 10);
+    b.fillStyle = '#0b0918';
+    b.fillRect(-4, -4, s.w + 8, s.h + 8);
     b.beginPath();
     b.rect(0, 0, s.w, s.h);
     b.clip();
-    if (cover) {
-      const k = Math.max(s.w / cover.width, s.h / cover.height),
-        iw = cover.width * k,
-        ih = cover.height * k;
-      b.globalAlpha = alpha;
-      b.drawImage(cover, (s.w - iw) / 2, (s.h - ih) / 2, iw, ih);
+    b.imageSmoothingEnabled = true;
+    b.imageSmoothingQuality = 'high';
+    if (backdrop) {
+      b.globalAlpha = clear ? 0.3 : alpha * 0.45;
+      fill(b, backdrop, s.w, s.h);
       b.globalAlpha = 1;
-    } else {
+    }
+    if (photo) {
+      b.globalAlpha = clear ? 1 : Math.min(1, alpha + 0.3);
+      fit(b, photo, s.w, s.h);
+      b.globalAlpha = 1;
+    } else if (!backdrop && field) {
       const f = b.createLinearGradient(0, 0, s.w, s.h);
       LANE_COLORS.forEach((c, i) => f.addColorStop(i / 3, rgba(c, alpha * 0.55)));
       b.fillStyle = f;
       b.fillRect(0, 0, s.w, s.h);
     }
+    // Night tint towards the bottom and the fine LED rows of a stage screen; a clear screen shows its photo as it is.
+    if (clear) {
+      b.restore();
+      return frame(b, s, tint);
+    }
     const shade = b.createLinearGradient(0, 0, 0, s.h);
-    shade.addColorStop(0, rgba(tint, 0.18));
-    shade.addColorStop(1, 'rgba(10,6,30,0.72)');
+    shade.addColorStop(0, 'rgba(10,6,30,0)');
+    shade.addColorStop(1, 'rgba(10,6,30,0.55)');
     b.fillStyle = shade;
     b.fillRect(0, 0, s.w, s.h);
-    b.fillStyle = 'rgba(0,0,0,0.22)';
+    b.fillStyle = 'rgba(0,0,0,0.16)';
     for (let y = 0; y < s.h; y += 3) b.fillRect(0, y, s.w, 1);
     b.restore();
+    frame(b, s, tint);
+  }
+  /** The screen's metal frame (no glow). */
+  function frame(b, s, tint) {
     b.save();
     b.setTransform(1, s.skew / s.w, 0, 1, s.x, s.y);
-    b.strokeStyle = rgba(tint, 0.75);
+    b.strokeStyle = rgba(tint, 0.6);
     b.lineWidth = 2;
-    b.shadowColor = tint;
-    b.shadowBlur = 12;
     b.strokeRect(0, 0, s.w, s.h);
     b.restore();
+  }
+
+  /** A fan banner: a sheet of paper lettered by hand, held up over the crowd. */
+  function paintBanner(b, x, y, w, text, tilt) {
+    const h = w * 0.34;
+    b.save();
+    b.translate(x + w / 2, y + h / 2);
+    b.rotate(tilt);
+    b.fillStyle = 'rgba(0,0,0,0.35)';
+    b.fillRect(-w / 2 + 2, -h / 2 + 5, w, h);
+    b.fillStyle = '#fafaf6';
+    b.fillRect(-w / 2, -h / 2, w, h);
+    // Two poles.
+    b.fillStyle = '#2a2240';
+    b.fillRect(-w / 2 + w * 0.08, h / 2, Math.max(2, w * 0.02), h * 0.9);
+    b.fillRect(w / 2 - w * 0.1, h / 2, Math.max(2, w * 0.02), h * 0.9);
+    // Highlighter stroke under the words, then the words in ink.
+    let size = h * 0.5;
+    b.font = `700 ${size}px "Playpen Sans", "Be Vietnam Pro", cursive`;
+    const tw = Math.min(b.measureText(text).width, w * 0.86);
+    if (b.measureText(text).width > w * 0.86) {
+      size *= (w * 0.86) / b.measureText(text).width;
+      b.font = `700 ${size}px "Playpen Sans", "Be Vietnam Pro", cursive`;
+    }
+    b.fillStyle = 'rgba(255,228,92,0.85)';
+    b.fillRect(-tw / 2, size * 0.12, tw, size * 0.34);
+    b.fillStyle = '#3a2f96';
+    b.textAlign = 'center';
+    b.textBaseline = 'middle';
+    b.fillText(text, 0, 0, w * 0.9);
+    b.restore();
+  }
+
+  /** Free floor beside the road at height y: [left end, right start] in pixels. */
+  function besideRoad(y) {
+    const z = Math.max(NEAR, depthAtY(L, y));
+    return [project(L, -0.5, z).x, project(L, 3.5, z).x];
+  }
+
+  /** The crowd stands on the floor beside the road, lower rows nearer (bigger). */
+  function layoutCrowd() {
+    const { w, h } = L,
+      top = h * 0.72,
+      unit = Math.min(w, h);
+    crowd = [];
+    for (const f of fans) {
+      const y = top + f.y * (h * 1.02 - top),
+        near = (y - top) / (h - top),
+        [left, right] = besideRoad(y),
+        margin = unit * 0.03,
+        x = f.x * w;
+      if (x > left - margin && x < right + margin) continue;
+      if (S.sides.some((s) => x > s.x - margin && x < s.x + s.w + margin && y - unit * 0.12 < s.y + s.h)) continue;
+      crowd.push({ ...f, px: x, py: y, s: unit * (0.05 + near * 0.05) });
+    }
+    crowd.sort((a, b) => a.py - b.py);
   }
 
   function buildBackground() {
@@ -151,8 +271,9 @@ export function createRenderer(canvas, chart, { reduced = false } = {}) {
       b.fillStyle = rgba(LANE_COLORS[d.c], d.a * 0.3 * (1 - d.y) ** 1.2);
       b.fillRect(x, y, cell * 0.5, cell * 0.5);
     }
-    for (const [i, s] of S.sides.entries()) paintScreen(b, s, 0.42, LANE_COLORS[[0, 2, 3, 1][i % 4]]);
-    paintScreen(b, S.main, 0.62, LANE_COLORS[3]);
+    // The big screen: Thơm over the dimmed cover.
+    // The big screen is an LED wall (lit every frame by drawWall); the road runs in front of its middle.
+    paintScreen(b, S.main, { field: false, tint: '#ffe45c' });
     // A dark band at the top keeps the score and the pause button readable over the screens.
     const hud = b.createLinearGradient(0, 0, 0, h * 0.16);
     hud.addColorStop(0, 'rgba(7,6,15,0.7)');
@@ -181,26 +302,28 @@ export function createRenderer(canvas, chart, { reduced = false } = {}) {
     fade.addColorStop(1, 'rgba(30,17,68,1)');
     b.fillStyle = fade;
     b.fillRect(S.main.x - 2, S.horizon, S.main.w + 4, reflH + 1);
-    b.strokeStyle = 'rgba(155,134,255,0.13)';
-    b.lineWidth = 1;
-    for (let k = -14; k <= 14; k++) {
-      const x = cx + (k / 14) * w * 1.6;
-      b.beginPath();
-      b.moveTo(cx + ((x - cx) * (S.horizon - L.vy)) / (h * 1.2 - L.vy), S.horizon);
-      b.lineTo(x, h * 1.2);
-      b.stroke();
-    }
-    for (let i = 1; i <= 6; i++) {
-      const y = S.horizon + (h - S.horizon) * (i / 6) ** 1.8;
-      b.fillStyle = 'rgba(155,134,255,0.08)';
-      b.fillRect(0, y, w, 1);
-    }
-    // Soft light pool under the judgement line.
+    // Warm light pool of the follow-spot on the road.
     const pool = b.createRadialGradient(cx, L.judgeY, 0, cx, L.judgeY, L.half * 1.4);
-    pool.addColorStop(0, 'rgba(155,134,255,0.2)');
+    pool.addColorStop(0, 'rgba(255,228,170,0.14)');
     pool.addColorStop(1, 'rgba(0,0,0,0)');
     b.fillStyle = pool;
     b.fillRect(0, S.horizon, w, h - S.horizon);
+    // Two fan banners over the crowd, under the side screens, where the floor beside the road has room.
+    banners = [];
+    const unit = Math.min(w, h),
+      dpr = canvas.width / (canvas.clientWidth || canvas.width),
+      by = Math.max(h * 0.6, ...S.sides.map((s) => s.y + s.h + 10 * dpr));
+    for (const [side, text] of BANNERS.entries()) {
+      const [left, right] = besideRoad(by + unit * 0.12),
+        room = side ? w - right : left,
+        bw = Math.min(room * 0.78, unit * 0.34, (h * 0.97 - by) / 0.34);
+      if (bw < 72) continue;
+      const bx = side ? right + (room - bw) / 2 : (room - bw) / 2;
+      banners.push([bx, by, bw, text, side ? 0.05 : -0.06]);
+    }
+    // Without the crowd (low graphics) the banners go into the background; else they are held up
+    // in front of the fans, every frame.
+    if (low) for (const x of banners) paintBanner(b, ...x);
     bg = off;
   }
 
@@ -208,6 +331,7 @@ export function createRenderer(canvas, chart, { reduced = false } = {}) {
     L = highwayLayout(w, h);
     NEAR = Math.max(NEAR_LIMIT, depthAtY(L, L.h * 1.04));
     buildBackground();
+    layoutCrowd();
   }
 
   function laneWidthAt(p) {
@@ -227,37 +351,18 @@ export function createRenderer(canvas, chart, { reduced = false } = {}) {
   function drawStage(t, wall) {
     g.drawImage(bg, 0, 0);
     if (low) return;
-    const pulse = Math.exp(-(t - lastBeat) / 220),
-      m = S.main;
-    // The big screen breathes with the beat and shows a little equaliser.
-    g.save();
-    g.beginPath();
-    g.rect(m.x, m.y, m.w, m.h);
-    g.clip();
-    if (pulse > 0.02) {
-      g.fillStyle = `rgba(255,255,255,${0.08 * pulse})`;
-      g.fillRect(m.x, m.y, m.w, m.h);
-    }
-    const bars = 28,
-      bw = m.w / bars;
-    for (let i = 0; i < bars; i++) {
-      const wave = reduced ? 0.5 : 0.5 + 0.5 * Math.sin(i * 1.7 + t / 170) * Math.sin(i * 0.6 + t / 410);
-      const bh = m.h * 0.2 * (0.2 + 0.8 * wave) * (0.55 + 0.45 * pulse);
-      g.fillStyle = rgba(LANE_COLORS[Math.floor((i / bars) * 4)], 0.55);
-      g.fillRect(m.x + i * bw + bw * 0.18, m.y + m.h - bh, bw * 0.64, bh);
-    }
-    g.restore();
-    // Light beams from the top corners.
-    const sway = reduced ? 0 : Math.sin(wall / 2400) * 0.18;
-    for (let i = 0; i < 4; i++) {
-      const left = i < 2,
-        ox = left ? L.w * (0.04 + i * 0.1) : L.w * (0.96 - (i - 2) * 0.1),
-        ang = (left ? 0.55 : -0.55) + (left ? sway : -sway) + (i % 2 ? 0.12 : -0.08),
+    const pulse = Math.exp(-(t - lastBeat) / 220);
+    drawWall(t, wall, pulse);
+    // Two warm follow-spots from the rig, crossing on the big screen.
+    const sway = reduced ? 0 : Math.sin(wall / 2600) * 0.08;
+    for (let i = 0; i < 2; i++) {
+      const ox = L.w * (i ? 0.9 : 0.1),
+        ang = (i ? -0.62 : 0.62) + (i ? -sway : sway),
         len = L.h * 1.1,
-        spread = 0.08;
+        spread = 0.07;
       const grad = g.createLinearGradient(ox, 0, ox + Math.sin(ang) * len, Math.cos(ang) * len);
-      grad.addColorStop(0, rgba(LANE_COLORS[i], 0.12 + pulse * 0.16));
-      grad.addColorStop(1, rgba(LANE_COLORS[i], 0));
+      grad.addColorStop(0, `rgba(255,236,190,${0.1 + pulse * 0.08})`);
+      grad.addColorStop(1, 'rgba(255,236,190,0)');
       g.fillStyle = grad;
       g.beginPath();
       g.moveTo(ox, 0);
@@ -266,36 +371,136 @@ export function createRenderer(canvas, chart, { reduced = false } = {}) {
       g.closePath();
       g.fill();
     }
-    // Floating glass shards in the lane colours.
-    const unit = Math.min(L.w, L.h);
-    for (const s of shards) {
-      const y = reduced ? s.y : (((s.y - (wall / 1000) * s.v) % 1) + 1) % 1,
-        x = s.x * L.w + (reduced ? 0 : Math.sin(wall / 1900 + s.ph) * unit * 0.015),
-        r = s.r * unit * (1 + pulse * 0.08),
-        a = reduced ? s.a : s.a + (wall / 1000) * s.spin;
-      g.save();
-      g.translate(x, y * L.h);
-      g.rotate(a);
-      g.beginPath();
-      g.moveTo(0, -r);
-      g.lineTo(r * 0.87, r * 0.5);
-      g.lineTo(-r * 0.87, r * 0.5);
-      g.closePath();
-      g.fillStyle = rgba(LANE_COLORS[s.c], 0.16 + pulse * 0.1);
-      g.fill();
-      g.strokeStyle = rgba(LANE_COLORS[s.c], 0.55);
-      g.lineWidth = 1;
-      g.stroke();
-      g.restore();
-    }
     if (!reduced) {
       for (const p of particles) {
         const y = ((p.y - (wall / 1000) * p.v) % 1 + 1) % 1;
-        g.fillStyle = `rgba(255,255,255,${p.a * 0.5})`;
+        g.fillStyle = `rgba(255,255,255,${p.a * 0.35})`;
         g.beginPath();
-        g.arc(p.x * L.w, y * L.h * 0.9, p.r * (L.w / 900 + 0.6), 0, Math.PI * 2);
+        g.arc(p.x * L.w, y * L.h * 0.6, p.r * (L.w / 900 + 0.6), 0, Math.PI * 2);
         g.fill();
       }
+    }
+    drawCrowd(t, pulse);
+    for (const x of banners) paintBanner(g, ...x);
+  }
+
+  /**
+   * The big LED wall: a grid of lamps lit by a ring that spreads from the middle on every beat,
+   * a slow sweep between beats, a tall equaliser along the bottom and, at a combo milestone, a cheer
+   * in the two bands the road leaves free ("Combo" on the left, "50!" on the right).
+   */
+  function drawWall(t, wall, pulse) {
+    const m = S.main,
+      cell = Math.max(6, m.h / 13),
+      cols = Math.ceil(m.w / cell),
+      rows = Math.ceil(m.h / cell),
+      since = Math.max(0, t - lastBeat),
+      ring = reduced ? -1 : since / 60; // ring radius in lamps, growing after each beat
+    g.save();
+    g.beginPath();
+    g.rect(m.x, m.y, m.w, m.h);
+    g.clip();
+    // Behind the road the wall stays dark, so the far notes never sit on a lit lamp.
+    const behindRoad = (x0, x1, y) => {
+      if (y < L.farY - cell) return false;
+      const [l, r] = besideRoad(Math.max(y, L.farY + 1));
+      return x1 > l - cell && x0 < r + cell;
+    };
+    for (let r = 0; r < rows; r++)
+      for (let c = 0; c < cols; c++) {
+        const dx = c - cols / 2,
+          dy = (r - rows / 2) * 1.4,
+          d = Math.sqrt(dx * dx + dy * dy),
+          onRing = ring >= 0 ? Math.max(0, 1 - Math.abs(d - ring) / 1.6) * Math.exp(-since / 520) : 0,
+          sweep = reduced ? 0.12 : 0.1 + 0.1 * Math.sin(c * 0.45 - t / 260 + r * 0.2),
+          lamp = Math.min(0.9, sweep + onRing * 0.75 + pulse * 0.08),
+          x = m.x + c * cell,
+          a = behindRoad(x, x + cell, m.y + (r + 1) * cell) ? lamp * 0.18 : lamp;
+        g.fillStyle = rgba(STICKS[(c + r) % 2 ? 1 : 0], a);
+        g.fillRect(m.x + c * cell + cell * 0.18, m.y + r * cell + cell * 0.18, cell * 0.64, cell * 0.64);
+      }
+    // Equaliser along the bottom of the wall.
+    const bars = 32,
+      bw = m.w / bars;
+    for (let i = 0; i < bars; i++) {
+      const wave = reduced ? 0.5 : 0.5 + 0.5 * Math.sin(i * 1.7 + t / 170) * Math.sin(i * 0.6 + t / 410);
+      const bh = m.h * 0.34 * (0.2 + 0.8 * wave) * (0.5 + 0.5 * pulse);
+      const x = m.x + i * bw;
+      g.fillStyle = rgba(LANE_COLORS[Math.floor((i / bars) * 4)], behindRoad(x, x + bw, m.y + m.h) ? 0.12 : 0.7);
+      g.fillRect(x + bw * 0.15, m.y + m.h - bh, bw * 0.7, bh);
+    }
+    // The combo, in the bands either side of the road: always while it runs (2 or more), and a
+    // big yellow cheer at a milestone. Left band starts clear of the score and rank gauge.
+    const cheering = cheer && wall - cheer.at < CHEER_MS;
+    if (cheering || lastCombo >= 2) {
+      const age = cheering ? (wall - cheer.at) / CHEER_MS : 1,
+        fade = cheering ? Math.min(1, age * 8, Math.max(0.55, (1 - age) * 5)) : 0.55,
+        text = cheering ? cheer.text : ['Combo', String(lastCombo)],
+        cssW = canvas.clientWidth || L.w,
+        hudRight = (60 + Math.min(200, Math.max(110, 0.26 * cssW))) * (L.w / cssW),
+        y = m.y + m.h * 0.45,
+        [roadL, roadR] = besideRoad(Math.max(y, L.farY + 1)),
+        bands = [
+          [Math.max(m.x, hudRight), roadL],
+          [roadR, m.x + m.w],
+        ];
+      g.globalAlpha = fade;
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      text.forEach((text, k) => {
+        const [a, b] = bands[k],
+          room = (b - a) * 0.86;
+        if (room < 18) return;
+        let size = m.h * (k ? (cheering ? 0.42 : 0.34) : cheering ? 0.26 : 0.2);
+        g.font = `700 ${size}px "Playpen Sans", "Be Vietnam Pro", cursive`;
+        const tw = g.measureText(text).width;
+        if (tw > room) size *= room / tw;
+        g.font = `700 ${size}px "Playpen Sans", "Be Vietnam Pro", cursive`;
+        const pop = reduced || !cheering ? 1 : 1 + 0.12 * Math.max(0, 1 - age * 6);
+        g.save();
+        g.translate((a + b) / 2, y);
+        g.scale(pop, pop);
+        g.fillStyle = 'rgba(0,0,0,0.6)';
+        g.fillText(text, 0, size * 0.06);
+        g.fillStyle = k && cheering ? '#ffe45c' : '#fafaf6';
+        g.fillText(text, 0, 0);
+        g.restore();
+      });
+      g.globalAlpha = 1;
+    }
+    g.restore();
+  }
+
+  /** Fans beside the road: a head and a raised lightstick each, waving on the beat. */
+  function drawCrowd(t, pulse) {
+    for (const f of crowd) {
+      const s = f.s,
+        // Each fan waves at the song's tempo, a little out of step with the next one.
+        wave = reduced ? 0 : Math.sin(t / 260 + f.ph) * 0.35 + pulse * 0.15,
+        hx = f.px,
+        hy = f.py;
+      g.fillStyle = '#120d26';
+      g.beginPath();
+      g.arc(hx, hy, s * 0.32, 0, Math.PI * 2);
+      g.fill();
+      g.fillRect(hx - s * 0.45, hy + s * 0.22, s * 0.9, s);
+      const len = s * f.len,
+        bx = hx + s * 0.3,
+        by = hy - s * 0.05,
+        tx = bx + Math.sin(wave) * len,
+        ty = by - Math.cos(wave) * len;
+      g.strokeStyle = '#3a3157';
+      g.lineWidth = Math.max(1.5, s * 0.07);
+      g.beginPath();
+      g.moveTo(bx, by);
+      g.lineTo(tx, ty);
+      g.stroke();
+      g.fillStyle = STICKS[f.c];
+      g.globalAlpha = 0.75 + pulse * 0.25;
+      g.beginPath();
+      g.arc(tx, ty, s * 0.17, 0, Math.PI * 2);
+      g.fill();
+      g.globalAlpha = 1;
     }
   }
 
@@ -346,15 +551,10 @@ export function createRenderer(canvas, chart, { reduced = false } = {}) {
       const edge = k === 0 || k === 4;
       g.strokeStyle = edge ? rgba(LANE_COLORS[k === 0 ? 0 : 3], 0.9) : C.divider;
       g.lineWidth = edge ? Math.max(2, L.w / 380) : Math.max(1, L.w / 900);
-      if (edge && !low) {
-        g.shadowColor = LANE_COLORS[k === 0 ? 0 : 3];
-        g.shadowBlur = 14;
-      }
       g.beginPath();
       g.moveTo(top.x, top.y);
       g.lineTo(bot.x, bot.y);
       g.stroke();
-      g.shadowBlur = 0;
     }
   }
 
@@ -394,17 +594,24 @@ export function createRenderer(canvas, chart, { reduced = false } = {}) {
     path(quad(-0.5, 3.5));
     g.lineWidth = Math.max(2, lw * 0.03);
     g.strokeStyle = 'rgba(226,214,255,0.9)';
-    if (!low) {
-      g.shadowColor = '#b9a6ff';
-      g.shadowBlur = 16;
-    }
     g.stroke();
-    g.shadowBlur = 0;
     // The line itself, where a note must be.
     const l = project(L, -0.5, 0),
       r = project(L, 3.5, 0);
     g.fillStyle = C.judge;
     g.fillRect(l.x, y - 1, r.x - l.x, 2);
+    // Keyboard players: the key of each lane, under its tile.
+    if (keys) {
+      const size = Math.max(12, Math.round(lw * 0.12));
+      g.font = `700 ${size}px "Be Vietnam Pro", sans-serif`;
+      g.textAlign = 'center';
+      g.textBaseline = 'top';
+      for (let lane = 0; lane < 4; lane++) {
+        const p = project(L, lane, zb);
+        g.fillStyle = pressed.has(lane) ? '#ffffff' : 'rgba(246,242,255,0.78)';
+        g.fillText(keys[lane], p.x, p.y + size * 0.35);
+      }
+    }
   }
 
   /** A key in its lane between two depths (clamped to the drawable range); null when off screen. */
@@ -508,12 +715,7 @@ export function createRenderer(canvas, chart, { reduced = false } = {}) {
       body.addColorStop(0, rgba(missed ? '#3a3448' : base, missed ? 0.8 : 0.62));
       body.addColorStop(1, missed ? base : lit ? C.held : base);
       g.fillStyle = body;
-      if (!low && !missed) {
-        g.shadowColor = base;
-        g.shadowBlur = 12 * k.p;
-      }
       g.fill();
-      g.shadowBlur = 0;
       g.lineWidth = Math.max(1, laneWidthAt(k.p) * (group && !missed ? 0.05 : 0.025));
       g.strokeStyle = group && !missed ? C.chord : rgba('#ffffff', missed ? 0.25 : 0.7);
       g.stroke();
@@ -566,12 +768,18 @@ export function createRenderer(canvas, chart, { reduced = false } = {}) {
       return L;
     },
     setLow(v) {
+      const was = low;
       low = Boolean(v);
+      if (L && was !== low) buildBackground(); // the banners move between the background and the frame
     },
     /** The song's cover, shown on the stage screens (the stage works without it). */
     setCover(img) {
       cover = img;
       if (L) buildBackground();
+    },
+    /** The side screens in canvas pixels: { x, y, w, h } each (HighwayStage puts Thơm's photos there). */
+    get sides() {
+      return S?.sides || [];
     },
     burst(lane, grade, wall) {
       bursts.push({ lane, grade, wall });
@@ -584,7 +792,11 @@ export function createRenderer(canvas, chart, { reduced = false } = {}) {
       if (!L) return;
       while (beatIndex < beats.length && beats[beatIndex] <= t) lastBeat = beats[beatIndex++];
       while (beatIndex > 0 && beats[beatIndex - 1] > t) beatIndex--; // rewound (resume pre-roll)
-      const wall = state.wall;
+      const wall = state.wall,
+        combo = state.run?.combo ?? 0,
+        cheered = cheerFor(lastCombo, combo);
+      if (cheered) cheer = { text: cheered, at: wall };
+      lastCombo = combo;
       g.setTransform(1, 0, 0, 1, 0, 0);
       drawStage(t, wall);
       drawRoad(t, state.pressed, state.approachMs);

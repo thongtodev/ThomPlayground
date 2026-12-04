@@ -7,10 +7,43 @@ import { RANKS, rankFor } from './config.js';
 import { slideLaneAt, SUSTAINED } from '../../../audio-worker/chart.mjs';
 import Icon from '../../Icon';
 import { enterFullscreen, fullscreenSupported, isFullscreen, onFullscreenChange, PORTRAIT_TOUCH, toggleFullscreen } from './fullscreen.js';
+import { thomPhotos } from './thom.js';
+import { useTerminology } from '../../mvc/terminology/views/TerminologyProvider.jsx';
+import { unit } from '../../mvc/terminology/controller/terminologyController.js';
 
 const KEYS = ['KeyD', 'KeyF', 'KeyJ', 'KeyK'];
 const RESUME_PREROLL_MS = 1000;
-const LABEL = { Perfect: 'PERFECT', Good: 'GOOD', Bad: 'BAD', Miss: 'MISS', Wrong: 'WRONG' };
+// Judgements in the players' language (the result note uses the same words).
+export const LABEL = { Perfect: 'Tuyệt!', Good: 'Tốt', Bad: 'Hơi lệch', Miss: 'Trượt', Wrong: 'Nhầm phím' };
+// The live rank waits for a few keys: one early Miss must not read as a D.
+const RANK_AFTER = 10;
+const KEY_LETTERS = ['D', 'F', 'J', 'K'];
+
+/** Focus goes into an open dialog, Tab stays inside it. */
+function useDialogFocus(open, box) {
+  useEffect(() => {
+    if (!open || !box.current) return;
+    const el = box.current,
+      items = () => [...el.querySelectorAll('button:not(:disabled)')];
+    items()[0]?.focus({ preventScroll: true });
+    const trap = (e) => {
+      if (e.key !== 'Tab') return;
+      const list = items();
+      if (!list.length) return;
+      const first = list[0],
+        last = list[list.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    el.addEventListener('keydown', trap);
+    return () => el.removeEventListener('keydown', trap);
+  }, [open, box]);
+}
 
 /** id → every key of its chord (notes sharing one beat). */
 function chordPartners(notes) {
@@ -44,16 +77,17 @@ export function gaugeAt(percent) {
   return 100;
 }
 
-export function RankGauge({ percent }) {
+/** percent: accuracy over the keys judged so far; ready: enough keys judged to show a rank. */
+export function RankGauge({ percent, ready = true }) {
   const rank = rankFor(percent),
     marks = [...RANKS].reverse();
   return (
-    <div className="nh-rank" role="img" aria-label={'Hạng hiện tại ' + rank}>
-      <b className={'nh-rank-letter rank-' + rank}>{rank}</b>
+    <div className="nh-rank" role="img" aria-label={ready ? 'Hạng hiện tại ' + rank : 'Hạng hiện tại: đang tính'}>
+      <b className={'nh-rank-letter ' + (ready ? 'rank-' + rank : 'is-wait')}>{ready ? rank : '–'}</b>
       <span className="nh-rank-track">
-        <i style={{ width: gaugeAt(percent) + '%' }} />
+        <i style={{ width: (ready ? gaugeAt(percent) : 0) + '%' }} />
         {marks.slice(1).map((m) => (
-          <em key={m.rank} style={{ left: gaugeAt(m.min) + '%' }} className={percent >= m.min ? 'on' : ''}>
+          <em key={m.rank} style={{ left: gaugeAt(m.min) + '%' }} className={ready && percent >= m.min ? 'on' : ''}>
             {m.rank}
           </em>
         ))}
@@ -75,8 +109,17 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
     [started, setStarted] = useState(false),
     [low, setLow] = useState(lowInitial),
     [full, setFull] = useState(isFullscreen),
+    [sides, setSides] = useState([]), // side screens in CSS px, from the renderer's layout
     [upright, setUpright] = useState(() => landscape && matchMedia(PORTRAIT_TOUCH).matches),
-    [hud, setHud] = useState({ score: 0, combo: 0, pct: 0, percent: 0, countdown: 0, judge: null, judgeKey: 0 });
+    [hud, setHud] = useState({ score: 0, combo: 0, pct: 0, percent: 0, judged: 0, countdown: 0, judge: null, judgeKey: 0 });
+  const terminology = useTerminology(),
+    dep = unit('dep', terminology),
+    scoreLabel = dep[0].toLocaleUpperCase('vi-VN') + dep.slice(1);
+  const pauseBox = useRef(null),
+    rotateBox = useRef(null);
+  // A phone turned upright mid-song shows only the rotate screen, never both dialogs.
+  useDialogFocus(paused && !upright, pauseBox);
+  useDialogFocus(upright, rotateBox);
   const lowRef = useRef(low);
   lowRef.current = low;
   const blockedRef = useRef(upright);
@@ -104,7 +147,8 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
     const el = canvas.current,
       run = new NoteHighwayRun(chart),
       reduced = matchMedia('(prefers-reduced-motion: reduce)').matches,
-      R = createRenderer(el, chart, { reduced }),
+      // Keyboard players see D F J K under the lanes; touch screens do not.
+      R = createRenderer(el, chart, { reduced, keys: matchMedia('(pointer: fine)').matches ? KEY_LETTERS : null }),
       owners = new Map(),
       pressed = new Set(),
       missAt = new Map(),
@@ -122,6 +166,7 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
           img.src = url;
         })
         .catch(() => {});
+    // Thơm on the two side screens (the big screen is the LED wall).
     let source = null,
       raf = 0,
       active = false,
@@ -254,7 +299,8 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
           score: run.score,
           combo: run.combo,
           pct: Math.min(100, Math.max(0, (100 * t) / chart.durationMs)),
-          percent: run.percent,
+          percent: run.livePercent,
+          judged: run.judged,
           countdown: t < 0 ? Math.ceil(-t / 1000) : 0,
           judge: run.feedback && t - run.feedbackAt < 600 ? run.feedback : null,
           judgeKey,
@@ -334,10 +380,11 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
       if (e.type === 'keyup') up('k' + e.code);
       else if (!e.repeat) down('k' + e.code, lane, lane);
     };
+    // Esc or P pauses (not Space: a thumb resting on it between D F J K would stop the song).
     const pauseKey = (e) => {
-      if (e.code === 'Escape' || e.code === 'Space') {
+      if ((e.code === 'Escape' || e.code === 'KeyP') && active) {
         e.preventDefault();
-        if (active) halt();
+        halt();
       }
     };
     const visibility = () => document.hidden && halt();
@@ -348,6 +395,8 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
       el.width = Math.max(1, Math.round(r.width * d));
       el.height = Math.max(1, Math.round(r.height * d));
       R.resize(el.width, el.height);
+      const k = r.width / el.width; // canvas px → CSS px
+      setSides(R.sides.map((s) => ({ left: s.x * k, top: s.y * k, width: s.w * k, height: s.h * k })));
       if (!active) paint(true);
     });
     resize.observe(el);
@@ -409,14 +458,19 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
   return (
     <section className={'nh-stage' + (low ? ' nh-low' : '')} aria-label={'Đang chơi ' + song.title}>
       <canvas ref={canvas} aria-label="Bốn làn nốt. Trên máy tính dùng phím D F J K." />
+      {sides.map((box, i) => (
+        <div key={i} className={'nh-side nh-side-' + i} style={box} aria-hidden="true">
+          <img alt="" decoding="async" src={thomPhotos(song.id).sides[i]} />
+        </div>
+      ))}
       <div className="nh-progress" aria-hidden="true">
         <span style={{ width: hud.pct + '%' }} />
       </div>
       <header className="nh-hud">
         <div className="nh-score">
-          <small>SCORE</small>
+          <small>{scoreLabel}</small>
           <b>{hud.score.toLocaleString('vi-VN')}</b>
-          <RankGauge percent={hud.percent} />
+          <RankGauge percent={hud.percent} ready={hud.judged >= RANK_AFTER} />
         </div>
         <div className="nh-song">
           <strong>{title || song.title}</strong>
@@ -438,7 +492,7 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
         <b key={hud.combo}>{hud.combo}</b>
       </div>
       {hud.judge && (
-        <div key={hud.judgeKey} className={'nh-judge grade-' + hud.judge} role="status">
+        <div key={hud.judgeKey} className={'nh-judge grade-' + hud.judge} aria-hidden="true">
           {LABEL[hud.judge]}
         </div>
       )}
@@ -448,27 +502,36 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
         </div>
       )}
       {autoplay && <p className="nh-autoplay">Tự chơi · xem trước</p>}
-      {paused && (
-        <div className="nh-overlay" role="dialog" aria-label="Tạm dừng">
-          <h2>Tạm dừng</h2>
-          <button className="nh-primary" onClick={() => controls.current?.play(true)}>
-            Tiếp tục
-          </button>
-          <button onClick={onReplay}>Chơi lại từ đầu</button>
-          <button onClick={onBack}>Chọn bài khác</button>
-          {onHome && <button onClick={onHome}>Trang chủ</button>}
-          <button aria-pressed={low} onClick={toggleLow}>
-            Đồ họa nhẹ: {low ? 'Bật' : 'Tắt'}
-          </button>
-          {fullscreenSupported() && <button onClick={fullscreen}>{full ? 'Thoát toàn màn hình' : 'Toàn màn hình'}</button>}
+      {paused && !upright && (
+        <div className="nh-overlay" role="dialog" aria-modal="true" aria-labelledby="nh-pause-title" ref={pauseBox}>
+          <div className="nh-pause-card">
+            <h2 id="nh-pause-title">Tạm dừng</h2>
+            <button className="nh-primary" onClick={() => controls.current?.play(true)}>
+              <Icon name="play" size={18} /> Tiếp tục
+            </button>
+            <div className="nh-pause-row">
+              <button onClick={onReplay}>Chơi lại từ đầu</button>
+              <button onClick={onBack}>Chọn bài khác</button>
+            </div>
+            <div className="nh-pause-quiet">
+              {onHome && <button onClick={onHome}>Trang chủ</button>}
+              <button aria-pressed={low} onClick={toggleLow}>
+                Đồ họa nhẹ: {low ? 'Bật' : 'Tắt'}
+              </button>
+              {fullscreenSupported() && <button onClick={fullscreen}>{full ? 'Thoát toàn màn hình' : 'Toàn màn hình'}</button>}
+            </div>
+          </div>
         </div>
       )}
       {upright && (
-        <div className="nh-rotate" role="dialog" aria-label="Xoay ngang điện thoại">
-          <div className="nh-rotate-phone" aria-hidden="true">
-            <span />
+        <div className="nh-rotate" role="dialog" aria-modal="true" aria-labelledby="nh-rotate-title" ref={rotateBox}>
+          <div className="nh-rotate-art" aria-hidden="true">
+            <img className="nh-rotate-thom" alt="" src={thomPhotos(song.id).main} />
+            <div className="nh-rotate-phone">
+              <span />
+            </div>
           </div>
-          <h2>Chim cá xoay ngang điện thoại nha!</h2>
+          <h2 id="nh-rotate-title">Chim cá xoay ngang điện thoại nha!</h2>
           <p>Đêm Diễn chơi màn hình ngang, bốn làn phím rộng hơn và dễ chạm hơn. Xoay máy xong là chú Thơm lên hát liền.</p>
           {fullscreenSupported() && !full && (
             <button className="nh-primary" onClick={() => enterFullscreen(true).then(setFull)}>

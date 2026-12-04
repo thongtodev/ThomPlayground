@@ -22,9 +22,19 @@ export class NoteHighwayRun extends PianoRun {
       this.maxCombo = Math.max(this.maxCombo, this.combo);
     }
   }
-  /** Share of the maximum score so far (0–100): drives the rank gauge. */
+  /** Share of the whole song's maximum score (0–100): the final accuracy once every key is judged. */
   get percent() {
     return (100 * this.score) / (this.maxScore || 1);
+  }
+  /** Units judged so far (Perfect, Good, Bad or Miss; a Wrong tap is not a unit). */
+  get judged() {
+    const c = this.counts;
+    return c.Perfect + c.Good + c.Bad + c.Miss;
+  }
+  /** Accuracy over the keys judged so far (0–100): the live rank gauge. A flawless start reads 100, not D. */
+  get livePercent() {
+    const max = (this.judged * this.maxScore) / (this.units || 1);
+    return max ? Math.min(100, Math.max(0, (100 * this.score) / max)) : 0;
   }
   get rank() {
     return rankFor(this.percent);

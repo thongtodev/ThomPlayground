@@ -80,6 +80,24 @@ test('judgement: Perfect ≤ 50 ms, Good ≤ 99 ms, Bad inside the 150 ms window
   assert.equal('hearts' in r, false);
 });
 
+test('live rank: accuracy over the keys judged so far (a flawless start is not D); the final rank is the whole song', () => {
+  const notes = Array.from({ length: 20 }, (_, i) => tap(i + 1, i % 4, 1000 + i * 400));
+  const run = new NoteHighwayRun({ hitWindowMs: 150, notes });
+  assert.deepEqual([run.judged, run.livePercent], [0, 0]);
+  for (let i = 0; i < 4; i++) run.press(i % 4, 1000 + i * 400); // four Perfects
+  assert.equal(run.judged, 4);
+  assert.equal(run.livePercent, 100);
+  assert.equal(rankFor(run.percent), 'D'); // the whole-song share is still low…
+  assert.equal(rankFor(run.livePercent), 'S'); // …but the gauge shows how the player is doing
+  run.stray(2700); // Wrong is not a unit, it only costs points
+  assert.equal(run.judged, 4);
+  assert.equal(run.livePercent, 375 / 4);
+  run.advance(20000); // the rest missed
+  assert.equal(run.judged, 20);
+  assert.equal(run.livePercent, run.percent);
+  assert.equal(run.result().rank, 'D');
+});
+
 test('Full Combo allows Bad (combo never broken); Piano Tiles keeps its own rule', async () => {
   const notes = [tap(1, 0, 1000), tap(2, 1, 1400), tap(3, 2, 1800)];
   const run = new NoteHighwayRun({ hitWindowMs: 150, notes });

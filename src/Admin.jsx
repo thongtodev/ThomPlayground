@@ -13,6 +13,7 @@ import SchemaSettingsForm from './admin/views/SchemaSettingsForm.jsx';
 import AchievementEditor from './admin/views/AchievementEditor.jsx';
 import GameAvailabilityEditor from './admin/views/GameAvailabilityEditor.jsx';
 import './styles/admin-shell.css';
+import './styles/admin-notebook.css';
 // Panels used by one tab only: loaded on demand, so opening Admin stays light.
 const PianoAdmin=lazy(()=>import('./admin/views/PianoAdmin.jsx'));
 const NoteHighwayAdmin=lazy(()=>import('./admin/views/NoteHighwayAdmin.jsx'));
