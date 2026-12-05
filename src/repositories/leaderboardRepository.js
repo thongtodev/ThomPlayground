@@ -14,7 +14,14 @@ export function createLeaderboardRepository({cloud,request,storage=()=>globalThi
     if(payload.game_id==='note-highway'&&payload.details?.rules!==1)throw Error('Phiên bản điểm không phù hợp');
     if(cloud){
       if(payload.game_id==='piano'){const d=payload.details;await rpc('piano_verse_score',{h:d.id,r:d.songRevision,v:d.verse,cr:d.rev,player:payload.player_id,nickname:payload.player_name,p:d.Perfect,g:d.Good,b:d.Bad,miss:d.Miss,wrong:d.Wrong,combo:d.maxCombo});return payload;}
-      if(payload.game_id==='note-highway'){const d=payload.details;await rpc('note_highway_score',{c:d.chartId,player:payload.player_id,nickname:payload.player_name,p:d.Perfect,g:d.Good,b:d.Bad,miss:d.Miss,wrong:d.Wrong,combo:d.maxCombo});return payload;}
+      if(payload.game_id==='note-highway'){
+        const d=payload.details,base={c:d.chartId,player:payload.player_id,nickname:payload.player_name,p:d.Perfect,g:d.Good,b:d.Bad,miss:d.Miss,wrong:d.Wrong};
+        // Fever needs migration 1.71.6, hearts and the held-key combo 1.71.5; before them, the older functions.
+        try{await rpc('note_highway_score',{...base,combo:d.maxCombo,hearts:d.hearts||0,fever:d.fever||0});}
+        catch{try{await rpc('note_highway_score',{...base,combo:d.maxCombo,hearts:d.hearts||0});}
+        catch{await rpc('note_highway_score',{...base,combo:Math.min(d.maxCombo,d.units??d.maxCombo)});}}
+        return payload;
+      }
       await request('/rest/v1/game_leaderboards',{method:'POST',body:JSON.stringify(payload),extraHeaders:{'Content-Type':'application/json',Prefer:'return=minimal'}});
       return payload;
     }

@@ -4,23 +4,111 @@
 // missing key makes the beat Miss), Hold checkpoints every 500 ms with a 99 ms
 // early-release allowance, Slide tolerance 0.8 lane, Wrong −25, and combo rules.
 // What differs is the game around it: the whole song is played, there are no
-// hearts and no Game Over, and the result carries a D/C/B/A/S rank.
+// lives and no Game Over, and the result carries a D/C/B/A/S rank.
 // Combo: a Bad is still a hit on the key, so it keeps (and adds to) the combo here;
 // only Miss and Wrong break it. Full Combo = no Miss and no Wrong. (Piano Tiles keeps
 // its own anti-spam rule where a Bad breaks the combo.)
-import { PianoRun, GRADES, gradeFor, EARLY_MISS_MS } from '../piano/engine.js';
-import { rankFor, RULES } from './config.js';
+// Two things are added on top:
+//  * Holding a hold/slide adds 1 to the combo every HOLD_TICK_MS while it is held, so the
+//    combo climbs the whole way along a long key (the score is unchanged: ticks are not units).
+//  * Fanchant hearts (fanchant.js): each heart key hit adds HEART_BONUS to the score, on top of
+//    the accuracy score. Accuracy and rank stay on the keys alone.
+//  * Fever time (config.js FEVER_*): hits fill a bar, misses drain it; full, the next FEVER_MS
+//    count every key's points twice (the extra is a bonus, like the hearts).
+import { PianoRun, GRADES, gradeFor, EARLY_MISS_MS, POINTS } from '../piano/engine.js';
+import { rankFor, RULES, HOLD_TICK_MS, HEART_BONUS, HEARTS_PER_CHANT, FEVER_FULL, FEVER_GAIN, FEVER_LOSS, FEVER_MS } from './config.js';
+import { fanchantOf } from './fanchant.js';
 
 export { GRADES, gradeFor, EARLY_MISS_MS };
 
 export class NoteHighwayRun extends PianoRun {
+  constructor(map) {
+    super(map);
+    this.hearts = fanchantOf(map.notes); // note id -> { chant, index }
+    this.heartHits = 0;
+    this.chants = 0; // chants with all their hearts hit
+    // The latest heart judged: { chant, index, hit, at, done } (the stage shows the crowd's shout).
+    this.chant = null;
+    this.chantHits = new Map(); // chant -> hearts hit
+    this.charge = 0; // the Fever bar, 0..FEVER_FULL (while Fever runs, see energy)
+    this.feverEnd = -Infinity; // game time the current Fever ends
+    this.feverBonus = 0; // the doubled points
+    this.fevers = 0;
+  }
+  /** Is Fever on at time t (default: the run's clock)? */
+  feverAt(t = this.last) {
+    return t < this.feverEnd;
+  }
+  /** The Fever bar now, 0..1: filling, or running down while Fever is on. */
+  get energy() {
+    return this.feverAt() ? Math.max(0, (this.feverEnd - this.last) / FEVER_MS) : this.charge / FEVER_FULL;
+  }
+  /** A hit or a miss moves the bar (a Miss or Wrong during Fever cuts it short). */
+  fever(t, gain) {
+    if (this.feverAt(t)) {
+      if (gain < 0) this.feverEnd -= (FEVER_MS * -gain) / FEVER_FULL;
+      return;
+    }
+    this.charge = Math.min(FEVER_FULL, Math.max(0, this.charge + gain));
+    if (this.charge >= FEVER_FULL) {
+      this.charge = 0;
+      this.feverEnd = t + FEVER_MS;
+      this.fevers++;
+    }
+  }
   unit(note, grade, t, kind) {
-    const before = this.combo;
+    const before = this.combo,
+      start = kind === 'start' || kind === undefined;
+    if (this.feverAt(t) && POINTS[grade] > 0) this.feverBonus += POINTS[grade];
+    if (grade === 'Miss') {
+      if (start) this.fever(t, -FEVER_LOSS);
+    } else this.fever(t, start ? FEVER_GAIN[grade] : FEVER_GAIN.checkpoint);
     super.unit(note, grade, t, kind);
     if (grade === 'Bad') {
       this.combo = before + 1;
       this.maxCombo = Math.max(this.maxCombo, this.combo);
     }
+    const heart = start ? this.hearts.get(note.id) : null;
+    if (heart) {
+      const hit = grade !== 'Miss';
+      if (hit) {
+        this.heartHits++;
+        this.chantHits.set(heart.chant, (this.chantHits.get(heart.chant) || 0) + 1);
+      }
+      const done = this.chantHits.get(heart.chant) === HEARTS_PER_CHANT;
+      if (done && hit) this.chants++;
+      this.chant = { ...heart, hit, at: t, done: done && hit };
+    }
+  }
+  /** A tap on no key: Wrong, which also drains the Fever bar. */
+  stray(t) {
+    this.fever(t, -FEVER_LOSS);
+    return super.stray(t);
+  }
+  /** Combo ticks along held hold/slide keys, then the engine's own clock (checkpoints, misses). */
+  advance(t) {
+    if (t >= this.last)
+      for (const h of this.holds.values()) {
+        if (h.chord || h.broken) continue;
+        const n = h.note,
+          total = Math.floor((n.durationMs || 0) / HOLD_TICK_MS);
+        h.ticks ??= 0;
+        while (h.ticks < total && n.atMs + (h.ticks + 1) * HOLD_TICK_MS <= t) {
+          const at = n.atMs + ++h.ticks * HOLD_TICK_MS;
+          if (!this.held(h, at)) continue;
+          this.combo++;
+          this.maxCombo = Math.max(this.maxCombo, this.combo);
+        }
+      }
+    super.advance(t);
+  }
+  /** Fanchant and Fever bonus so far (added to the score, not to the accuracy). */
+  get bonus() {
+    return this.heartHits * HEART_BONUS + this.feverBonus;
+  }
+  /** Score with the fanchant bonus: what the player sees. */
+  get total() {
+    return this.score + this.bonus;
   }
   /** Share of the whole song's maximum score (0–100): the final accuracy once every key is judged. */
   get percent() {
@@ -42,6 +130,19 @@ export class NoteHighwayRun extends PianoRun {
   result() {
     const r = super.result();
     const c = this.counts;
-    return { ...r, fullCombo: c.Miss === 0 && c.Wrong === 0 && c.Perfect + c.Good + c.Bad === this.units, rank: rankFor(r.accuracy), rules: RULES };
+    return {
+      ...r,
+      score: r.score + this.bonus, // accuracy (and rank) stay on the keys alone
+      keyScore: r.score,
+      bonus: this.bonus,
+      hearts: this.heartHits,
+      fever: this.feverBonus,
+      fevers: this.fevers,
+      heartsMax: this.hearts.size,
+      chants: this.chants,
+      fullCombo: c.Miss === 0 && c.Wrong === 0 && c.Perfect + c.Good + c.Bad === this.units,
+      rank: rankFor(r.accuracy),
+      rules: RULES,
+    };
   }
 }

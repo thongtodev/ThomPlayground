@@ -35,3 +35,31 @@ export const rankFor = (percent) => (RANKS.find((r) => percent >= r.min) || RANK
 export const RULES = 1;
 export const HISTORY_KEY = 'thom-note-highway-history-v1';
 export const SETTINGS_KEY = 'thom-note-highway-settings-v1';
+
+/**
+ * Holding a hold/slide key adds 1 to the combo every HOLD_TICK_MS while it is held (on top of the
+ * 500 ms checkpoints), so a long slide shows the combo climbing. The SQL mirror bounds the combo by
+ * units + Σ floor(durationMs / HOLD_TICK_MS) over the hold and slide keys
+ * (migrations/1.71.5-note-highway-hold-combo-chant.sql).
+ */
+export const HOLD_TICK_MS = 150;
+/** Fanchant: CHANTS runs of HEARTS_PER_CHANT heart keys; each heart hit adds HEART_BONUS to the score. */
+export const CHANTS = 3;
+export const HEARTS_PER_CHANT = 3;
+export const HEART_BONUS = 100;
+export const MAX_HEARTS = CHANTS * HEARTS_PER_CHANT;
+/** The crowd's countdown on the LED wall: "3… 2… 1… Chú Thơm ơi!" (before the song and after a pause). */
+export const COUNT_MS = 3200;
+/**
+ * Fever time: the bar on the right fills with good keys and drains with misses. Full (FEVER_FULL),
+ * it starts FEVER_MS of Fever: every key's points count twice, while the bar runs down (a Miss or a
+ * Wrong during Fever cuts it short by FEVER_LOSS of the bar). Then it starts again from empty.
+ * The doubled points are a bonus on top of the accuracy score; rank and accuracy stay on the keys.
+ * The SQL mirror bounds that bonus (migrations/1.71.6-note-highway-fever.sql).
+ */
+export const FEVER_FULL = 100;
+export const FEVER_GAIN = Object.freeze({ Perfect: 4, Good: 3, Bad: 1, checkpoint: 1 });
+export const FEVER_LOSS = 10;
+export const FEVER_MS = 8000;
+/** Fewest hit keys before the first Fever can start (FEVER_FULL / the best gain). */
+export const FEVER_MIN_HITS = Math.ceil(FEVER_FULL / FEVER_GAIN.Perfect);

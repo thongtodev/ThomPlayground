@@ -6,8 +6,10 @@
 // two hand-lettered banners. No glows (DESIGN.md: no casino or neon cues).
 import { highwayLayout, project, scaleAt, depthOf, depthAtY } from './perspective.js';
 import { slideLaneAt } from '../../../audio-worker/chart.mjs';
+import { COUNT_MS } from './config.js';
 
-export const LANE_COLORS = ['#ff5fa8', '#ffc94a', '#45d6ff', '#9b86ff'];
+// The notebook's highlighters: pink, yellow, blue, lilac (solid, never glowing).
+export const LANE_COLORS = ['#ff9ec7', '#ffe45c', '#8fd0ff', '#cdb0ff'];
 const C = {
   road: 'rgba(10, 8, 26, 0.8)',
   roadEdge: 'rgba(255,255,255,0.55)',
@@ -17,7 +19,7 @@ const C = {
   judge: '#ffffff',
   chord: '#ffe08a',
   missed: 'rgba(120,112,140,0.55)',
-  missFlash: '#ff5468',
+  missFlash: '#ffb877',
   held: '#fff4c4',
 };
 const FAR = 1.04; // notes are drawn from just beyond the far end
@@ -56,9 +58,55 @@ const STICKS = ['#ffe45c', '#cdb0ff', '#ffe45c', '#ff9ec7'];
 const BANNERS = ['Chú Thơm ơi!', 'Quách Văn Thơm'];
 // The LED wall cheers these combos (then every 100): [left band, right band].
 const CHEER_MS = 1800;
-function cheerFor(before, now) {
+// Confetti from two cannons in the top corners, at a combo milestone and at the bow. It is drawn on
+// its own layer (fx) above Thơm's photos, and falls beside the road, never over the notes.
+const CONFETTI = ['#ffe45c', '#ff9ec7', '#8fd0ff', '#a6ec8a', '#cdb0ff'];
+const CONFETTI_MS = 2000;
+// The crowd's countdown on the wall (before the song and after a pause): [left band, right band].
+const COUNT = [
+  ['Hô cùng nào!', '3…'],
+  ['Hô cùng nào!', '2…'],
+  ['Hô cùng nào!', '1…'],
+  ['Chú Thơm', 'ơi!'],
+];
+// Fanchant: the crowd shouts one word per heart key hit.
+const SHOUT = [
+  ['Hô nào:', 'Quách!'],
+  ['Quách…', 'Văn!'],
+  ['Quách Văn', 'Thơm!'],
+];
+const HEART = '#ffffff'; // a white paper heart with an ink line: clear on every lane colour
+const INK = '#3a2f96';
+// The seasonal stages (stages.js): sky colours, then each draws its own decorations.
+const SKIES = {
+  concert: ['#0a0820', '#1d1146', '#07060f', 'rgba(255,95,168,0.22)', 'rgba(155,134,255,0.12)'],
+  outdoor: ['#141038', '#4a2f6e', '#0c0a1a', 'rgba(255,150,96,0.55)', 'rgba(255,190,140,0.18)'],
+  christmas: ['#06122c', '#14305a', '#05080f', 'rgba(140,200,255,0.2)', 'rgba(255,255,255,0.08)'],
+  tet: ['#2a0610', '#5c1020', '#120409', 'rgba(255,190,60,0.26)', 'rgba(255,90,70,0.14)'],
+};
+/** The wall's cheer when the combo passes 25, 50, 75, then every 100 (the mascots jump with it). */
+// The seasonal stages' pictures (public/note-highway/stages/): loaded once, drawn once they arrive.
+const ART = {
+  outdoor: ['outdoor-skyline', 'outdoor-truss', 'outdoor-string-lights', 'outdoor-speaker'],
+  christmas: ['christmas-ornaments', 'christmas-tree'],
+  tet: ['tet-peach-branch', 'tet-firecrackers', 'tet-banh-chung'],
+};
+const artCache = new Map();
+function artImage(name) {
+  if (!artCache.has(name)) {
+    const img = new Image();
+    img.src = '/note-highway/stages/' + name + '.webp';
+    artCache.set(name, img.decode().then(() => img));
+  }
+  return artCache.get(name);
+}
+// The stage floor's colour (r, g, b) at the foot of the wall, per stage.
+const FLOORS = { concert: [36, 20, 80], outdoor: [52, 30, 58], christmas: [18, 40, 70], tet: [72, 16, 28] };
+const surface = (w, h) => (typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h }));
+
+export function cheerFor(before, now) {
   if (now <= before) return null;
-  for (const m of [25, 50]) if (before < m && now >= m) return ['Combo', m + '!'];
+  for (const m of [25, 50, 75]) if (before < m && now >= m) return ['Combo', m + '!'];
   const hundred = Math.floor(now / 100) * 100;
   return hundred >= 100 && before < hundred ? ['Bùng nổ!', String(hundred)] : null;
 }
@@ -78,10 +126,21 @@ function fit(b, img, w, h) {
   b.drawImage(img, (w - iw) / 2, (h - ih) / 2, iw, ih);
 }
 
+/** A heart: centre (x, y), width w, height h (the path only). */
+function heartPath(g, x, y, w, h) {
+  g.beginPath();
+  g.moveTo(x, y + h * 0.5);
+  g.bezierCurveTo(x - w * 0.62, y + h * 0.02, x - w * 0.5, y - h * 0.62, x, y - h * 0.24);
+  g.bezierCurveTo(x + w * 0.5, y - h * 0.62, x + w * 0.62, y + h * 0.02, x, y + h * 0.5);
+  g.closePath();
+}
+
 /**
  * keys: letters drawn under the lanes (keyboard players), or null on touch screens.
+ * theme: the stage (stages.js): concert, outdoor, christmas or tet.
  */
-export function createRenderer(canvas, chart, { reduced = false, keys = null } = {}) {
+export function createRenderer(canvas, chart, { reduced = false, keys = null, theme = 'concert' } = {}) {
+  if (!SKIES[theme]) theme = 'concert';
   const g = canvas.getContext('2d');
   let L = null,
     NEAR = -0.05,
@@ -92,10 +151,27 @@ export function createRenderer(canvas, chart, { reduced = false, keys = null } =
     lastCombo = 0,
     bg = null,
     banners = [], // [x, y, width, text, tilt] of the fan banners, from the layout
+    curtain = null, // { rank, at: wall ms } once the song is over: the stage takes its bow
+    shout = null, // { text, at: wall ms } while the crowd shouts the fanchant
+    lastFevers = 0,
+    seenChant = null,
+    count = null, // { text, age } during the countdown
+    deco = null, // the stage's decorations, drawn over the LED wall (string lights, garlands, peach branches)
+    art = {}, // the stage's pictures, by name, once loaded
+    confetti = [], // pieces in flight: { x, y, vx, vy, spin, c, at }
+    fxDirty = false, // the fx layer still shows confetti and must be cleared
     low = false,
     beatIndex = 0,
     lastBeat = -Infinity;
   const beats = chart.beats || [];
+  if (typeof Image !== 'undefined')
+    for (const name of ART[theme] || [])
+      artImage(name)
+        .then((img) => {
+          art[name] = img;
+          if (L) buildBackground();
+        })
+        .catch(() => {});
   const bursts = []; // { lane, grade, wall }
   const rnd = seeded(parseInt(String(chart.audioHash || '1').slice(0, 8), 16));
   const particles = Array.from({ length: 36 }, () => ({ x: rnd(), y: rnd(), r: 0.6 + rnd() * 1.8, v: 0.02 + rnd() * 0.05, a: 0.25 + rnd() * 0.5 }));
@@ -113,8 +189,9 @@ export function createRenderer(canvas, chart, { reduced = false, keys = null } =
     // below the score and buttons (about 118 CSS px), clear of the road. On a short landscape
     // phone they reach further down (the banners go under them) so Thơm is big enough to see.
     // The photos themselves are <img> elements over the canvas (HighwayStage), sharp at any DPR.
-    const s = portrait ? { x: w * 0.02, w: w * 0.26 } : { x: w * 0.03, w: w * 0.2 },
-      dpr = canvas.width / (canvas.clientWidth || canvas.width),
+    const dpr = canvas.width / (canvas.clientWidth || canvas.width),
+      // (30 CSS px at the edge: room for the Fever bar on the right, HighwayStage)
+      s = portrait ? { x: Math.max(w * 0.02, 30 * dpr), w: w * 0.26 } : { x: Math.max(w * 0.03, 30 * dpr), w: w * 0.2 },
       short = h / dpr < 520,
       high = Math.max(top, 118 * dpr),
       low = h * (short && !portrait ? 0.74 : 0.57),
@@ -250,19 +327,20 @@ export function createRenderer(canvas, chart, { reduced = false, keys = null } =
     const off = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h });
     const b = off.getContext('2d');
     S = screensOf();
-    // Night sky with a warm glow behind the stage.
-    const sky = b.createLinearGradient(0, 0, 0, h);
-    sky.addColorStop(0, '#0a0820');
-    sky.addColorStop(0.45, '#1d1146');
-    sky.addColorStop(1, '#07060f');
+    // Night sky, warmer towards the stage (a flat band, no glow).
+    const [top, mid, foot, warm, cool] = SKIES[theme],
+      sky = b.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, top);
+    sky.addColorStop(0.45, mid);
+    sky.addColorStop(1, foot);
     b.fillStyle = sky;
     b.fillRect(0, 0, w, h);
-    const glow = b.createRadialGradient(cx, S.horizon, 0, cx, S.horizon, Math.max(w, h) * 0.65);
-    glow.addColorStop(0, 'rgba(255,95,168,0.22)');
-    glow.addColorStop(0.45, 'rgba(155,134,255,0.12)');
-    glow.addColorStop(1, 'rgba(0,0,0,0)');
-    b.fillStyle = glow;
-    b.fillRect(0, 0, w, h);
+    const band = b.createLinearGradient(0, S.horizon * 0.35, 0, S.horizon);
+    band.addColorStop(0, 'rgba(0,0,0,0)');
+    band.addColorStop(0.6, cool);
+    band.addColorStop(1, warm);
+    b.fillStyle = band;
+    b.fillRect(0, 0, w, S.horizon);
     // LED dot wall behind the screens, fading towards the floor.
     const cell = Math.max(6, Math.round(w / 90));
     for (const d of leds) {
@@ -271,9 +349,20 @@ export function createRenderer(canvas, chart, { reduced = false, keys = null } =
       b.fillStyle = rgba(LANE_COLORS[d.c], d.a * 0.3 * (1 - d.y) ** 1.2);
       b.fillRect(x, y, cell * 0.5, cell * 0.5);
     }
-    // The big screen: Thơm over the dimmed cover.
+    paintBackdrop(b);
     // The big screen is an LED wall (lit every frame by drawWall); the road runs in front of its middle.
     paintScreen(b, S.main, { field: false, tint: '#ffe45c' });
+    // Low graphics draws no wall every frame: its lamps stand still, dimly lit, in the background.
+    if (low) {
+      const m = S.main,
+        cell = Math.max(6, m.h / 13);
+      for (let y = m.y; y < m.y + m.h - cell * 0.5; y += cell)
+        for (let x = m.x; x < m.x + m.w - cell * 0.5; x += cell) {
+          const k = Math.round((x - m.x) / cell) + Math.round((y - m.y) / cell);
+          b.fillStyle = rgba(STICKS[k % 2], wallBehindRoad(cell, x, x + cell, y + cell) ? 0.03 : 0.16);
+          b.fillRect(x + cell * 0.18, y + cell * 0.18, cell * 0.64, cell * 0.64);
+        }
+    }
     // A dark band at the top keeps the score and the pause button readable over the screens.
     const hud = b.createLinearGradient(0, 0, 0, h * 0.16);
     hud.addColorStop(0, 'rgba(7,6,15,0.7)');
@@ -282,7 +371,8 @@ export function createRenderer(canvas, chart, { reduced = false, keys = null } =
     b.fillRect(0, 0, w, h * 0.16);
     // Stage floor: a dark glossy plane with lines running to the vanishing point.
     const floor = b.createLinearGradient(0, S.horizon, 0, h);
-    floor.addColorStop(0, 'rgba(36,20,80,0.95)');
+    const [fr, fg, fb] = FLOORS[theme];
+    floor.addColorStop(0, `rgba(${fr},${fg},${fb},0.95)`);
     floor.addColorStop(1, '#06050d');
     b.fillStyle = floor;
     b.fillRect(0, S.horizon, w, h - S.horizon);
@@ -298,8 +388,8 @@ export function createRenderer(canvas, chart, { reduced = false, keys = null } =
     // The reflection fades into the floor instead of ending on an edge.
     const reflH = S.main.h * 0.55,
       fade = b.createLinearGradient(0, S.horizon, 0, S.horizon + reflH);
-    fade.addColorStop(0, 'rgba(34,19,76,0)');
-    fade.addColorStop(1, 'rgba(30,17,68,1)');
+    fade.addColorStop(0, `rgba(${fr},${fg},${fb},0)`);
+    fade.addColorStop(1, `rgba(${Math.round(fr * 0.85)},${Math.round(fg * 0.85)},${Math.round(fb * 0.85)},1)`);
     b.fillStyle = fade;
     b.fillRect(S.main.x - 2, S.horizon, S.main.w + 4, reflH + 1);
     // Warm light pool of the follow-spot on the road.
@@ -312,19 +402,183 @@ export function createRenderer(canvas, chart, { reduced = false, keys = null } =
     banners = [];
     const unit = Math.min(w, h),
       dpr = canvas.width / (canvas.clientWidth || canvas.width),
-      by = Math.max(h * 0.6, ...S.sides.map((s) => s.y + s.h + 10 * dpr));
+      by = Math.max(h * 0.6, ...S.sides.map((s) => s.y + s.h + 10 * dpr)),
+      // The outer corners belong to the mascots (Mascots.jsx, CSS width clamp(72px, 19vmin, 150px)).
+      mascot = (Math.min(150, Math.max(72, 0.19 * (unit / dpr))) + 10) * dpr;
     for (const [side, text] of BANNERS.entries()) {
       const [left, right] = besideRoad(by + unit * 0.12),
-        room = side ? w - right : left,
-        bw = Math.min(room * 0.78, unit * 0.34, (h * 0.97 - by) / 0.34);
+        room = (side ? w - right : left) - mascot,
+        bw = Math.min(room * 0.9, unit * 0.34, (h * 0.97 - by) / 0.34);
       if (bw < 72) continue;
-      const bx = side ? right + (room - bw) / 2 : (room - bw) / 2;
+      const bx = side ? right + (room - bw) / 2 : mascot + (room - bw) / 2;
       banners.push([bx, by, bw, text, side ? 0.05 : -0.06]);
     }
     // Without the crowd (low graphics) the banners go into the background; else they are held up
     // in front of the fans, every frame.
     if (low) for (const x of banners) paintBanner(b, ...x);
     bg = off;
+    deco = buildDeco();
+  }
+
+  /** Behind the screens: what the sky of each stage holds. */
+  function paintBackdrop(b) {
+    const { w, cx } = L,
+      r = seeded(7),
+      unit = Math.min(w, L.h),
+      m = S.main;
+    if (theme === 'concert' || theme === 'tet') return;
+    // Stars over the open sky (at dusk, outdoors, only the first few, high up).
+    const dusk = theme === 'outdoor';
+    for (let i = 0; i < (dusk ? 30 : 70); i++) {
+      b.fillStyle = 'rgba(255,255,240,' + (0.3 + r() * 0.6) + ')';
+      b.beginPath();
+      b.arc(r() * w, r() * S.horizon * (dusk ? 0.35 : 0.8), unit * (0.002 + r() * 0.003), 0, Math.PI * 2);
+      b.fill();
+    }
+    if (!dusk) return;
+    // The town at the horizon, in the dusk's shade.
+    const town = art['outdoor-skyline'];
+    if (town) {
+      const th = Math.round(Math.min(S.horizon * 0.5, unit * 0.45)),
+        tw = (th * town.width) / town.height,
+        t = surface(w, th),
+        c = t.getContext('2d');
+      for (let x = cx - tw / 2 - Math.ceil((cx - tw / 2) / tw) * tw; x < w; x += tw) c.drawImage(town, x, 0, tw, th);
+      c.globalCompositeOperation = 'source-atop';
+      c.fillStyle = 'rgba(30,18,58,0.5)';
+      c.fillRect(0, 0, w, th);
+      b.drawImage(t, 0, S.horizon - th);
+    } else {
+      let x = 0;
+      while (x < w) {
+        const bw = unit * (0.05 + r() * 0.07),
+          bh = unit * (0.06 + r() * 0.16);
+        b.fillStyle = '#0b0c22';
+        b.fillRect(x, S.horizon - bh, bw + 1, bh);
+        x += bw + unit * 0.004;
+      }
+    }
+    // The stage's truss: its arch stands behind the wall, the two towers go down to the floor.
+    const truss = art['outdoor-truss'];
+    if (truss) {
+      const tw = m.w * 1.22,
+        k = tw / truss.width,
+        x0 = cx - tw / 2,
+        y0 = m.y - m.h * 0.02,
+        y1 = y0 + truss.height * k * 0.95,
+        line = Math.max(1.5, 34 * k);
+      b.drawImage(truss, x0, y0, tw, truss.height * k);
+      b.strokeStyle = 'rgb(196,192,222)';
+      b.lineWidth = line;
+      b.lineCap = 'round';
+      for (const [u0, u1] of [
+        [0.042, 0.121],
+        [0.879, 0.958],
+      ]) {
+        const a = x0 + u0 * tw,
+          z = x0 + u1 * tw,
+          step = z - a;
+        b.beginPath();
+        b.moveTo(a, y1);
+        b.lineTo(a, S.horizon);
+        b.moveTo(z, y1);
+        b.lineTo(z, S.horizon);
+        for (let y = y1, k2 = 0; y < S.horizon; y += step, k2++) {
+          b.moveTo(k2 % 2 ? z : a, y);
+          b.lineTo(k2 % 2 ? a : z, Math.min(S.horizon, y + step));
+        }
+        b.stroke();
+      }
+    }
+  }
+
+  /**
+   * The stage's decorations, from the pictures in public/note-highway/stages/: one transparent
+   * layer drawn over the LED wall every frame. They keep to the top of the wall (above the words),
+   * its outer edges and its foot, so the combo and the countdown stay readable.
+   */
+  function buildDeco() {
+    if (theme === 'concert') return null;
+    const m = S.main,
+      off = surface(L.w, L.h),
+      b = off.getContext('2d'),
+      dpr = canvas.width / (canvas.clientWidth || canvas.width),
+      gauge = 120 * dpr; // the score and rank gauge reach this far down
+    // Draws img at (x, y) w×h, mirrored when flip.
+    const put = (img, x, y, iw, ih, flip = false) => {
+      if (!img) return;
+      if (!flip) return b.drawImage(img, x, y, iw, ih);
+      b.save();
+      b.translate(x + iw, y);
+      b.scale(-1, 1);
+      b.drawImage(img, 0, 0, iw, ih);
+      b.restore();
+    };
+    if (theme === 'outdoor') {
+      // Festival string lights across the top, then a speaker at each foot of the wall.
+      const lights = art['outdoor-string-lights'];
+      if (lights) {
+        const lh = m.h * 0.2,
+          from = m.x - m.w * 0.08,
+          to = m.x + m.w * 1.08,
+          n = Math.max(1, Math.round((to - from) / ((lh * lights.width) / lights.height))),
+          lw = (to - from) / n;
+        for (let i = 0; i < n; i++) put(lights, from + i * lw, m.y + m.h * 0.02, lw, lh, i % 2 === 1);
+      }
+      const spk = art['outdoor-speaker'];
+      if (spk) {
+        const sh = m.h * 0.38,
+          sw = (sh * spk.width) / spk.height,
+          y = S.horizon + sh * 0.04 - sh;
+        put(spk, m.x - sw * 0.55, y, sw, sh);
+        put(spk, m.x + m.w - sw * 0.45, y, sw, sh, true);
+      }
+    } else if (theme === 'christmas') {
+      // Hand-drawn ornaments on a string along the top of the wall.
+      const orn = art['christmas-ornaments'];
+      if (orn) {
+        const oh = m.h * 0.24,
+          n = Math.max(1, Math.round(m.w / ((oh * orn.width) / orn.height))),
+          ow = m.w / n;
+        for (let i = 0; i < n; i++) put(orn, m.x + i * ow, m.y + m.h * 0.01, ow, oh);
+      }
+      // A decorated tree with presents at each foot of the wall, below the score and rank gauge.
+      const tree = art['christmas-tree'];
+      if (tree) {
+        const th = Math.max(0, Math.min(m.h * 0.56, S.horizon - gauge)),
+          tw = (th * tree.width) / tree.height,
+          y = S.horizon + th * 0.05 - th;
+        put(tree, m.x - tw * 0.5, y, tw, th);
+        put(tree, m.x + m.w - tw * 0.5, y, tw, th, true);
+      }
+    } else if (theme === 'tet') {
+      // Peach branches (đào) from the top corners, strings of firecrackers down the wall's sides,
+      // bánh chưng at its foot. A Vietnamese Tết: no lanterns.
+      const peach = art['tet-peach-branch'];
+      if (peach) {
+        const ph = m.h * 0.36,
+          pw = (ph * peach.width) / peach.height;
+        put(peach, m.x - pw * 0.5, m.y, pw, ph);
+        put(peach, m.x + m.w - pw * 0.5, m.y, pw, ph, true);
+      }
+      const pops = art['tet-firecrackers'];
+      if (pops) {
+        const fh = m.h * 0.66,
+          fw = (fh * pops.width) / pops.height,
+          y = Math.max(m.y + m.h * 0.2, gauge + 4 * dpr);
+        put(pops, m.x - fw * 0.85, y, fw, fh);
+        put(pops, m.x + m.w - fw * 0.15, y, fw, fh);
+      }
+      const cake = art['tet-banh-chung'];
+      if (cake) {
+        const ch = m.h * 0.3,
+          cw = (ch * cake.width) / cake.height,
+          y = S.horizon + ch * 0.06 - ch;
+        put(cake, m.x + m.w * 0.01, y, cw, ch);
+        put(cake, m.x + m.w * 0.99 - cw, y, cw, ch);
+      }
+    }
+    return off;
   }
 
   function resize(w, h) {
@@ -348,9 +602,19 @@ export function createRenderer(canvas, chart, { reduced = false, keys = null } =
     return [a, b, c, d];
   }
 
+  /** Behind the road the wall stays dark, so the far notes never sit on a lit lamp. */
+  function wallBehindRoad(cell, x0, x1, y) {
+    if (y < L.farY - cell) return false;
+    const [l, r] = besideRoad(Math.max(y, L.farY + 1));
+    return x1 > l - cell && x0 < r + cell;
+  }
+
   function drawStage(t, wall) {
     g.drawImage(bg, 0, 0);
-    if (low) return;
+    if (low) {
+      drawWall(t, wall, 0, false); // the combo and the bow, on the still wall
+      return;
+    }
     const pulse = Math.exp(-(t - lastBeat) / 220);
     drawWall(t, wall, pulse);
     // Two warm follow-spots from the rig, crossing on the big screen.
@@ -371,17 +635,39 @@ export function createRenderer(canvas, chart, { reduced = false, keys = null } =
       g.closePath();
       g.fill();
     }
-    if (!reduced) {
-      for (const p of particles) {
-        const y = ((p.y - (wall / 1000) * p.v) % 1 + 1) % 1;
-        g.fillStyle = `rgba(255,255,255,${p.a * 0.35})`;
-        g.beginPath();
-        g.arc(p.x * L.w, y * L.h * 0.6, p.r * (L.w / 900 + 0.6), 0, Math.PI * 2);
-        g.fill();
-      }
-    }
+    if (!reduced) drawParticles(wall);
     drawCrowd(t, pulse);
     for (const x of banners) paintBanner(g, ...x);
+  }
+
+  /** Floating in the air: dust in the lights, snow at Christmas, peach petals at Tết, fireflies outdoors. */
+  function drawParticles(wall) {
+    const k = L.w / 900 + 0.6,
+      s = wall / 1000;
+    for (const p of particles) {
+      if (theme === 'christmas' || theme === 'tet') {
+        // Falling, swaying.
+        const y = ((p.y + s * p.v * 1.6) % 1) * L.h * 0.8,
+          x = p.x * L.w + Math.sin(s * 1.3 + p.x * 20) * 12 * k;
+        if (theme === 'christmas') {
+          g.fillStyle = `rgba(255,255,255,${0.5 + p.a * 0.5})`;
+          g.beginPath();
+          g.arc(x, y, p.r * k * 1.3, 0, Math.PI * 2);
+          g.fill();
+        } else {
+          g.fillStyle = `rgba(255,170,205,${0.6 + p.a * 0.4})`;
+          g.beginPath();
+          g.ellipse(x, y, p.r * k * 2.2, p.r * k * 1.3, s * 2 + p.x * 9, 0, Math.PI * 2);
+          g.fill();
+        }
+        continue;
+      }
+      const y = ((p.y - s * p.v) % 1 + 1) % 1;
+      g.fillStyle = theme === 'outdoor' ? `rgba(255,236,150,${p.a * (0.4 + 0.3 * Math.sin(s * 3 + p.x * 40))})` : `rgba(255,255,255,${p.a * 0.35})`;
+      g.beginPath();
+      g.arc(p.x * L.w, y * L.h * 0.6, p.r * k, 0, Math.PI * 2);
+      g.fill();
+    }
   }
 
   /**
@@ -389,7 +675,7 @@ export function createRenderer(canvas, chart, { reduced = false, keys = null } =
    * a slow sweep between beats, a tall equaliser along the bottom and, at a combo milestone, a cheer
    * in the two bands the road leaves free ("Combo" on the left, "50!" on the right).
    */
-  function drawWall(t, wall, pulse) {
+  function drawWall(t, wall, pulse, lit = true) {
     const m = S.main,
       cell = Math.max(6, m.h / 13),
       cols = Math.ceil(m.w / cell),
@@ -400,13 +686,9 @@ export function createRenderer(canvas, chart, { reduced = false, keys = null } =
     g.beginPath();
     g.rect(m.x, m.y, m.w, m.h);
     g.clip();
-    // Behind the road the wall stays dark, so the far notes never sit on a lit lamp.
-    const behindRoad = (x0, x1, y) => {
-      if (y < L.farY - cell) return false;
-      const [l, r] = besideRoad(Math.max(y, L.farY + 1));
-      return x1 > l - cell && x0 < r + cell;
-    };
-    for (let r = 0; r < rows; r++)
+    const behindRoad = (x0, x1, y) => wallBehindRoad(cell, x0, x1, y);
+    if (lit)
+      for (let r = 0; r < rows; r++)
       for (let c = 0; c < cols; c++) {
         const dx = c - cols / 2,
           dy = (r - rows / 2) * 1.4,
@@ -420,8 +702,8 @@ export function createRenderer(canvas, chart, { reduced = false, keys = null } =
         g.fillRect(m.x + c * cell + cell * 0.18, m.y + r * cell + cell * 0.18, cell * 0.64, cell * 0.64);
       }
     // Equaliser along the bottom of the wall.
-    const bars = 32,
-      bw = m.w / bars;
+    const bars = lit ? 32 : 0,
+      bw = m.w / 32;
     for (let i = 0; i < bars; i++) {
       const wave = reduced ? 0.5 : 0.5 + 0.5 * Math.sin(i * 1.7 + t / 170) * Math.sin(i * 0.6 + t / 410);
       const bh = m.h * 0.34 * (0.2 + 0.8 * wave) * (0.5 + 0.5 * pulse);
@@ -429,13 +711,26 @@ export function createRenderer(canvas, chart, { reduced = false, keys = null } =
       g.fillStyle = rgba(LANE_COLORS[Math.floor((i / bars) * 4)], behindRoad(x, x + bw, m.y + m.h) ? 0.12 : 0.7);
       g.fillRect(x + bw * 0.15, m.y + m.h - bh, bw * 0.7, bh);
     }
+    // The stage's decorations hang in front of the lamps, behind the words.
+    if (deco) {
+      g.restore();
+      g.drawImage(deco, 0, 0);
+      g.save();
+      g.beginPath();
+      g.rect(m.x, m.y, m.w, m.h);
+      g.clip();
+    }
     // The combo, in the bands either side of the road: always while it runs (2 or more), and a
     // big yellow cheer at a milestone. Left band starts clear of the score and rank gauge.
-    const cheering = cheer && wall - cheer.at < CHEER_MS;
+    const bowing = Boolean(curtain),
+      shouting = !bowing && !count && shout && wall - shout.at < CHEER_MS,
+      call = bowing ? null : count || (shouting ? { text: shout.text, age: (wall - shout.at) / CHEER_MS } : cheer && wall - cheer.at < CHEER_MS ? { text: cheer.text, age: (wall - cheer.at) / CHEER_MS } : null),
+      cheering = bowing || Boolean(call),
+      accent = shouting ? '#ff9ec7' : '#ffe45c';
     if (cheering || lastCombo >= 2) {
-      const age = cheering ? (wall - cheer.at) / CHEER_MS : 1,
-        fade = cheering ? Math.min(1, age * 8, Math.max(0.55, (1 - age) * 5)) : 0.55,
-        text = cheering ? cheer.text : ['Combo', String(lastCombo)],
+      const age = bowing ? Math.min(0.2, (wall - curtain.at) / CHEER_MS) : call ? call.age : 1,
+        fade = bowing ? Math.min(1, age * 8) : call ? Math.min(1, age * 8, Math.max(0.85, (1 - age) * 5)) : 0.85, // the resting combo stays readable
+        text = bowing ? ['Hạng', curtain.rank] : call ? call.text : ['Combo', String(lastCombo)],
         cssW = canvas.clientWidth || L.w,
         hudRight = (60 + Math.min(200, Math.max(110, 0.26 * cssW))) * (L.w / cssW),
         y = m.y + m.h * 0.45,
@@ -462,7 +757,12 @@ export function createRenderer(canvas, chart, { reduced = false, keys = null } =
         g.scale(pop, pop);
         g.fillStyle = 'rgba(0,0,0,0.6)';
         g.fillText(text, 0, size * 0.06);
-        g.fillStyle = k && cheering ? '#ffe45c' : '#fafaf6';
+        // A dark ink outline: the word stays readable over any photo or decoration on the wall.
+        g.lineJoin = 'round';
+        g.lineWidth = Math.max(2, size * 0.1);
+        g.strokeStyle = 'rgba(14,10,34,0.9)';
+        g.strokeText(text, 0, 0);
+        g.fillStyle = k && cheering ? accent : '#fafaf6';
         g.fillText(text, 0, 0);
         g.restore();
       });
@@ -476,7 +776,8 @@ export function createRenderer(canvas, chart, { reduced = false, keys = null } =
     for (const f of crowd) {
       const s = f.s,
         // Each fan waves at the song's tempo, a little out of step with the next one.
-        wave = reduced ? 0 : Math.sin(t / 260 + f.ph) * 0.35 + pulse * 0.15,
+        cheering = curtain && curtain.rank !== 'D',
+        wave = reduced ? 0 : Math.sin(t / (cheering ? 120 : 260) + f.ph) * (cheering ? 0.5 : 0.35) + pulse * 0.15,
         hx = f.px,
         hy = f.py;
       g.fillStyle = '#120d26';
@@ -502,6 +803,62 @@ export function createRenderer(canvas, chart, { reduced = false, keys = null } =
       g.fill();
       g.globalAlpha = 1;
     }
+  }
+
+  /** Two confetti cannons in the top corners, shooting in and down over the sides of the stage. */
+  function launchConfetti(wall) {
+    if (reduced || low) return;
+    for (let side = 0; side < 2; side++)
+      for (let i = 0; i < 34; i++) {
+        const dir = side ? -1 : 1,
+          k = (i * 0.618) % 1;
+        confetti.push({
+          x: L.w * (side ? 1.01 : -0.01),
+          y: hudBand() + L.h * 0.06 * ((i * 0.37) % 1),
+          vx: dir * L.w * (0.18 + 0.42 * k),
+          vy: L.h * (0.05 + 0.25 * ((i * 0.73) % 1)),
+          spin: (k - 0.5) * 18,
+          c: CONFETTI[i % CONFETTI.length],
+          at: wall + (i % 6) * 18,
+        });
+      }
+  }
+
+  /** Canvas px under the score, rank gauge and buttons: confetti never falls over them. */
+  function hudBand() {
+    const dpr = canvas.width / (canvas.clientWidth || canvas.width);
+    return Math.min(L.h * 0.3, 112 * dpr);
+  }
+
+  /** Draws the confetti on the fx layer (a canvas over the side photos); clears it once they land. */
+  function drawFx(c, wall) {
+    if (!L || (!confetti.length && !fxDirty)) return;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.clearRect(0, 0, L.w, L.h);
+    c.save();
+    c.beginPath();
+    c.rect(0, hudBand(), L.w, L.h);
+    c.clip();
+    confetti = confetti.filter((p) => wall - p.at < CONFETTI_MS);
+    fxDirty = confetti.length > 0;
+    const size = Math.max(4, Math.min(L.w, L.h) * 0.014);
+    for (const p of confetti) {
+      const a = (wall - p.at) / 1000;
+      if (a < 0) continue;
+      // Shot in from the corner, slowed by the air, then fluttering down beside the road.
+      const x = p.x + p.vx * a * Math.exp(-a * 1.6) + Math.sin(a * 5 + p.spin) * size,
+        y = p.y + p.vy * a + 0.22 * L.h * a * a,
+        fade = Math.min(1, (CONFETTI_MS / 1000 - a) * 2.5);
+      c.save();
+      c.globalAlpha = Math.max(0, fade);
+      c.translate(x, y);
+      c.rotate(p.spin * a);
+      c.scale(1, Math.cos(a * 9 + p.spin)); // a flat piece of paper turning over
+      c.fillStyle = p.c;
+      c.fillRect(-size / 2, -size * 0.3, size, size * 0.6);
+      c.restore();
+    }
+    c.restore();
   }
 
   function drawRoad(t, pressed, approachMs) {
@@ -600,16 +957,16 @@ export function createRenderer(canvas, chart, { reduced = false, keys = null } =
       r = project(L, 3.5, 0);
     g.fillStyle = C.judge;
     g.fillRect(l.x, y - 1, r.x - l.x, 2);
-    // Keyboard players: the key of each lane, under its tile.
+    // Keyboard players: the key of each lane, in its tile below the line.
     if (keys) {
-      const size = Math.max(12, Math.round(lw * 0.12));
+      const size = Math.max(11, Math.round(Math.min(lw * 0.12, hh * 0.75)));
       g.font = `700 ${size}px "Be Vietnam Pro", sans-serif`;
       g.textAlign = 'center';
-      g.textBaseline = 'top';
+      g.textBaseline = 'middle';
       for (let lane = 0; lane < 4; lane++) {
         const p = project(L, lane, zb);
-        g.fillStyle = pressed.has(lane) ? '#ffffff' : 'rgba(246,242,255,0.78)';
-        g.fillText(keys[lane], p.x, p.y + size * 0.35);
+        g.fillStyle = pressed.has(lane) ? '#ffffff' : 'rgba(246,242,255,0.8)';
+        g.fillText(keys[lane], p.x, (y + p.y) / 2 + 1);
       }
     }
   }
@@ -725,6 +1082,18 @@ export function createRenderer(canvas, chart, { reduced = false, keys = null } =
           m1 = project(L, headLane + TILE_WIDTH / 2, holding ? 0 : zHead);
         g.fillStyle = 'rgba(255,255,255,0.95)';
         g.fillRect(m0.x, m0.y - Math.max(1, m0.p * 1.5), m1.x - m0.x, Math.max(2, m0.p * 3));
+        // A fanchant key carries a heart sticker, standing up from the key.
+        if (run.hearts?.has(n.id)) {
+          const hw = (m1.x - m0.x) * 0.42,
+            hx = (m0.x + m1.x) / 2,
+            hy = m0.y - hw * 0.28;
+          heartPath(g, hx, hy, hw, hw * 0.9);
+          g.fillStyle = HEART;
+          g.fill();
+          g.lineWidth = Math.max(1.5, hw * 0.1);
+          g.strokeStyle = INK;
+          g.stroke();
+        }
       }
       g.globalAlpha = 1;
     }
@@ -740,7 +1109,7 @@ export function createRenderer(canvas, chart, { reduced = false, keys = null } =
       }
       const c = project(L, b.lane, 0),
         lw = laneWidthAt(1),
-        color = b.grade === 'Perfect' ? '#fff3b0' : b.grade === 'Good' ? '#7ff0c0' : b.grade === 'Bad' ? '#ffab5c' : b.grade === 'Wrong' ? '#ff5468' : '#ff5468';
+        color = b.grade === 'Perfect' ? '#fff3b0' : b.grade === 'Good' ? '#7ff0c0' : b.grade === 'Bad' ? '#ffab5c' : '#ff9ec7';
       g.globalAlpha = 1 - age;
       g.strokeStyle = color;
       g.lineWidth = Math.max(2, lw * 0.05) * (1 - age);
@@ -766,6 +1135,15 @@ export function createRenderer(canvas, chart, { reduced = false, keys = null } =
     resize,
     get layout() {
       return L;
+    },
+    /** Draws the effects layer (confetti) on its own canvas context, the same size as the stage. */
+    fx(c, wall) {
+      drawFx(c, wall);
+    },
+    /** The song is over: the crowd cheers and the wall shows the rank until the result takes over. */
+    bow(rank, wall) {
+      curtain = { rank, at: wall };
+      if (rank !== 'D') launchConfetti(wall); // a D: the crowd claps along, no cannons
     },
     setLow(v) {
       const was = low;
@@ -795,8 +1173,30 @@ export function createRenderer(canvas, chart, { reduced = false, keys = null } =
       const wall = state.wall,
         combo = state.run?.combo ?? 0,
         cheered = cheerFor(lastCombo, combo);
-      if (cheered) cheer = { text: cheered, at: wall };
+      if (cheered) {
+        cheer = { text: cheered, at: wall };
+        launchConfetti(wall);
+      }
       lastCombo = combo;
+      // Fever starts: the wall calls it.
+      const fevers = state.run?.fevers ?? 0;
+      if (fevers > lastFevers && !curtain) cheer = { text: ['Fever!', '×2'], at: wall };
+      lastFevers = fevers;
+      // The countdown runs the COUNT_MS before goAt (the song's start, or where a pause left off).
+      const left = (state.goAt ?? -Infinity) - t;
+      if (left > 0 && left <= COUNT_MS && !curtain) {
+        const step = Math.min(3, Math.floor(((COUNT_MS - left) * 4) / COUNT_MS)),
+          into = (COUNT_MS - left) / (COUNT_MS / 4) - step;
+        count = { text: COUNT[step], age: Math.min(0.9, into * 0.5), step };
+      } else count = null;
+      const chant = state.run?.chant;
+      if (chant && chant !== seenChant) {
+        seenChant = chant;
+        if (chant.hit) {
+          shout = { text: SHOUT[chant.index] || SHOUT[2], at: wall };
+          if (chant.done) launchConfetti(wall);
+        }
+      }
       g.setTransform(1, 0, 0, 1, 0, 0);
       drawStage(t, wall);
       drawRoad(t, state.pressed, state.approachMs);

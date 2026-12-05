@@ -1,22 +1,29 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { NoteHighwayRun } from './engine.js';
-import { createRenderer } from './renderer.js';
+import { createRenderer, cheerFor } from './renderer.js';
 import { asset } from './repository.js';
 import { laneAt } from './perspective.js';
-import { RANKS, rankFor } from './config.js';
+import { RANKS, rankFor, COUNT_MS } from './config.js';
 import { slideLaneAt, SUSTAINED } from '../../../audio-worker/chart.mjs';
 import Icon from '../../Icon';
 import { enterFullscreen, fullscreenSupported, isFullscreen, onFullscreenChange, PORTRAIT_TOUCH, toggleFullscreen } from './fullscreen.js';
-import { thomPhotos } from './thom.js';
+import { thomPhotos, sectionsOf, sidePhotos } from './thom.js';
+import Mascots from './Mascots.jsx';
 import { useTerminology } from '../../mvc/terminology/views/TerminologyProvider.jsx';
 import { unit } from '../../mvc/terminology/controller/terminologyController.js';
 
 const KEYS = ['KeyD', 'KeyF', 'KeyJ', 'KeyK'];
-const RESUME_PREROLL_MS = 1000;
+// After a pause the crowd counts back in ("3… 2… 1… Chú Thơm ơi!") while the keys roll up again.
+const RESUME_PREROLL_MS = COUNT_MS;
+const COUNT_WORDS = ['3', '2', '1', 'Chú Thơm ơi!'];
 // Judgements in the players' language (the result note uses the same words).
 export const LABEL = { Perfect: 'Tuyệt!', Good: 'Tốt', Bad: 'Hơi lệch', Miss: 'Trượt', Wrong: 'Nhầm phím' };
 // The live rank waits for a few keys: one early Miss must not read as a D.
 const RANK_AFTER = 10;
+/** Keys or fingers: a mouse or trackpad means a keyboard is at hand. */
+const FINE = typeof matchMedia === 'function' && matchMedia('(pointer: fine)').matches;
+// The bow at the end of a song, before the result (held still with reduced motion).
+const BOW_MS = 1500;
 const KEY_LETTERS = ['D', 'F', 'J', 'K'];
 
 /** Focus goes into an open dialog, Tab stays inside it. */
@@ -45,6 +52,22 @@ function useDialogFocus(open, box) {
   }, [open, box]);
 }
 
+/** Each heart key hit sends a few hearts up from the mascots (keyed so every hit plays again). */
+function MascotLove({ love }) {
+  if (!love) return null;
+  return (
+    <div key={love} className="nh-love" aria-hidden="true">
+      {[0, 1].map((i) => (
+        <span key={i} className={'nh-love-' + i}>
+          <i>♥</i>
+          <i>♥</i>
+          <i>♥</i>
+        </span>
+      ))}
+    </div>
+  );
+}
+
 /** id → every key of its chord (notes sharing one beat). */
 function chordPartners(notes) {
   const out = new Map(),
@@ -54,8 +77,8 @@ function chordPartners(notes) {
   return out;
 }
 
-/** Lead-in before the first audio sample so the first note travels the whole highway. */
-export const leadIn = (chart) => Math.max(1500, chart.approachMs + 700 - (chart.notes[0]?.atMs ?? Infinity));
+/** Lead-in before the first audio sample: room for the crowd's countdown, and the first note travels the whole highway. */
+export const leadIn = (chart) => Math.max(COUNT_MS + 400, chart.approachMs + 700 - (chart.notes[0]?.atMs ?? Infinity));
 
 // Where an accuracy sits on the gauge: the rank marks are spread evenly (S 90 and A 85 sit close
 // on a plain 0–100 scale), the bar moving linearly between two marks.
@@ -83,7 +106,7 @@ export function RankGauge({ percent, ready = true }) {
     marks = [...RANKS].reverse();
   return (
     <div className="nh-rank" role="img" aria-label={ready ? 'Hạng hiện tại ' + rank : 'Hạng hiện tại: đang tính'}>
-      <b className={'nh-rank-letter ' + (ready ? 'rank-' + rank : 'is-wait')}>{ready ? rank : '–'}</b>
+      <b className={'nh-rank-letter ' + (ready ? 'rank-' + rank : 'is-wait')}>{ready ? rank : '…'}</b>
       <span className="nh-rank-track">
         <i style={{ width: (ready ? gaugeAt(percent) : 0) + '%' }} />
         {marks.slice(1).map((m) => (
@@ -102,16 +125,21 @@ export function RankGauge({ percent, ready = true }) {
  * automatically when frames get slow). landscape: a phone held upright cannot play (Admin setting
  * noteHighway.lockLandscape): the song waits, or pauses, behind a "turn your phone" screen.
  */
-export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBack, onHome, onReplay, autoplay = false, low: lowInitial = false, onLowChange, title, landscape = false }) {
+export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBack, onHome, onReplay, autoplay = false, low: lowInitial = false, onLowChange, title, landscape = false, theme = 'concert' }) {
   const canvas = useRef(null),
+    fxCanvas = useRef(null), // confetti, over Thơm's photos
     controls = useRef(null),
     [paused, setPaused] = useState(false),
     [started, setStarted] = useState(false),
     [low, setLow] = useState(lowInitial),
     [full, setFull] = useState(isFullscreen),
     [sides, setSides] = useState([]), // side screens in CSS px, from the renderer's layout
+    [judgeTop, setJudgeTop] = useState(null), // CSS px: the judgement word sits just above the keys
     [upright, setUpright] = useState(() => landscape && matchMedia(PORTRAIT_TOUCH).matches),
-    [hud, setHud] = useState({ score: 0, combo: 0, pct: 0, percent: 0, judged: 0, countdown: 0, judge: null, judgeKey: 0 });
+    [part, setPart] = useState({ now: 0, was: null }), // part of the song: Thơm's side photos change with it
+    [bowing, setBowing] = useState(false),
+    [left, setLeft] = useState(0), // ms of the song left, shown in the pause card
+    [hud, setHud] = useState({ score: 0, combo: 0, pct: 0, percent: 0, judged: 0, countdown: '', judge: null, judgeKey: 0, love: 0, hop: 0, energy: 0, fever: false, say: '' });
   const terminology = useTerminology(),
     dep = unit('dep', terminology),
     scoreLabel = dep[0].toLocaleUpperCase('vi-VN') + dep.slice(1);
@@ -145,10 +173,13 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
 
   useEffect(() => {
     const el = canvas.current,
+      fx = fxCanvas.current,
+      fxCtx = fx.getContext('2d'),
       run = new NoteHighwayRun(chart),
       reduced = matchMedia('(prefers-reduced-motion: reduce)').matches,
       // Keyboard players see D F J K under the lanes; touch screens do not.
-      R = createRenderer(el, chart, { reduced, keys: matchMedia('(pointer: fine)').matches ? KEY_LETTERS : null }),
+      R = createRenderer(el, chart, { reduced, theme, keys: matchMedia('(pointer: fine)').matches ? KEY_LETTERS : null }),
+      parts = sectionsOf(chart.notes, chart.durationMs),
       owners = new Map(),
       pressed = new Set(),
       missAt = new Map(),
@@ -166,7 +197,6 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
           img.src = url;
         })
         .catch(() => {});
-    // Thơm on the two side screens (the big screen is the LED wall).
     let source = null,
       raf = 0,
       active = false,
@@ -178,7 +208,17 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
       lastHud = -Infinity,
       judgeKey = 0,
       slow = 0, // consecutive slow frames (adaptive low graphics)
-      lastWall = 0;
+      lastWall = 0,
+      goAt = -correction, // game time the music starts (or starts again after a pause): the countdown ends there
+      shownPart = 0,
+      seenChant = null,
+      love = 0,
+      hop = 0, // the mascots jump when this goes up: a combo milestone or a fanchant heart
+      lastCombo = 0,
+      // What a screen reader hears while playing: combo milestones, a lost combo, Fever, a new rank.
+      say = '',
+      wasFever = false,
+      saidRank = null;
     run.onJudge = (note, grade, t, kind) => {
       const wall = performance.now();
       if (grade === 'Miss') {
@@ -202,12 +242,28 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
     }
     function finish() {
       if (stopped) return;
+      if (active) position = clock(); // where the song ended (the frame loop or the MP3's own end)
       stopped = true;
       active = false;
       cancelAnimationFrame(raf);
       stopSource();
       run.advance(Infinity);
-      onFinish?.({ ...run.result(), completed: true });
+      const result = { ...run.result(), completed: true };
+      // The bow: for a moment the crowd cheers and the wall shows the rank, then the result note.
+      // (Reduced motion: the same moment, held still: no confetti, no waving.)
+      const from = performance.now(),
+        t0 = position - correction,
+        none = [Infinity, Infinity, Infinity, Infinity];
+      R.bow(result.rank, from);
+      setBowing(true);
+      setHud((h) => ({ ...h, judge: null, countdown: '' }));
+      const bow = (wall) => {
+        R.draw(t0 + (wall - from), { notes: chart.notes, approachMs: chart.approachMs, run, missAt, partner, wall, pressed, nextOff: none, window: run.window });
+        R.fx(fxCtx, wall);
+        if (wall - from >= BOW_MS) return onFinish?.(result);
+        raf = requestAnimationFrame(bow);
+      };
+      raf = requestAnimationFrame(bow);
     }
     function halt() {
       if (!active || stopped) return;
@@ -221,6 +277,7 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
       R.clearBursts();
       cancelAnimationFrame(raf);
       paint(true);
+      setLeft(Math.max(0, chart.durationMs - Math.max(0, position)));
       setPaused(true);
     }
     async function play(resume = false) {
@@ -236,6 +293,7 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
       if (position >= chart.durationMs) return finish();
       const pre = resume ? RESUME_PREROLL_MS : 0,
         startCtx = ctx.currentTime + 0.08;
+      if (resume) goAt = position - correction;
       basePos = position - pre;
       ctxAt = startCtx;
       const audioFrom = Math.max(0, position),
@@ -292,18 +350,56 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
         }
       }
       lastWall = wall;
+      // Thơm's side photos change with each part of the song.
+      let k = 0;
+      while (k + 1 < parts.length && parts[k + 1] <= t) k++;
+      if (k !== shownPart) {
+        const was = shownPart;
+        shownPart = k;
+        setPart({ now: k, was });
+        for (const src of sidePhotos(song.id, k + 1)) new Image().src = src; // the next pair, ready in time
+      }
+      if (run.chant && run.chant !== seenChant) {
+        seenChant = run.chant;
+        if (run.chant.hit) {
+          love++;
+          hop++;
+        }
+      }
+      if (cheerFor(lastCombo, run.combo)) {
+        hop++;
+        say = 'Combo ' + run.combo;
+      } else if (lastCombo >= 10 && run.combo === 0) say = 'Mất combo ' + lastCombo;
+      lastCombo = run.combo;
+      const feverNow = run.feverAt();
+      if (feverNow && !wasFever) say = 'Fever: điểm nhân đôi';
+      wasFever = feverNow;
+      if (run.judged >= RANK_AFTER) {
+        const rank = rankFor(run.livePercent);
+        if (rank !== saidRank) {
+          if (saidRank) say = 'Hạng ' + rank;
+          saidRank = rank;
+        }
+      }
+      const left = goAt - t,
+        countdown = left > 0 && left <= COUNT_MS ? COUNT_WORDS[Math.min(3, Math.floor(((COUNT_MS - left) * 4) / COUNT_MS))] : '';
       if (t - lastHud >= 90 || run.feedbackAt > lastHud) {
         if (run.feedbackAt > lastHud && run.feedback) judgeKey++;
         lastHud = t;
         setHud({
-          score: run.score,
+          score: run.total,
           combo: run.combo,
           pct: Math.min(100, Math.max(0, (100 * t) / chart.durationMs)),
           percent: run.livePercent,
           judged: run.judged,
-          countdown: t < 0 ? Math.ceil(-t / 1000) : 0,
+          countdown,
           judge: run.feedback && t - run.feedbackAt < 600 ? run.feedback : null,
           judgeKey,
+          love,
+          hop,
+          energy: run.energy,
+          fever: feverNow,
+          say,
         });
       }
       if (clock() >= chart.durationMs + 350) return finish();
@@ -315,7 +411,8 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
         const n = run.lanes[l][run.index[l]];
         return n ? Math.abs(t - n.atMs) : Infinity;
       });
-      R.draw(t, { notes: chart.notes, approachMs: chart.approachMs, run, missAt, partner, wall, pressed, nextOff, window: run.window });
+      R.draw(t, { notes: chart.notes, approachMs: chart.approachMs, run, missAt, partner, wall, pressed, nextOff, window: run.window, goAt });
+      R.fx(fxCtx, wall);
     }
 
     function down(id, lane, x) {
@@ -382,9 +479,14 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
     };
     // Esc or P pauses (not Space: a thumb resting on it between D F J K would stop the song).
     const pauseKey = (e) => {
-      if ((e.code === 'Escape' || e.code === 'KeyP') && active) {
+      if (e.code !== 'Escape' && e.code !== 'KeyP') return;
+      if (active) {
         e.preventDefault();
         halt();
+      } else if (everStarted && !stopped && !blockedRef.current) {
+        // From the pause menu the same key carries on (with the usual pre-roll).
+        e.preventDefault();
+        play(true);
       }
     };
     const visibility = () => document.hidden && halt();
@@ -394,9 +496,18 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
         d = Math.min(lowRef.current ? 1.25 : 2, window.devicePixelRatio || 1);
       el.width = Math.max(1, Math.round(r.width * d));
       el.height = Math.max(1, Math.round(r.height * d));
+      fx.width = el.width;
+      fx.height = el.height;
       R.resize(el.width, el.height);
       const k = r.width / el.width; // canvas px → CSS px
       setSides(R.sides.map((s) => ({ left: s.x * k, top: s.y * k, width: s.w * k, height: s.h * k })));
+      const touch = !matchMedia('(pointer: fine)').matches,
+        L = R.layout,
+        barBottom = (L.judgeY + L.half * 0.085) * k, // the bar is 0.34 lane wide (renderer drawReceptors)
+        barTop = (L.judgeY - L.half * 0.085) * k,
+        gap = Math.min(22, r.height * 0.05);
+      // Keys: just under the bar, where no note is still coming. Touch: just above it, clear of the thumbs.
+      setJudgeTop(Math.round(touch ? Math.max(16, barTop - gap) : Math.min(r.height - 16, barBottom + gap)));
       if (!active) paint(true);
     });
     resize.observe(el);
@@ -423,6 +534,8 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
     ctx.addEventListener('statechange', interruption);
     setPaused(false);
     setStarted(false);
+    setBowing(false);
+    setPart({ now: 0, was: null });
     if (!blockedRef.current) play(false);
     return () => {
       stopped = true;
@@ -456,19 +569,43 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
   };
 
   return (
-    <section className={'nh-stage' + (low ? ' nh-low' : '')} aria-label={'Đang chơi ' + song.title}>
-      <canvas ref={canvas} aria-label="Bốn làn nốt. Trên máy tính dùng phím D F J K." />
+    <section className={'nh-stage' + (low ? ' nh-low' : '')} aria-label={'Đang chơi ' + song.title} style={judgeTop == null ? undefined : { '--nh-judge-top': judgeTop + 'px' }}>
+      <canvas ref={canvas} aria-label={FINE ? 'Bốn làn nốt. Bấm D F J K khi nốt chạm thanh phím.' : 'Bốn làn nốt. Chạm vào làn khi nốt chạm thanh phím.'} />
       {sides.map((box, i) => (
         <div key={i} className={'nh-side nh-side-' + i} style={box} aria-hidden="true">
-          <img alt="" decoding="async" src={thomPhotos(song.id).sides[i]} />
+          {part.was != null && <img key={'was' + part.was} alt="" decoding="async" src={sidePhotos(song.id, part.was)[i]} />}
+          <img key={part.now} className={part.was != null ? 'is-new' : ''} alt="" decoding="async" src={sidePhotos(song.id, part.now)[i]} />
         </div>
       ))}
+      {/* Christmas: a garland over the top of each of Thơm's photos. */}
+      {theme === 'christmas' &&
+        sides.map((box, i) => (
+          <img
+            key={'garland' + i}
+            className="nh-side-garland"
+            alt=""
+            aria-hidden="true"
+            decoding="async"
+            src="/note-highway/stages/christmas-garland.webp"
+            style={{ left: box.left - box.width * 0.1, top: box.top - box.width * 0.07, width: box.width * 1.2 }}
+          />
+        ))}
+      <canvas ref={fxCanvas} className="nh-fx" aria-hidden="true" />
+      <Mascots
+        mood={bowing ? 'cheer' : paused && started ? 'sleep' : hud.hop ? 'happy' : 'idle'}
+        beat={hud.hop}
+        theme={theme}
+      />
+      <MascotLove love={hud.love} />
       <div className="nh-progress" aria-hidden="true">
         <span style={{ width: hud.pct + '%' }} />
       </div>
       <header className="nh-hud">
         <div className="nh-score">
-          <small>{scoreLabel}</small>
+          <small>
+            {scoreLabel}
+            {hud.fever && <em className="nh-x2"> ×2</em>}
+          </small>
           <b>{hud.score.toLocaleString('vi-VN')}</b>
           <RankGauge percent={hud.percent} ready={hud.judged >= RANK_AFTER} />
         </div>
@@ -476,6 +613,7 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
           <strong>{title || song.title}</strong>
           <small>{song.artist}</small>
         </div>
+        <div className="nh-right">
         <div className="nh-tools">
           {fullscreenSupported() && (
             <button className="nh-tool" onClick={fullscreen} aria-label={full ? 'Thoát toàn màn hình' : 'Toàn màn hình'} aria-pressed={full}>
@@ -486,26 +624,34 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
             <Icon name="pause" size={20} />
           </button>
         </div>
+        {/* Fever: fills with good keys, drains with misses; full, every key counts twice for a while. */}
+        <div className={'nh-fever' + (hud.fever ? ' is-on' : '')} aria-hidden="true">
+          <b>Fever</b>
+          <span className="nh-fever-track">
+            <span className="nh-fever-fill" style={{ width: Math.round(hud.energy * 100) + '%' }} />
+          </span>
+        </div>
+        </div>
       </header>
-      <div className={'nh-combo' + (hud.combo > 1 ? ' on' : '')} aria-hidden={hud.combo < 2}>
-        <small>COMBO</small>
-        <b key={hud.combo}>{hud.combo}</b>
-      </div>
       {hud.judge && (
         <div key={hud.judgeKey} className={'nh-judge grade-' + hud.judge} aria-hidden="true">
           {LABEL[hud.judge]}
         </div>
       )}
-      {hud.countdown > 0 && (
-        <div className="nh-countdown" role="status">
-          {hud.countdown}
-        </div>
-      )}
+      {/* The countdown is on the LED wall; screen readers hear it here. */}
+      <p className="sr-only" role="status">
+        {hud.countdown || hud.say}
+      </p>
       {autoplay && <p className="nh-autoplay">Tự chơi · xem trước</p>}
       {paused && !upright && (
         <div className="nh-overlay" role="dialog" aria-modal="true" aria-labelledby="nh-pause-title" ref={pauseBox}>
           <div className="nh-pause-card">
             <h2 id="nh-pause-title">Tạm dừng</h2>
+            {left > 0 && (
+              <p className="nh-pause-left">
+                Còn {Math.floor(left / 60000)}:{String(Math.floor(left / 1000) % 60).padStart(2, '0')} nữa là hết bài
+              </p>
+            )}
             <button className="nh-primary" onClick={() => controls.current?.play(true)}>
               <Icon name="play" size={18} /> Tiếp tục
             </button>
@@ -518,7 +664,6 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
               <button aria-pressed={low} onClick={toggleLow}>
                 Đồ họa nhẹ: {low ? 'Bật' : 'Tắt'}
               </button>
-              {fullscreenSupported() && <button onClick={fullscreen}>{full ? 'Thoát toàn màn hình' : 'Toàn màn hình'}</button>}
             </div>
           </div>
         </div>
@@ -533,6 +678,7 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
           </div>
           <h2 id="nh-rotate-title">Chim cá xoay ngang điện thoại nha!</h2>
           <p>Đêm Diễn chơi màn hình ngang, bốn làn phím rộng hơn và dễ chạm hơn. Xoay máy xong là chú Thơm lên hát liền.</p>
+          <p className="nh-rotate-lock">Xoay rồi mà màn hình vẫn đứng yên? Máy đang khóa xoay đó: vuốt mở bảng cài đặt nhanh, tắt khóa xoay rồi xoay ngang nha!</p>
           {fullscreenSupported() && !full && (
             <button className="nh-primary" onClick={() => enterFullscreen(true).then(setFull)}>
               Mở toàn màn hình

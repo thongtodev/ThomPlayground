@@ -82,6 +82,40 @@ test('Đêm Diễn migration runs and its functions work: save, publish, roll ba
     const ranking = (await db.query('select * from public.note_highway_ranking($1)', ['x'])).rows;
     assert.deepEqual(ranking.map((r) => [r.player_name, Number(r.score)]), [['Chim Cá', 200]]);
 
+    // 1.71.5: fanchant hearts add 100 each to the score (not the accuracy); the combo may climb along held keys.
+    const chant = read('migrations/1.71.5-note-highway-hold-combo-chant.sql');
+    await db.exec(chant);
+    await db.exec(chant);
+    const P2 = '00000000-0000-0000-0000-000000000002';
+    const score10 = 'select public.note_highway_score($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)';
+    await db.query(score10, [v1.chartId, P2, 'Cá Bay', 2, 0, 0, 0, 0, 2, 2]);
+    assert.deepEqual(await one('select best_score, accuracy::float, rank from note_highway_scores where player_id = $1', [P2]),
+      { best_score: 400, accuracy: 100, rank: 'S' });
+    await assert.rejects(db.query(score10, [v1.chartId, P2, 'Cá Bay', 2, 0, 0, 0, 0, 3, 0])); // no held keys: combo ≤ units
+    await assert.rejects(db.query(score10, [v1.chartId, P2, 'Cá Bay', 1, 0, 0, 1, 0, 1, 2])); // more hearts than hits
+    await assert.rejects(db.query(score10, [v1.chartId, P2, 'Cá Bay', 2, 0, 0, 0, 0, 2, 10])); // at most 9 hearts
+    // A 1.5 s hold: 4 units (start + 3 checkpoints) and 10 combo ticks.
+    const v3 = (await one('select public.note_highway_save($1, $2::jsonb, 40) r', [H, chart([{ lane: 0, atMs: 1000, type: 'hold', durationMs: 1500 }, tap(1, 3000)])])).r;
+    await db.query('select public.note_highway_publish($1)', [v3.chartId]);
+    await db.query(score10, [v3.chartId, P2, 'Cá Bay', 5, 0, 0, 0, 0, 15, 0]);
+    await assert.rejects(db.query(score10, [v3.chartId, P2, 'Cá Bay', 5, 0, 0, 0, 0, 16, 0]));
+    assert.equal((await one('select max_combo from note_highway_scores where chart_id = $1', [v3.chartId])).max_combo, 15);
+
+    // 1.71.6: Fever doubles key points: a bonus bounded by the points hit, none before 25 hits.
+    const fever = read('migrations/1.71.6-note-highway-fever.sql');
+    await db.exec(fever);
+    await db.exec(fever);
+    const score11 = 'select public.note_highway_score($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)';
+    const v4 = (await one('select public.note_highway_save($1, $2::jsonb, 40) r', [H, chart(Array.from({ length: 30 }, (_, i) => tap(i % 4, 1000 + i * 300)))])).r;
+    await db.query('select public.note_highway_publish($1)', [v4.chartId]);
+    const P3 = '00000000-0000-0000-0000-000000000003';
+    await assert.rejects(db.query(score11, [v4.chartId, P3, 'Cá Lửa', 20, 0, 0, 10, 0, 20, 0, 100])); // under 25 hits
+    await assert.rejects(db.query(score11, [v4.chartId, P3, 'Cá Lửa', 30, 0, 0, 0, 0, 30, 0, 3010])); // more than the points hit
+    await assert.rejects(db.query(score11, [v4.chartId, P3, 'Cá Lửa', 30, 0, 0, 0, 0, 30, 0, 105])); // not a sum of key points
+    await db.query(score11, [v4.chartId, P3, 'Cá Lửa', 30, 0, 0, 0, 0, 30, 0, 500]);
+    assert.deepEqual(await one('select best_score, accuracy::float, rank from note_highway_scores where player_id = $1', [P3]),
+      { best_score: 3500, accuracy: 100, rank: 'S' });
+
     // Hide the song: nothing is live any more.
     await db.query('select public.note_highway_unpublish($1)', [H]);
     assert.equal((await one("select count(*)::int n from note_highway_charts where status = 'published'")).n, 0);

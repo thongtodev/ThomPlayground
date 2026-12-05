@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { NoteHighwayRun } from '../src/features/note-highway/engine.js';
+import { fanchantOf } from '../src/features/note-highway/fanchant.js';
 import { POINTS, WRONG_PENALTY, RANKS, rankFor, HIT_WINDOW_MS, GAME_ID } from '../src/features/note-highway/config.js';
 import { validateChart, maxScoreOf, finalizeChart, shiftNotes, repairChart, chartUnits } from '../src/features/note-highway/chart.js';
 import { generateChart } from '../src/features/note-highway/generator.js';
@@ -77,7 +78,7 @@ test('judgement: Perfect ≤ 50 ms, Good ≤ 99 ms, Bad inside the 150 ms window
   assert.equal(r.maxScore, 500);
   assert.equal(r.rank, rankFor(r.accuracy));
   assert.equal(r.rules, 1);
-  assert.equal('hearts' in r, false);
+  assert.deepEqual([r.hearts, r.bonus, r.keyScore], [0, 0, r.score]); // too short for a fanchant
 });
 
 test('live rank: accuracy over the keys judged so far (a flawless start is not D); the final rank is the whole song', () => {
@@ -119,6 +120,80 @@ test('Full Combo allows Bad (combo never broken); Piano Tiles keeps its own rule
   const s90 = readFileSync(new URL('../migrations/1.71.3-note-highway-rank-s90.sql', import.meta.url), 'utf8');
   const d50 = readFileSync(new URL('../migrations/1.71.4-note-highway-rank-d.sql', import.meta.url), 'utf8');
   assert.match(sql, /fc := miss = 0 and wrong = 0;/);
+});
+
+test('hold combo: +1 every 150 ms while held, on top of the checkpoints; letting go stops it; score unchanged', () => {
+  const notes = [hold(1, 0, 1000, 1500), tap(2, 1, 3000)];
+  const run = new NoteHighwayRun({ hitWindowMs: 150, notes });
+  run.press(0, 1000);
+  run.advance(1310); // ticks at 1150 and 1300
+  assert.equal(run.combo, 3);
+  run.advance(2500); // ticks up to 2500 (10 in all) + checkpoints at 1500, 2000, 2500
+  assert.equal(run.combo, 1 + 10 + 3);
+  run.release(0, 2500);
+  run.press(1, 3000);
+  const r = run.result();
+  assert.equal(r.maxCombo, 15);
+  assert.equal(r.score, 500); // start + 3 checkpoints + tap: ticks are not scored
+  const early = new NoteHighwayRun({ hitWindowMs: 150, notes });
+  early.press(0, 1000);
+  early.advance(1310);
+  early.release(0, 1310); // let go: no more ticks, the next checkpoint is a Miss
+  early.advance(2600);
+  assert.equal(early.maxCombo, 3);
+});
+
+test('fever: 25 Perfect fill the bar, the next 8 s count twice; Miss and Wrong drain it; a bonus, not accuracy', () => {
+  // A tap every 200 ms for 20 s, in lane order.
+  const notes = Array.from({ length: 100 }, (_, i) => tap(i + 1, i % 4, 1000 + i * 200));
+  const run = new NoteHighwayRun({ hitWindowMs: 150, notes });
+  run.hearts.clear(); // fever alone
+  for (const n of notes.slice(0, 24)) run.press(n.lane, n.atMs);
+  assert.equal(run.feverAt(), false);
+  assert.equal(run.energy, 0.96);
+  const n25 = notes[24];
+  run.press(n25.lane, n25.atMs); // the 25th: full, Fever starts (this key is not doubled)
+  assert.equal(run.feverAt(), true);
+  assert.equal(run.fevers, 1);
+  assert.equal(run.feverBonus, 0);
+  for (const n of notes.slice(25, 35)) run.press(n.lane, n.atMs);
+  assert.equal(run.feverBonus, 1000); // 10 Perfect counted twice
+  run.stray(notes[35].atMs - 100); // a Wrong cuts the Fever by 10% (0.8 s)
+  assert.equal(run.feverEnd, n25.atMs + 8000 - 800);
+  run.advance(n25.atMs + 7300); // keys 36.. missed meanwhile, each cutting 0.8 s: Fever is over
+  assert.equal(run.feverAt(), false);
+  const r = run.result();
+  assert.equal(r.fever, run.feverBonus);
+  assert.equal(r.score, r.keyScore + r.fever);
+  assert.equal(r.accuracy, (100 * r.keyScore) / r.maxScore);
+  // Before Fever, a Miss takes 10 off the bar.
+  const slow = new NoteHighwayRun({ hitWindowMs: 150, notes });
+  slow.hearts.clear();
+  for (const n of notes.slice(0, 5)) slow.press(n.lane, n.atMs);
+  slow.advance(notes[5].atMs + 200); // key 6 missed
+  assert.equal(slow.energy, 0.1);
+});
+
+test('fanchant: three single taps in a row in the busiest part become hearts; each hit adds 100 to the score, not the accuracy', () => {
+  const notes = [];
+  let id = 1;
+  for (let t = 1000; t < 60000; t += t > 25000 && t < 35000 ? 400 : 900) notes.push(tap(id++, id % 4, t));
+  const hearts = fanchantOf(notes);
+  assert.equal(hearts.size, 9); // 3 chants (at least 20 s apart) × 3
+  assert.deepEqual(fanchantOf(notes), hearts); // the same chart always gets the same hearts
+  const keys = [...hearts.keys()].map((k) => notes.find((n) => n.id === k)).sort((a, b) => a.atMs - b.atMs);
+  assert.ok(keys.some((n) => n.atMs > 25000 && n.atMs < 35000)); // the busy part has one
+  assert.ok(keys[0].atMs >= 60000 * 0.1); // not in the intro
+  assert.deepEqual(keys.map((n) => hearts.get(n.id).chant), [0, 0, 0, 1, 1, 1, 2, 2, 2]);
+  const first = keys;
+  const run = new NoteHighwayRun({ hitWindowMs: 150, notes });
+  for (const n of notes) if (n.id !== first[2].id) run.press(n.lane, n.atMs);
+  run.advance(61000);
+  const r = run.result();
+  assert.deepEqual([r.hearts, r.bonus - r.fever, r.chants], [8, 800, 2]);
+  assert.equal(r.score, r.keyScore + 800 + r.fever);
+  assert.equal(r.accuracy, (100 * r.keyScore) / r.maxScore);
+  assert.equal(run.chant.done, true); // the last chant was completed
 });
 
 test('double / triple: one unit per key, the beat takes the weakest press, a missing key makes it Miss', () => {
@@ -282,10 +357,43 @@ test('Note Highway is its own game: registry, events, rankings and Piano Tiles a
   const contracts = readFileSync(new URL('../src/core/events/eventContracts.js', import.meta.url), 'utf8');
   assert.match(contracts, /note_highway_finish:\{gameId:"note-highway"/);
   const game = readFileSync(new URL('../src/games/NoteHighwayGame.jsx', import.meta.url), 'utf8');
-  assert.doesNotMatch(game, /verse|stars|crowns|hearts/i);
+  // No Piano Tiles verses, stars, crowns or lives (Đêm Diễn's hearts are fanchant keys, a bonus, never lives).
+  assert.doesNotMatch(game, /verse|stars|crowns|lives|game over/i);
+  assert.doesNotMatch(game, /heartss*(<=|<|===|-=|--)/);
   assert.match(game, /from '\.\.\/features\/note-highway\/repository\.js'/);
   // Song list and MP3 bytes come from the Piano Tiles library (no second store).
   const repo = readFileSync(new URL('../src/features/note-highway/repository.js', import.meta.url), 'utf8');
   assert.match(repo, /from '\.\.\/piano\/repository\.js'/);
   assert.doesNotMatch(repo, /caches\.open|indexedDB/);
+});
+
+test('seasonal stages: concert from the start; outdoor 3 songs at A+, Christmas 1 full combo, Tết 5 songs at S', async () => {
+  const { stageProgress, stageFor, newlyUnlocked } = await import('../src/features/note-highway/stages.js');
+  const r = (id, rank, fullCombo = false) => ({ id, rank, fullCombo });
+  const open = (h) => stageProgress(h).filter((s) => s.unlocked).map((s) => s.id);
+  assert.deepEqual(open([]), ['concert']);
+  const two = [r('a', 'A'), r('a', 'S'), r('b', 'S')]; // the same song twice counts once
+  assert.deepEqual(open(two), ['concert']);
+  const three = [...two, r('c', 'A', true)];
+  assert.deepEqual(open(three), ['concert', 'outdoor', 'christmas']);
+  assert.deepEqual(newlyUnlocked(two, three).map((s) => s.id), ['outdoor', 'christmas']);
+  assert.equal(stageFor(two, 'tet'), 'concert'); // locked: back to the concert night
+  // A goal never asks for more songs than the library has: with 3 songs, Tết needs S on 3.
+  const tet3 = stageProgress(three.map((x) => ({ ...x, rank: 'S' })), false, 3).find((s) => s.id === 'tet');
+  assert.deepEqual([tet3.unlocked, tet3.count, tet3.goal], [true, 3, 'Đạt hạng S ở 3 bài']);
+  const five = ['a', 'b', 'c', 'd', 'e'].map((id) => r(id, 'S'));
+  assert.equal(stageFor(five, 'tet'), 'tet');
+  assert.deepEqual(stageProgress(two).find((s) => s.id === 'outdoor'), { ...stageProgress(two)[1], have: 2, count: 3, unlocked: false });
+});
+
+test('side photos follow the parts of the song: a new part after a pause in the keys, long parts split', async () => {
+  const { sectionsOf, sidePhotos } = await import('../src/features/note-highway/thom.js');
+  const at = (from, to, step) => Array.from({ length: Math.ceil((to - from) / step) }, (_, i) => ({ atMs: from + i * step }));
+  const notes = [...at(1000, 30000, 500), ...at(33000, 90000, 400), ...at(95000, 180000, 500)];
+  const parts = sectionsOf(notes, 185000);
+  assert.equal(parts[0], 0);
+  assert.ok(parts.includes(32700) && parts.includes(94700)); // just before the keys come back
+  assert.ok(parts.every((p, i) => !i || p - parts[i - 1] <= 40000)); // never more than 40 s on one pair
+  assert.notDeepEqual(sidePhotos('x', 0), sidePhotos('x', 1));
+  assert.deepEqual(sidePhotos('x', 3), sidePhotos('x', 3));
 });

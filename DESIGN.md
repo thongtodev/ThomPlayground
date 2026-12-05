@@ -171,6 +171,15 @@ Paper and ink, with six highlighters as the only saturated hues.
 - **Lamp-off set** (paper-lamp-off, ink-lavender-lamp-off, ink-lavender-pressed-lamp-off, text-lamp-off, text-soft-lamp-off, oly-line-lamp-off, oly-square-lamp-off, margin-pink-lamp-off): the same roles with the lamp off, switched by `prefers-color-scheme: dark`. Focus turns highlighter yellow (focus-lamp-off) so it stays visible on ink-blue paper.
 - **Scrim** (scrim): the dim behind the result note.
 
+### Night stage
+Đêm Diễn's play screen is a fans' concert at night, outside the notebook: the notebook's own highlighters and paper under stage lights. Declared once on `.nh-stage` (src/styles/note-highway.css) as `--nh-*`; the canvas (src/features/note-highway/renderer.js) draws the sky, the LED wall and the seasonal stages' art.
+- **Night Panel** (`--nh-night`, rgb 10 8 26): the backing of the score, the title, the buttons and the Fever bar, at 0.6 to 0.9 alpha so the stage shows through.
+- **Stage Yellow** (`--nh-yellow`, = hl-yellow #ffe45c): the score's highlights, Perfect, the progress line, the Fever bar filling.
+- **Stage Pink** (`--nh-pink`, #ff9ec7): Fever on (with "×2"), Miss and Wrong, the fanchant.
+- **Stage Paper** (`--nh-paper`, = paper #fafaf6): photo frames, the Fever track, words on the dark.
+- **Stage Ink** (`--nh-ink`, #1a1030): text on a yellow or pink fill (rank letters, the main pause button).
+- HUD text sizes follow the screen (`clamp(…, vmin, …)`) rather than the notebook's type ramp: the same stage plays on a phone held sideways and on a TV.
+
 ### Named Rules
 **The Highlighter Rule.** Colour lives under words, not behind boxes. A game's catalog colour key appears only as its highlighter stroke; no surface is filled with a highlighter hue.
 

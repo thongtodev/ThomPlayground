@@ -87,6 +87,24 @@
 
 /* ---------- Top bar: the notebook's header band ---------- */
 
+/* Note Highway on a phone held sideways: the bar folds to a thin strip so the song fits. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .app-shell:has(.nh-library) .topbar {
+    height: 44px;
+  }
+  .app-shell:has(.nh-library) .brand small {
+    display: none;
+  }
+  .app-shell:has(.nh-library) .brand-mark {
+    width: 28px;
+    height: 28px;
+    font-size: 17px;
+  }
+  .app-shell.nb-world:has(.nh-library) .brand b {
+    font-size: 17px;
+  }
+}
+
 .app-shell.nb-world .topbar {
   max-width: none;
   padding-inline: max(28px, calc((100vw - 1240px) / 2 + 28px));

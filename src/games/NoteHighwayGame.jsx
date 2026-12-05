@@ -2,8 +2,10 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import HighwayStage, { LABEL } from '../features/note-highway/HighwayStage.jsx';
 import { thomPhotos } from '../features/note-highway/thom.js';
 import { asset, audioBytes, bestRecord, checkPlayable, getChart, listSongs, readHistory, saveHistory } from '../features/note-highway/repository.js';
-import { GAME_ID, RANKS, RULES, SETTINGS_KEY } from '../features/note-highway/config.js';
-import { enterFullscreen, isTouchDevice, leaveFullscreen } from '../features/note-highway/fullscreen.js';
+import { GAME_ID, RANKS, RULES, SETTINGS_KEY, HEART_BONUS, FEVER_MS } from '../features/note-highway/config.js';
+import { STAGES, stageProgress, stageFor, newlyUnlocked, stepsCloser } from '../features/note-highway/stages.js';
+import { validSession, verifyAdmin } from '../services/adminAuthService.js';
+import { enterFullscreen, isTouchDevice, leaveFullscreen, PORTRAIT_TOUCH } from '../features/note-highway/fullscreen.js';
 import Icon from '../Icon';
 import { gameEffect, CountUp } from '../effects/GameEffects.jsx';
 import { useTerminology } from '../mvc/terminology/views/TerminologyProvider.jsx';
@@ -29,14 +31,24 @@ function trouble(e, text, retry) {
 }
 
 // The result note: a short line and Thơm's reaction, both by rank.
-const KICKER = { S: 'Đêm diễn bùng nổ!', A: 'Đêm diễn tuyệt vời!', B: 'Đêm diễn tròn trịa!', C: 'Qua bài rồi nè!', D: 'Chưa tới hạng C' };
+const KICKER = { S: 'Đêm diễn bùng nổ!', A: 'Đêm diễn tuyệt vời!', B: 'Đêm diễn tròn trịa!', C: 'Qua bài rồi nè!', D: 'Hát trọn bài cùng chú Thơm!' };
 const REACTION = {
   S: 'Chú Thơm phải xin chữ ký chim cá luôn á!',
   A: 'Giữ nhịp ngọt ghê, chú Thơm hát sướng cả bài!',
-  B: 'Ổn áp rồi nha, thêm chút nữa là lên hạng A!',
+  B: 'Ổn áp rồi nha, giữ nhịp chắc thêm là lên hạng A!',
   C: 'Lần sau mình bắt nhịp chắc hơn chút là lên B nha!',
   D: 'Chú Thơm hát xong rồi, mình thử lại nha!',
 };
+/** Thơm's line for a result: "chút xíu nữa" only when the next rank really is close (3% or less). */
+function reactionFor(r) {
+  const next = RANKS.findLast((x) => x.min > r.accuracy);
+  if (next && r.rank !== 'D' && next.min - r.accuracy <= 3) return 'Chút xíu nữa là lên hạng ' + next.rank + ' rồi, chơi lại liền nha!';
+  return REACTION[r.rank];
+}
+/** "+700 dép" kept on one line. */
+const bonus = (n, dep) => <b className="nh-nowrap">+{n.toLocaleString('vi-VN')} {dep}</b>;
+/** The sheet's how-to line for this device: keys on a computer, fingers on a touch screen. */
+const FINE = typeof matchMedia === 'function' && matchMedia('(pointer: fine)').matches;
 /** "Còn 3,2% nữa là lên hạng A": how far the next rank is, or null at S. */
 function toNextRank(accuracy) {
   const next = RANKS.findLast((r) => r.min > accuracy); // RANKS run S → D: the lowest rank above
@@ -44,24 +56,56 @@ function toNextRank(accuracy) {
   return { rank: next.rank, gap: pct(next.min - accuracy) };
 }
 
-/** How scoring works: on the song sheet, closed until asked. */
-function ScoringHelp() {
+/** How scoring works: on the song sheet, closed until asked. (The heart keys are not explained: a surprise in the song.) */
+function ScoringHelp({ dep }) {
   return (
     <details className="nh-help">
       <summary>Cách chấm điểm</summary>
       <ul>
         <li>
-          Mỗi phím: <b>{plain('Perfect')}</b> 100, <b>{plain('Good')}</b> 70, <b>{plain('Bad')}</b> 10, <b>{plain('Miss')}</b> 0. Chạm vào chỗ không có phím là <b>{plain('Wrong')}</b>, bị trừ 25.
+          Điểm tính bằng {dep}. Mỗi phím: <b>{plain('Perfect')}</b> 100, <b>{plain('Good')}</b> 70, <b>{plain('Bad')}</b> 10, <b>{plain('Miss')}</b> 0. Chạm vào chỗ không có phím là <b>{plain('Wrong')}</b>, bị trừ 25.
         </li>
-        <li>Phím dài: giữ tay tới hết phím, cứ khoảng nửa giây được chấm thêm một lần.</li>
+        <li>Phím dài: giữ tay tới hết phím, cứ khoảng nửa giây được chấm thêm một lần. Giữ càng xa, combo càng tăng.</li>
         <li>
           Combo đứt khi {plain('Miss').toLowerCase()} hoặc {plain('Wrong').toLowerCase()}.
         </li>
         <li>
-          Hạng theo độ chính xác cả bài: <b>S</b> từ 90%, <b>A</b> từ 85%, <b>B</b> từ 70%, <b>C</b> từ 50%, dưới 50% là <b>D</b>.
+          <b>Fever</b>: bấm trúng là thanh bên phải đầy dần, {plain('Miss').toLowerCase()} hay {plain('Wrong').toLowerCase()} thì bị trừ. Đầy thanh là vào Fever {FEVER_MS / 1000} giây, điểm mỗi phím <b>×2</b>. Phần nhân đôi là điểm thưởng, không tính vào độ chính xác.
+        </li>
+        <li>
+          Hạng theo độ chính xác cả bài: <b>S</b> từ 90%, <b>A</b> từ 85%, <b>B</b> từ 70%, <b>C</b> từ 50%, dưới 50% là <b>D</b>. Hạng trong lúc chơi hiện sau 10 phím đầu.
         </li>
       </ul>
     </details>
+  );
+}
+
+/** The seasonal stages: the unlocked ones can be picked, the locked ones say what opens them. */
+function StagePicker({ history, chosen, onPick, all, songs }) {
+  const stages = stageProgress(history, all, songs);
+  return (
+    <fieldset className="nh-stages">
+      <legend>Sân khấu</legend>
+      {all && <p className="nh-stages-note">Admin: mọi sân khấu mở sẵn để thử.</p>}
+      <div className="nh-stage-list">
+        {stages.map((s) => (
+          <label key={s.id} className={'nh-stage-chip theme-' + s.id + (s.unlocked ? '' : ' is-locked')}>
+            <input type="radio" name="nh-stage" value={s.id} checked={chosen === s.id} disabled={!s.unlocked} onChange={() => onPick(s.id)} />
+            <span className="nh-stage-swatch" aria-hidden="true" />
+            <span className="nh-stage-text">
+              <b>
+                <span>{s.name}</span>
+              </b>
+              {!s.unlocked && (
+                <small>
+                  <Icon name="lock" size={12} /> {s.goal} ({s.have}/{s.count})
+                </small>
+              )}
+            </span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
   );
 }
 
@@ -90,7 +134,7 @@ function Cover({ song, className = 'nh-cover' }) {
   }, [song.id, song.bundled, song.cover]);
   return (
     <span className={className} aria-hidden="true">
-      {url ? <img alt="" loading="lazy" src={url} /> : <Icon name="music" size={22} />}
+      <img alt="" loading="lazy" className={url ? '' : 'is-thom'} src={url || thomPhotos(song.id).main} />
     </span>
   );
 }
@@ -109,7 +153,16 @@ export default function NoteHighwayGame({ onHome, saveRecord, onEvent, onResultR
     [busy, setBusy] = useState(null), // { title, progress }
     [error, setError] = useState(null), // { text, retry } shown above the page content
     [settings, setSettings] = useState(readSettings),
+    // Admin (signed in on this tab) and the dev build can try every stage without unlocking it.
+    [allStages, setAllStages] = useState(import.meta.env.DEV),
     [refreshKey, retry] = useState(0);
+  useEffect(() => {
+    let live = true;
+    if (!import.meta.env.DEV && validSession()) verifyAdmin().then((ok) => live && setAllStages(ok));
+    return () => {
+      live = false;
+    };
+  }, []);
   // Leaving the game leaves fullscreen too (same as UNO).
   useEffect(() => leaveFullscreen, []);
   const sheet = useRef(null);
@@ -159,6 +212,18 @@ export default function NoteHighwayGame({ onHome, saveRecord, onEvent, onResultR
     el.scrollIntoView({ block: 'start', behavior: 'instant' });
     el.focus({ preventScroll: true });
   }, [view, result]);
+  // R on the result plays the song again (the "Chơi lại" button says so).
+  useEffect(() => {
+    if (view !== 'result') return;
+    const onKey = (e) => {
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.key.toLowerCase() !== 'r') return;
+      if (e.target.closest?.('input, textarea')) return;
+      e.preventDefault();
+      document.querySelector('.nh-result .nh-replay')?.click();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [view]);
   // "Chọn bài khác" (result, pause, rotate screen) goes back to the song list.
   const toList = () => {
     setGame(null);
@@ -166,6 +231,7 @@ export default function NoteHighwayGame({ onHome, saveRecord, onEvent, onResultR
     setPicked(null);
   };
 
+  const playable = songs.filter((s) => s.nh).length || Infinity; // caps the stage goals
   const rows = useMemo(() => {
     const q = fold(query).trim();
     // A → Z by title (Vietnamese order, case and accents aside), then by artist.
@@ -187,7 +253,7 @@ export default function NoteHighwayGame({ onHome, saveRecord, onEvent, onResultR
     } catch (e) {
       if (seq === ticket.current) {
         setPicked(null);
-        setError(trouble(e, 'Chưa mở được bản đồ nốt của bài ' + song.title + '. Thử lại nha!', () => open(song)));
+        setError(trouble(e, 'Chưa mở được bài ' + song.title + '. Thử lại nha!', () => open(song)));
       }
     }
   }
@@ -222,11 +288,19 @@ export default function NoteHighwayGame({ onHome, saveRecord, onEvent, onResultR
     }
   }
 
+  /** Stop waiting for a song's music: the sheet comes back as it was. */
+  function cancelLoad() {
+    ticket.current++;
+    setBusy(null);
+    leaveFullscreen();
+  }
+
   function finish(r) {
     const { song, chartId, version } = game,
       prev = bestRecord(history, song.id, chartId);
     const entry = { ...r, rules: RULES, id: song.id, title: song.title, chartId, version, chartRevision: game.chart.revision, date: Date.now() };
-    setHistory(saveHistory(entry));
+    const after = saveHistory(entry);
+    setHistory(after);
     saveRecord?.('note-highway-' + song.id + '-' + chartId, { kind: 'score', value: r.score, label: r.score + ' ' + dep });
     onEvent?.({
       type: 'note_highway_finish',
@@ -250,10 +324,11 @@ export default function NoteHighwayGame({ onHome, saveRecord, onEvent, onResultR
         details: entry,
       },
     });
-    const newBest = r.score > 0 && (!prev || r.score > prev.score);
-    gameEffect(r.rank === 'D' ? { type: 'lose', selector: '.nh-result' } : { type: 'win' });
-    if (newBest && r.rank !== 'D') setTimeout(() => playSound?.('record'), 700);
-    setResult({ ...entry, song, newBest, prevBest: prev });
+    // A D is still a whole song sung with Thơm: no lose effect, and a record only counts from C up.
+    const newBest = r.score > 0 && r.rank !== 'D' && (!prev || r.score > prev.score);
+    if (r.rank !== 'D') gameEffect({ type: 'win' });
+    if (newBest) setTimeout(() => playSound?.('record'), 700);
+    setResult({ ...entry, song, newBest, prevBest: prev, unlocked: newlyUnlocked(history, after, playable), closer: allStages ? [] : stepsCloser(history, after, playable) });
     setGame(null);
   }
 
@@ -272,16 +347,32 @@ export default function NoteHighwayGame({ onHome, saveRecord, onEvent, onResultR
         onHome={onHome}
         onReplay={() => setGame({ ...game, key: Date.now() })}
         landscape={landscape}
+        theme={stageFor(history, settings.stage, allStages, playable)}
       />
     );
 
-  const best = picked?.song ? bestRecord(history, picked.song.id, picked.chartId) : null;
+  // A failure is shown where the player acted: the top of the list, under Play, or above the result's buttons.
+  const errorBox = error && (
+    <section className="nh-error" role="alert">
+      <p>
+        <span>{error.text}</span>
+      </p>
+      {error.retry && <button onClick={error.retry}>Thử lại</button>}
+    </section>
+  );
+  const stageName = (id) => STAGES.find((x) => x.id === id).name;
+  const best = picked?.song ? bestRecord(history, picked.song.id, picked.chartId) : null,
+    stage = stageFor(history, settings.stage, allStages, playable),
+    upright = typeof matchMedia === 'function' && matchMedia(PORTRAIT_TOUCH).matches;
   return (
     <main className={'nh-library' + (view === 'list' ? '' : ' is-open')}>
       <header className="nh-library-head">
-        <button className="back-link" onClick={onHome}>
-          Trang chủ
-        </button>
+        {/* Inside a song the frame's own back link leads to the list; the app bar still has Trang chủ. */}
+        {view === 'list' && (
+          <button className="back-link" onClick={onHome}>
+            Trang chủ
+          </button>
+        )}
         <h1>Đêm Diễn Của Thơm</h1>
         {view === 'list' && (
           <>
@@ -292,26 +383,23 @@ export default function NoteHighwayGame({ onHome, saveRecord, onEvent, onResultR
           </>
         )}
       </header>
-      {error && (
-        <section className="nh-error" role="alert">
-          <p>
-            <span>{error.text}</span>
-          </p>
-          {error.retry && <button onClick={error.retry}>Thử lại</button>}
-        </section>
-      )}
+      {view === 'list' && errorBox}
 
       {result ? (
-        <section className={'nh-result rank-' + result.rank} aria-labelledby="nh-result-title" ref={sheet} tabIndex={-1}>
+        <section className={'nh-result rank-' + result.rank} aria-labelledby="nh-result-title nh-result-song" aria-describedby="nh-result-rank nh-result-acc" ref={sheet} tabIndex={-1}>
           <div className="nh-result-hero">
             <figure className="nh-thom-note">
-              <img alt={'Chú Thơm, ' + REACTION[result.rank]} src={thomPhotos(result.song.id).main} />
-              <figcaption>{REACTION[result.rank]}</figcaption>
+              <img alt={'Chú Thơm, ' + reactionFor(result)} src={thomPhotos(result.song.id).main} />
+              <figcaption>{reactionFor(result)}</figcaption>
             </figure>
             <div className="nh-result-head">
-              <p className="nh-result-kicker">{KICKER[result.rank]}</p>
-              <h2 id="nh-result-title">{result.song.title}</h2>
-              <p className="nh-result-rank">
+              <h2 id="nh-result-title" className="nh-result-kicker">
+                {KICKER[result.rank]}
+              </h2>
+              <p id="nh-result-song" className="nh-result-song" title={result.song.title}>
+                {result.song.title}
+              </p>
+              <p id="nh-result-rank" className="nh-result-rank">
                 Hạng <b>{result.rank}</b>
               </p>
               {(() => {
@@ -335,13 +423,34 @@ export default function NoteHighwayGame({ onHome, saveRecord, onEvent, onResultR
             </div>
             <div>
               <dt>Chính xác</dt>
-              <dd>{pct(result.accuracy)}</dd>
+              <dd id="nh-result-acc">{pct(result.accuracy)}</dd>
             </div>
             <div>
               <dt>Combo cao nhất</dt>
               <dd>{result.maxCombo}</dd>
             </div>
           </dl>
+          {result.heartsMax > 0 && (
+            <p className="nh-fanchant">
+              <span aria-hidden="true">♥</span> Hô tên chú Thơm: trúng <b>{result.hearts}</b>/{result.heartsMax} tim
+              {result.hearts > 0 && <> · thưởng {bonus(result.hearts * HEART_BONUS, dep)}</>}
+            </p>
+          )}
+          {result.fevers > 0 && (
+            <p className="nh-fever-note">
+              <b>Fever ×2</b>: {result.fevers} lần · thưởng {bonus(result.fever, dep)}
+            </p>
+          )}
+          {result.unlocked?.length > 0 && (
+            <p className="nh-unlocked" role="status">
+              Mở khóa sân khấu mới: <mark>{result.unlocked.map((s) => s.name).join(', ')}</mark>. Chọn ở trang bài hát nha!
+            </p>
+          )}
+          {result.closer?.map((s) => (
+            <p key={s.id} className="nh-closer">
+              Sắp mở <b>{s.name}</b>: {s.goal.charAt(0).toLowerCase() + s.goal.slice(1)} · đã có <b>{s.have}/{s.count}</b>
+            </p>
+          ))}
           <p className="nh-judgements">
             {GRADE_KEYS.map((k) => (
               <span key={k} className={'grade-' + k}>
@@ -354,10 +463,12 @@ export default function NoteHighwayGame({ onHome, saveRecord, onEvent, onResultR
               {label('personalRecord', terminology)}: {result.prevBest.score} {dep} · Hạng {result.prevBest.rank}
             </p>
           )}
+          {errorBox}
           <div className="nh-actions">
-            <button className="nh-primary" onClick={() => play({ ...picked, song: result.song })}>
-              Chơi lại
+            <button className="nh-primary nh-replay" aria-keyshortcuts="R" onClick={() => play({ ...picked, song: result.song })}>
+              Chơi lại{stage !== 'concert' && <span className="nh-play-stage"> · {stageName(stage)}</span>}
             </button>
+            <button onClick={() => setResult(null)}>Đổi sân khấu</button>
             <button onClick={toList}>Chọn bài khác</button>
             {result.score > 0 && (
               <button onClick={() => onResultReady?.()}>
@@ -375,14 +486,16 @@ export default function NoteHighwayGame({ onHome, saveRecord, onEvent, onResultR
           <div className="nh-detail-head">
             <Cover song={picked.song} className="nh-detail-cover" />
             <div>
-              <h2>{picked.song.title}</h2>
+              <h2 title={picked.song.title}>{picked.song.title}</h2>
               <p>{picked.song.artist}</p>
             </div>
           </div>
           {picked.loading ? (
-            <p className="nh-muted">Đang chuẩn bị bản đồ nốt…</p>
+            <p className="nh-muted">Đang chuẩn bị bài…</p>
           ) : (
-            <>
+            <div className="nh-detail-cols">
+              {/* On a phone held sideways: what to press on the left, the stage and the extras on the right. */}
+              <div className="nh-detail-main">
               <dl className="nh-facts">
                 <div>
                   <dt>Thời lượng</dt>
@@ -393,15 +506,28 @@ export default function NoteHighwayGame({ onHome, saveRecord, onEvent, onResultR
                   <dd>{best ? 'Hạng ' + best.rank + ' · ' + pct(best.accuracy) : 'Chưa chơi'}</dd>
                 </div>
               </dl>
-              <p className="nh-hint">Phím lao tới đâu, chim cá chạm theo nhịp tới đó nha! Gặp phím dài thì giữ chặt tay tới hết phím nhé. Chơi trên máy tính thì dùng D F J K, bấm Esc để tạm dừng.</p>
               <button className="nh-primary nh-play" disabled={Boolean(busy)} onClick={() => play()}>
                 <Icon name="play" size={18} /> Chơi
+                {stage !== 'concert' && <span className="nh-play-stage"> · {stageName(stage)}</span>}
               </button>
-              <ScoringHelp />
+              {errorBox}
+              <p className="nh-hint">
+                {FINE
+                  ? 'Phím lao tới đâu, chim cá bấm D F J K theo nhịp tới đó nha! Gặp phím dài thì giữ phím tới hết. Bấm Esc để tạm dừng.'
+                  : 'Phím lao tới đâu, chim cá chạm theo nhịp tới đó nha! Gặp phím dài thì giữ chặt tay tới hết phím nhé.'}
+              </p>
+              {landscape && upright && (
+                <p className="nh-hint nh-rotate-tip">Đêm Diễn chơi màn hình ngang. Nếu máy đang khóa xoay, chim cá mở bảng cài đặt nhanh tắt khóa xoay trước nha!</p>
+              )}
+              </div>
+              <div className="nh-detail-side">
+              <StagePicker history={history} all={allStages} songs={playable} chosen={stage} onPick={(id) => setSettings((s) => ({ ...s, stage: id }))} />
+              <ScoringHelp dep={dep} />
               <label className="nh-toggle">
                 <input type="checkbox" checked={settings.low} onChange={(e) => setSettings((s) => ({ ...s, low: e.target.checked }))} /> Đồ họa nhẹ (máy yếu)
               </label>
-            </>
+              </div>
+            </div>
           )}
         </section>
       ) : (
@@ -421,11 +547,11 @@ export default function NoteHighwayGame({ onHome, saveRecord, onEvent, onResultR
                   <button className="nh-song" data-song={s.id} disabled={!s.nh} onClick={() => open(s)}>
                     <Cover song={s} />
                     <span className="nh-song-text">
-                      <strong>{s.title}</strong>
+                      <strong title={s.title}>{s.title}</strong>
                       <small>{s.artist}</small>
                     </span>
                     <span className="nh-song-meta">
-                      {s.nh ? (b ? <b className={'rank-' + b.rank}>{b.rank}</b> : <small>{clock(s.durationMs)}</small>) : <small>Chưa có bản đồ</small>}
+                      {s.nh ? (b ? <b className={'rank-' + b.rank}>{b.rank}</b> : <small>{clock(s.durationMs)}</small>) : <small>Sắp lên sân khấu</small>}
                     </span>
                   </button>
                 </li>
@@ -435,7 +561,7 @@ export default function NoteHighwayGame({ onHome, saveRecord, onEvent, onResultR
           )}
           {loading && <p className="nh-muted">Đang mở thư viện nhạc…</p>}
           {!loading && songs.length > 0 && !songs.some((s) => s.nh) && (
-            <p className="nh-muted">Chưa có bài nào lên sân khấu. Chim cá chờ Admin phát hành bản đồ nha!</p>
+            <p className="nh-muted">Chưa có bài nào lên sân khấu. Chim cá chờ chút nha!</p>
           )}
           {!loading && !error && !songs.length && (
             <section className="nh-empty">
@@ -457,6 +583,9 @@ export default function NoteHighwayGame({ onHome, saveRecord, onEvent, onResultR
           <span className="nh-spinner" aria-hidden="true" />
           <p>Đang tải nhạc: {busy.title}</p>
           {busy.progress > 0 && busy.progress < 1 && <small>{Math.round(busy.progress * 100)}%</small>}
+          <button className="nh-loading-cancel" onClick={cancelLoad}>
+            Hủy
+          </button>
         </div>
       )}
     </main>
