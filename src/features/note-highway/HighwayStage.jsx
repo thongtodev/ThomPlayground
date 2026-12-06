@@ -18,6 +18,8 @@ const RESUME_PREROLL_MS = COUNT_MS;
 const COUNT_WORDS = ['3', '2', '1', 'Chú Thơm ơi!'];
 // Judgements in the players' language (the result note uses the same words).
 export const LABEL = { Perfect: 'Tuyệt!', Good: 'Tốt', Bad: 'Hơi lệch', Miss: 'Trượt', Wrong: 'Nhầm phím' };
+/** Keys whose points Fever doubles. */
+const FEVER_GRADES = new Set(['Perfect', 'Good', 'Bad']);
 // The live rank waits for a few keys: one early Miss must not read as a D.
 const RANK_AFTER = 10;
 /** Keys or fingers: a mouse or trackpad means a keyboard is at hand. */
@@ -25,6 +27,36 @@ const FINE = typeof matchMedia === 'function' && matchMedia('(pointer: fine)').m
 // The bow at the end of a song, before the result (held still with reduced motion).
 const BOW_MS = 1500;
 const KEY_LETTERS = ['D', 'F', 'J', 'K'];
+const GHOST_KEY = 'thom-note-highway-ghost-v1';
+const GHOST_STEP = 2000;
+/** The best run of this chart on this device: { score, line: score at the end of each 2 s }. */
+function loadGhost(key) {
+  try {
+    const g = JSON.parse(localStorage.getItem(GHOST_KEY) || '{}')[key];
+    return g && Array.isArray(g.line) ? g : null;
+  } catch {
+    return null;
+  }
+}
+function saveGhost(key, ghost) {
+  try {
+    const all = JSON.parse(localStorage.getItem(GHOST_KEY) || '{}');
+    all[key] = ghost;
+    localStorage.setItem(GHOST_KEY, JSON.stringify(all));
+  } catch {}
+}
+/** A small drawn arrow: up (ahead of the best run) or down (behind it). */
+const Arrow = ({ up }) => (
+  <svg viewBox="0 0 10 10" width="0.8em" height="0.8em" aria-hidden="true">
+    <path d={up ? 'M5 1.5 9 8H1z' : 'M5 8.5 1 2h8z'} fill="currentColor" />
+  </svg>
+);
+/** A heart sticker: one "fan cứu combo" in hand. */
+const Heart = () => (
+  <svg viewBox="0 0 20 18" width="18" height="16" aria-hidden="true">
+    <path d="M10 17 2.2 9.6A4.8 4.8 0 0 1 10 3.3a4.8 4.8 0 0 1 7.8 6.3z" fill="#ff9ec7" stroke="#1a1030" strokeWidth="1.6" strokeLinejoin="round" />
+  </svg>
+);
 
 /** Focus goes into an open dialog, Tab stays inside it. */
 function useDialogFocus(open, box) {
@@ -125,7 +157,7 @@ export function RankGauge({ percent, ready = true }) {
  * automatically when frames get slow). landscape: a phone held upright cannot play (Admin setting
  * noteHighway.lockLandscape): the song waits, or pauses, behind a "turn your phone" screen.
  */
-export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBack, onHome, onReplay, autoplay = false, low: lowInitial = false, onLowChange, title, landscape = false, theme = 'concert' }) {
+export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBack, onHome, onReplay, autoplay = false, low: lowInitial = false, onLowChange, title, landscape = false, theme = 'concert', manualFever = false }) {
   const canvas = useRef(null),
     fxCanvas = useRef(null), // confetti, over Thơm's photos
     controls = useRef(null),
@@ -139,7 +171,7 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
     [part, setPart] = useState({ now: 0, was: null }), // part of the song: Thơm's side photos change with it
     [bowing, setBowing] = useState(false),
     [left, setLeft] = useState(0), // ms of the song left, shown in the pause card
-    [hud, setHud] = useState({ score: 0, combo: 0, pct: 0, percent: 0, judged: 0, countdown: '', judge: null, judgeKey: 0, love: 0, hop: 0, energy: 0, fever: false, say: '' });
+    [hud, setHud] = useState({ score: 0, combo: 0, pct: 0, percent: 0, judged: 0, countdown: '', judge: null, judgeKey: 0, love: 0, hop: 0, energy: 0, fever: false, ready: false, shields: 0, ghost: null, say: '' });
   const terminology = useTerminology(),
     dep = unit('dep', terminology),
     scoreLabel = dep[0].toLocaleUpperCase('vi-VN') + dep.slice(1);
@@ -175,7 +207,10 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
     const el = canvas.current,
       fx = fxCanvas.current,
       fxCtx = fx.getContext('2d'),
-      run = new NoteHighwayRun(chart),
+      run = new NoteHighwayRun(chart, { manualFever: manualFever && !autoplay }),
+      ghostKey = song.id + ':' + (chart.revision ?? chart.notes.length),
+      ghost = autoplay ? null : loadGhost(ghostKey),
+      line = [], // this run's score every GHOST_STEP ms (saved if it beats the best)
       reduced = matchMedia('(prefers-reduced-motion: reduce)').matches,
       // Keyboard players see D F J K under the lanes; touch screens do not.
       R = createRenderer(el, chart, { reduced, theme, keys: matchMedia('(pointer: fine)').matches ? KEY_LETTERS : null }),
@@ -218,6 +253,9 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
       // What a screen reader hears while playing: combo milestones, a lost combo, Fever, a new rank.
       say = '',
       wasFever = false,
+      wasReady = false,
+      lastSaves = 0,
+      lastShields = 0,
       saidRank = null;
     run.onJudge = (note, grade, t, kind) => {
       const wall = performance.now();
@@ -249,6 +287,7 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
       stopSource();
       run.advance(Infinity);
       const result = { ...run.result(), completed: true };
+      if (!autoplay && result.score > (ghost?.score ?? -1)) saveGhost(ghostKey, { score: result.score, line });
       // The bow: for a moment the crowd cheers and the wall shows the rank, then the result note.
       // (Reduced motion: the same moment, held still: no confetti, no waving.)
       const from = performance.now(),
@@ -374,6 +413,13 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
       const feverNow = run.feverAt();
       if (feverNow && !wasFever) say = 'Fever: điểm nhân đôi';
       wasFever = feverNow;
+      if (run.manualFever && run.ready && !wasReady) say = FINE ? 'Fever sẵn sàng: bấm Space' : 'Fever sẵn sàng: chạm vào thanh Fever';
+      wasReady = run.manualFever && run.ready;
+      if (run.shields > lastShields) say = 'Có fan cứu combo';
+      lastShields = run.shields;
+      if (run.saves > lastSaves) say = 'Fan cứu combo!';
+      lastSaves = run.saves;
+      if (t >= 0) line[Math.floor(t / GHOST_STEP)] = run.total;
       if (run.judged >= RANK_AFTER) {
         const rank = rankFor(run.livePercent);
         if (rank !== saidRank) {
@@ -399,11 +445,26 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
           hop,
           energy: run.energy,
           fever: feverNow,
+          ready: run.manualFever && run.ready,
+          shields: run.shields,
+          ghost: ghostAt(t),
           say,
         });
       }
       if (clock() >= chart.durationMs + 350) return finish();
       raf = requestAnimationFrame(frame);
+    }
+    /** Ahead of (+) or behind (−) the best run at the same moment of the song, or null. */
+    function ghostAt(t) {
+      if (!ghost || t < GHOST_STEP) return null;
+      const i = t / GHOST_STEP,
+        k = Math.floor(i),
+        last = ghost.line.length ? ghost.line[ghost.line.length - 1] : ghost.score,
+        at = (j) => (j < 0 ? 0 : ghost.line[j] ?? (j >= ghost.line.length ? last : null)),
+        a = at(k - 1),
+        b = at(k);
+      if (a == null || b == null) return null;
+      return run.total - Math.round(a + (b - a) * (i - k));
     }
     function paint(frozen, wall = performance.now()) {
       const t = frozen ? position - correction : now();
@@ -471,6 +532,11 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
     };
     const pointerUp = (e) => up('p' + e.pointerId);
     const keyboard = (e) => {
+      if (e.code === 'Space' && run.manualFever) {
+        e.preventDefault();
+        if (e.type === 'keydown' && !e.repeat) ignite();
+        return;
+      }
       const lane = KEYS.indexOf(e.code);
       if (lane < 0) return;
       e.preventDefault();
@@ -489,6 +555,12 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
         play(true);
       }
     };
+    function ignite() {
+      if (!active) return;
+      const t = now();
+      run.advance(t);
+      run.ignite(t);
+    }
     const visibility = () => document.hidden && halt();
     const interruption = () => ctx.state !== 'running' && halt();
     const resize = new ResizeObserver(() => {
@@ -512,6 +584,7 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
     });
     resize.observe(el);
     controls.current = {
+      ignite,
       play,
       halt,
       // First start, once the phone is turned sideways (a later turn leaves the pause menu to the player).
@@ -521,7 +594,7 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
         if (!active) paint(true);
       },
     };
-    if (import.meta.env.DEV) window.__noteHighway = { run, chart, now, active: () => active, autoplay };
+    if (import.meta.env.DEV) window.__noteHighway = { run, chart, now, active: () => active, autoplay, ignite, ghostKey };
     el.addEventListener('pointerdown', pointerDown);
     el.addEventListener('pointermove', pointerMove);
     for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(ev, pointerUp);
@@ -555,7 +628,7 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
       ctx.removeEventListener('statechange', interruption);
       if (import.meta.env.DEV && window.__noteHighway?.run === run) delete window.__noteHighway;
     };
-  }, [chart, ctx, buffer, autoplay]);
+  }, [chart, ctx, buffer, autoplay, manualFever]);
 
   useEffect(() => {
     controls.current?.setLow(low);
@@ -569,7 +642,7 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
   };
 
   return (
-    <section className={'nh-stage' + (low ? ' nh-low' : '')} aria-label={'Đang chơi ' + song.title} style={judgeTop == null ? undefined : { '--nh-judge-top': judgeTop + 'px' }}>
+    <section className={'nh-stage' + (low ? ' nh-low' : '') + (hud.fever ? ' is-fever' : '')} aria-label={'Đang chơi ' + song.title} style={judgeTop == null ? undefined : { '--nh-judge-top': judgeTop + 'px' }}>
       <canvas ref={canvas} aria-label={FINE ? 'Bốn làn nốt. Bấm D F J K khi nốt chạm thanh phím.' : 'Bốn làn nốt. Chạm vào làn khi nốt chạm thanh phím.'} />
       {sides.map((box, i) => (
         <div key={i} className={'nh-side nh-side-' + i} style={box} aria-hidden="true">
@@ -605,6 +678,12 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
           <small>
             {scoreLabel}
             {hud.fever && <em className="nh-x2"> ×2</em>}
+            {hud.ghost != null && (
+              <span className={'nh-ghost ' + (hud.ghost >= 0 ? 'is-up' : 'is-down')} title="So với kỷ lục của bạn" aria-hidden="true">
+                <Arrow up={hud.ghost >= 0} />
+                {Math.abs(hud.ghost).toLocaleString('vi-VN')}
+              </span>
+            )}
           </small>
           <b>{hud.score.toLocaleString('vi-VN')}</b>
           <RankGauge percent={hud.percent} ready={hud.judged >= RANK_AFTER} />
@@ -625,17 +704,49 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
           </button>
         </div>
         {/* Fever: fills with good keys, drains with misses; full, every key counts twice for a while. */}
-        <div className={'nh-fever' + (hud.fever ? ' is-on' : '')} aria-hidden="true">
-          <b>Fever</b>
-          <span className="nh-fever-track">
-            <span className="nh-fever-fill" style={{ width: Math.round(hud.energy * 100) + '%' }} />
-          </span>
-        </div>
+        {(() => {
+          const cls = 'nh-fever' + (hud.fever ? ' is-on' : hud.ready ? ' is-ready' : hud.energy >= 0.8 ? ' is-near' : ''),
+            inner = (
+              <>
+                <b>{hud.fever ? 'Fever ×2' : hud.ready ? (FINE ? 'Space: Fever!' : 'Chạm: Fever!') : 'Fever'}</b>
+                <span className="nh-fever-track">
+                  <span className="nh-fever-fill" style={{ width: Math.round(hud.energy * 100) + '%' }} />
+                </span>
+              </>
+            );
+          // Manual Fever: the full bar is the button that starts it (keyboard: Space).
+          return manualFever && !autoplay ? (
+            <button
+              className={cls + ' nh-fever-button'}
+              disabled={!hud.ready}
+              aria-label={hud.ready ? 'Vào Fever' : 'Thanh Fever'}
+              onClick={(e) => {
+                e.currentTarget.blur();
+                controls.current?.ignite();
+              }}
+            >
+              {inner}
+            </button>
+          ) : (
+            <div className={cls} aria-hidden="true">
+              {inner}
+            </div>
+          );
+        })()}
+        {hud.shields > 0 && (
+          <div className="nh-shields" role="img" aria-label={'Fan cứu combo: ' + hud.shields}>
+            {Array.from({ length: hud.shields }, (_, i) => (
+              <Heart key={i} />
+            ))}
+            <b>Fan cứu</b>
+          </div>
+        )}
         </div>
       </header>
       {hud.judge && (
         <div key={hud.judgeKey} className={'nh-judge grade-' + hud.judge} aria-hidden="true">
           {LABEL[hud.judge]}
+          {hud.fever && FEVER_GRADES.has(hud.judge) && <em className="nh-judge-x2"> ×2</em>}
         </div>
       )}
       {/* The countdown is on the LED wall; screen readers hear it here. */}

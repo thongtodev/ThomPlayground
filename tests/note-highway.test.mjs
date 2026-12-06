@@ -174,6 +174,55 @@ test('fever: 25 Perfect fill the bar, the next 8 s count twice; Miss and Wrong d
   assert.equal(slow.energy, 0.1);
 });
 
+test('manual fever: a full bar waits for the player; a miss meanwhile drains it', () => {
+  const notes = Array.from({ length: 60 }, (_, i) => tap(i + 1, i % 4, 1000 + i * 200));
+  const run = new NoteHighwayRun({ hitWindowMs: 150, notes }, { manualFever: true });
+  run.hearts.clear();
+  for (const n of notes.slice(0, 25)) run.press(n.lane, n.atMs);
+  assert.equal(run.feverAt(), false); // full, but not started
+  assert.equal(run.ready, true);
+  assert.equal(run.energy, 1);
+  for (const n of notes.slice(25, 28)) run.press(n.lane, n.atMs); // still full, still waiting
+  assert.equal(run.ready, true);
+  assert.equal(run.ignite(notes[28].atMs - 50), true);
+  assert.equal(run.feverAt(), true);
+  assert.equal(run.fevers, 1);
+  assert.equal(run.ignite(), false); // not twice
+  run.press(notes[28].lane, notes[28].atMs);
+  assert.equal(run.feverBonus, 100);
+  // A miss while waiting: the bar drops below full and the call is off.
+  const wait = new NoteHighwayRun({ hitWindowMs: 150, notes }, { manualFever: true });
+  wait.hearts.clear();
+  for (const n of notes.slice(0, 25)) wait.press(n.lane, n.atMs);
+  wait.advance(notes[25].atMs + 200);
+  assert.equal(wait.ready, false);
+  assert.equal(wait.ignite(), false);
+});
+
+test('fan cứu combo: a whole fanchant earns a shield; the next Miss or Wrong keeps the combo but still counts', () => {
+  const notes = [];
+  let id = 1;
+  for (let t = 1000; t < 60000; t += t > 25000 && t < 35000 ? 400 : 900) notes.push(tap(id++, id % 4, t));
+  const hearts = [...fanchantOf(notes).keys()].map((k) => notes.find((n) => n.id === k)).sort((a, b) => a.atMs - b.atMs);
+  const run = new NoteHighwayRun({ hitWindowMs: 150, notes });
+  const lastHeart = hearts[2];
+  for (const n of notes) {
+    if (n.atMs > lastHeart.atMs) break;
+    run.press(n.lane, n.atMs);
+  }
+  assert.equal(run.shields, 1);
+  const combo = run.combo;
+  run.stray(lastHeart.atMs + 100); // a Wrong: the shield keeps the combo
+  assert.deepEqual([run.shields, run.saves, run.combo], [0, 1, combo]);
+  assert.equal(run.counts.Wrong, 1);
+  const next = notes.find((n) => n.atMs > lastHeart.atMs);
+  run.advance(next.atMs + 300); // a Miss with no shield left: the combo breaks
+  assert.equal(run.combo, 0);
+  const r = run.result();
+  assert.equal(r.saves, 1);
+  assert.equal(r.fullCombo, false);
+});
+
 test('fanchant: three single taps in a row in the busiest part become hearts; each hit adds 100 to the score, not the accuracy', () => {
   const notes = [];
   let id = 1;

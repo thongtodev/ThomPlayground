@@ -62,6 +62,10 @@ const CHEER_MS = 1800;
 // its own layer (fx) above Thơm's photos, and falls beside the road, never over the notes.
 const CONFETTI = ['#ffe45c', '#ff9ec7', '#8fd0ff', '#a6ec8a', '#cdb0ff'];
 const CONFETTI_MS = 2000;
+// Fever: the stage turns pink (the highlighter pink of the Fever bar), with yellow.
+const FEVER_PINK = '#ff9ec7';
+const FEVER_LAMPS = [FEVER_PINK, '#ffe45c'];
+const mixRgb = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
 // The crowd's countdown on the wall (before the song and after a pause): [left band, right band].
 const COUNT = [
   ['Hô cùng nào!', '3…'],
@@ -154,6 +158,9 @@ export function createRenderer(canvas, chart, { reduced = false, keys = null, th
     curtain = null, // { rank, at: wall ms } once the song is over: the stage takes its bow
     shout = null, // { text, at: wall ms } while the crowd shouts the fanchant
     lastFevers = 0,
+    lastSaves = 0,
+    fever = 0, // 0..1: how far the stage has turned pink for Fever (eased in and out)
+    lastWall = 0,
     seenChant = null,
     count = null, // { text, age } during the countdown
     deco = null, // the stage's decorations, drawn over the LED wall (string lights, garlands, peach branches)
@@ -625,8 +632,9 @@ export function createRenderer(canvas, chart, { reduced = false, keys = null, th
         len = L.h * 1.1,
         spread = 0.07;
       const grad = g.createLinearGradient(ox, 0, ox + Math.sin(ang) * len, Math.cos(ang) * len);
-      grad.addColorStop(0, `rgba(255,236,190,${0.1 + pulse * 0.08})`);
-      grad.addColorStop(1, 'rgba(255,236,190,0)');
+      const [sr, sg, sb] = mixRgb([255, 236, 190], [255, 140, 196], fever);
+      grad.addColorStop(0, `rgba(${sr},${sg},${sb},${0.1 + fever * 0.08 + pulse * 0.08})`);
+      grad.addColorStop(1, `rgba(${sr},${sg},${sb},0)`);
       g.fillStyle = grad;
       g.beginPath();
       g.moveTo(ox, 0);
@@ -698,7 +706,7 @@ export function createRenderer(canvas, chart, { reduced = false, keys = null, th
           lamp = Math.min(0.9, sweep + onRing * 0.75 + pulse * 0.08),
           x = m.x + c * cell,
           a = behindRoad(x, x + cell, m.y + (r + 1) * cell) ? lamp * 0.18 : lamp;
-        g.fillStyle = rgba(STICKS[(c + r) % 2 ? 1 : 0], a);
+        g.fillStyle = rgba(fever > 0.5 ? FEVER_LAMPS[(c + r) % 2] : STICKS[(c + r) % 2 ? 1 : 0], a);
         g.fillRect(m.x + c * cell + cell * 0.18, m.y + r * cell + cell * 0.18, cell * 0.64, cell * 0.64);
       }
     // Equaliser along the bottom of the wall.
@@ -726,11 +734,12 @@ export function createRenderer(canvas, chart, { reduced = false, keys = null, th
       shouting = !bowing && !count && shout && wall - shout.at < CHEER_MS,
       call = bowing ? null : count || (shouting ? { text: shout.text, age: (wall - shout.at) / CHEER_MS } : cheer && wall - cheer.at < CHEER_MS ? { text: cheer.text, age: (wall - cheer.at) / CHEER_MS } : null),
       cheering = bowing || Boolean(call),
-      accent = shouting ? '#ff9ec7' : '#ffe45c';
-    if (cheering || lastCombo >= 2) {
+      accent = shouting ? '#ff9ec7' : '#ffe45c',
+      feverNow = fever > 0.5 && !bowing;
+    if (cheering || lastCombo >= 2 || feverNow) {
       const age = bowing ? Math.min(0.2, (wall - curtain.at) / CHEER_MS) : call ? call.age : 1,
         fade = bowing ? Math.min(1, age * 8) : call ? Math.min(1, age * 8, Math.max(0.85, (1 - age) * 5)) : 0.85, // the resting combo stays readable
-        text = bowing ? ['Hạng', curtain.rank] : call ? call.text : ['Combo', String(lastCombo)],
+        text = bowing ? ['Hạng', curtain.rank] : call ? call.text : feverNow ? ['Fever ×2', String(lastCombo)] : ['Combo', String(lastCombo)],
         cssW = canvas.clientWidth || L.w,
         hudRight = (60 + Math.min(200, Math.max(110, 0.26 * cssW))) * (L.w / cssW),
         y = m.y + m.h * 0.45,
@@ -762,7 +771,7 @@ export function createRenderer(canvas, chart, { reduced = false, keys = null, th
         g.lineWidth = Math.max(2, size * 0.1);
         g.strokeStyle = 'rgba(14,10,34,0.9)';
         g.strokeText(text, 0, 0);
-        g.fillStyle = k && cheering ? accent : '#fafaf6';
+        g.fillStyle = k && cheering ? accent : !k && feverNow && !call ? FEVER_PINK : '#fafaf6';
         g.fillText(text, 0, 0);
         g.restore();
       });
@@ -776,7 +785,7 @@ export function createRenderer(canvas, chart, { reduced = false, keys = null, th
     for (const f of crowd) {
       const s = f.s,
         // Each fan waves at the song's tempo, a little out of step with the next one.
-        cheering = curtain && curtain.rank !== 'D',
+        cheering = (curtain && curtain.rank !== 'D') || (!curtain && fever > 0.5),
         wave = reduced ? 0 : Math.sin(t / (cheering ? 120 : 260) + f.ph) * (cheering ? 0.5 : 0.35) + pulse * 0.15,
         hx = f.px,
         hy = f.py;
@@ -796,7 +805,7 @@ export function createRenderer(canvas, chart, { reduced = false, keys = null, th
       g.moveTo(bx, by);
       g.lineTo(tx, ty);
       g.stroke();
-      g.fillStyle = STICKS[f.c];
+      g.fillStyle = fever > 0.5 && !curtain ? FEVER_LAMPS[f.c % 2] : STICKS[f.c];
       g.globalAlpha = 0.75 + pulse * 0.25;
       g.beginPath();
       g.arc(tx, ty, s * 0.17, 0, Math.PI * 2);
@@ -806,7 +815,7 @@ export function createRenderer(canvas, chart, { reduced = false, keys = null, th
   }
 
   /** Two confetti cannons in the top corners, shooting in and down over the sides of the stage. */
-  function launchConfetti(wall) {
+  function launchConfetti(wall, colors = CONFETTI) {
     if (reduced || low) return;
     for (let side = 0; side < 2; side++)
       for (let i = 0; i < 34; i++) {
@@ -818,7 +827,7 @@ export function createRenderer(canvas, chart, { reduced = false, keys = null, th
           vx: dir * L.w * (0.18 + 0.42 * k),
           vy: L.h * (0.05 + 0.25 * ((i * 0.73) % 1)),
           spin: (k - 0.5) * 18,
-          c: CONFETTI[i % CONFETTI.length],
+          c: colors[i % colors.length],
           at: wall + (i % 6) * 18,
         });
       }
@@ -871,6 +880,13 @@ export function createRenderer(canvas, chart, { reduced = false, keys = null, th
     g.lineTo(d.x, d.y);
     g.closePath();
     g.fill();
+    if (fever > 0) {
+      const wash = g.createLinearGradient(0, d.y, 0, a.y);
+      wash.addColorStop(0, `rgba(255,140,196,${0.2 * fever})`);
+      wash.addColorStop(1, 'rgba(255,140,196,0)');
+      g.fillStyle = wash;
+      g.fill();
+    }
     // Pressed lanes light up along their length.
     for (const lane of pressed) {
       const p0 = project(L, lane - 0.5, 0.9),
@@ -897,7 +913,7 @@ export function createRenderer(canvas, chart, { reduced = false, keys = null, th
       if (low && i % 2) continue;
       const l = project(L, -0.5, z),
         r = project(L, 3.5, z);
-      g.fillStyle = i % 4 === 0 ? C.beatBarMain : C.beatBar;
+      g.fillStyle = fever > 0.5 ? (i % 4 === 0 ? 'rgba(255,158,199,0.42)' : 'rgba(255,158,199,0.2)') : i % 4 === 0 ? C.beatBarMain : C.beatBar;
       g.fillRect(l.x, l.y - 0.5, r.x - l.x, Math.max(1, l.p * 2));
     }
     // Lane dividers and neon edges, straight lines to the vanishing point.
@@ -906,7 +922,7 @@ export function createRenderer(canvas, chart, { reduced = false, keys = null, th
         top = project(L, x, 1),
         bot = project(L, x, NEAR);
       const edge = k === 0 || k === 4;
-      g.strokeStyle = edge ? rgba(LANE_COLORS[k === 0 ? 0 : 3], 0.9) : C.divider;
+      g.strokeStyle = edge ? rgba(LANE_COLORS[k === 0 ? 0 : 3], 0.9) : fever > 0.5 ? 'rgba(255,158,199,0.34)' : C.divider;
       g.lineWidth = edge ? Math.max(2, L.w / 380) : Math.max(1, L.w / 900);
       g.beginPath();
       g.moveTo(top.x, top.y);
@@ -1180,8 +1196,19 @@ export function createRenderer(canvas, chart, { reduced = false, keys = null, th
       lastCombo = combo;
       // Fever starts: the wall calls it.
       const fevers = state.run?.fevers ?? 0;
-      if (fevers > lastFevers && !curtain) cheer = { text: ['Fever!', '×2'], at: wall };
+      if (fevers > lastFevers && !curtain) {
+        cheer = { text: ['Fever!', '×2'], at: wall };
+        launchConfetti(wall, FEVER_LAMPS);
+      }
       lastFevers = fevers;
+      // A shield kept the combo: the crowd says so.
+      const saves = state.run?.saves ?? 0;
+      if (saves > lastSaves && !curtain) cheer = { text: ['Fan cứu', 'combo!'], at: wall };
+      lastSaves = saves;
+      const on = Boolean(state.run?.feverAt?.()) && !curtain,
+        dt = Math.min(100, Math.max(0, wall - lastWall));
+      lastWall = wall;
+      fever = reduced ? (on ? 1 : 0) : on ? Math.min(1, fever + dt / 250) : Math.max(0, fever - dt / 600);
       // The countdown runs the COUNT_MS before goAt (the song's start, or where a pause left off).
       const left = (state.goAt ?? -Infinity) - t;
       if (left > 0 && left <= COUNT_MS && !curtain) {

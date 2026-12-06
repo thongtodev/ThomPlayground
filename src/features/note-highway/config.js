@@ -61,5 +61,7 @@ export const FEVER_FULL = 100;
 export const FEVER_GAIN = Object.freeze({ Perfect: 4, Good: 3, Bad: 1, checkpoint: 1 });
 export const FEVER_LOSS = 10;
 export const FEVER_MS = 8000;
+/** A whole fanchant (all its hearts hit) earns one "fan cứu combo": the next Miss or Wrong keeps the combo. */
+export const SHIELDS_MAX = 2;
 /** Fewest hit keys before the first Fever can start (FEVER_FULL / the best gain). */
 export const FEVER_MIN_HITS = Math.ceil(FEVER_FULL / FEVER_GAIN.Perfect);

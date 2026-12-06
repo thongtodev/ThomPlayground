@@ -14,16 +14,23 @@
 //  * Fanchant hearts (fanchant.js): each heart key hit adds HEART_BONUS to the score, on top of
 //    the accuracy score. Accuracy and rank stay on the keys alone.
 //  * Fever time (config.js FEVER_*): hits fill a bar, misses drain it; full, the next FEVER_MS
-//    count every key's points twice (the extra is a bonus, like the hearts).
+//    count every key's points twice (the extra is a bonus, like the hearts). With manualFever the
+//    full bar waits (ready) until the player calls it (ignite); a miss meanwhile drains it again.
+//  * Fan cứu combo: each whole fanchant earns a shield (up to SHIELDS_MAX); the next Miss or Wrong
+//    uses it and the combo stays. It is not a hit: the Miss still counts (no Full Combo, no points).
 import { PianoRun, GRADES, gradeFor, EARLY_MISS_MS, POINTS } from '../piano/engine.js';
-import { rankFor, RULES, HOLD_TICK_MS, HEART_BONUS, HEARTS_PER_CHANT, FEVER_FULL, FEVER_GAIN, FEVER_LOSS, FEVER_MS } from './config.js';
+import { rankFor, RULES, HOLD_TICK_MS, HEART_BONUS, HEARTS_PER_CHANT, FEVER_FULL, FEVER_GAIN, FEVER_LOSS, FEVER_MS, SHIELDS_MAX } from './config.js';
 import { fanchantOf } from './fanchant.js';
 
 export { GRADES, gradeFor, EARLY_MISS_MS };
 
 export class NoteHighwayRun extends PianoRun {
-  constructor(map) {
+  constructor(map, { manualFever = false } = {}) {
     super(map);
+    this.manualFever = manualFever;
+    this.shields = 0; // "fan cứu combo" in hand
+    this.saves = 0; // combos kept by a shield
+    this.savedAt = -Infinity;
     this.hearts = fanchantOf(map.notes); // note id -> { chant, index }
     this.heartHits = 0;
     this.chants = 0; // chants with all their hearts hit
@@ -50,11 +57,27 @@ export class NoteHighwayRun extends PianoRun {
       return;
     }
     this.charge = Math.min(FEVER_FULL, Math.max(0, this.charge + gain));
-    if (this.charge >= FEVER_FULL) {
-      this.charge = 0;
-      this.feverEnd = t + FEVER_MS;
-      this.fevers++;
-    }
+    if (this.charge >= FEVER_FULL && !this.manualFever) this.ignite(t);
+  }
+  /** A full bar waiting for the player (manualFever). */
+  get ready() {
+    return this.charge >= FEVER_FULL && !this.feverAt();
+  }
+  /** Starts Fever when the bar is full; returns whether it started. */
+  ignite(t = this.last) {
+    if (!this.ready) return false;
+    this.charge = 0;
+    this.feverEnd = t + FEVER_MS;
+    this.fevers++;
+    return true;
+  }
+  /** After the engine broke the combo: a shield, if there is one, puts it back. */
+  keep(before, t) {
+    if (this.combo !== 0 || before === 0 || this.shields === 0) return;
+    this.shields--;
+    this.saves++;
+    this.savedAt = t;
+    this.combo = before;
   }
   unit(note, grade, t, kind) {
     const before = this.combo,
@@ -68,6 +91,7 @@ export class NoteHighwayRun extends PianoRun {
       this.combo = before + 1;
       this.maxCombo = Math.max(this.maxCombo, this.combo);
     }
+    if (grade === 'Miss') this.keep(before, t);
     const heart = start ? this.hearts.get(note.id) : null;
     if (heart) {
       const hit = grade !== 'Miss';
@@ -76,14 +100,20 @@ export class NoteHighwayRun extends PianoRun {
         this.chantHits.set(heart.chant, (this.chantHits.get(heart.chant) || 0) + 1);
       }
       const done = this.chantHits.get(heart.chant) === HEARTS_PER_CHANT;
-      if (done && hit) this.chants++;
+      if (done && hit) {
+        this.chants++;
+        this.shields = Math.min(SHIELDS_MAX, this.shields + 1);
+      }
       this.chant = { ...heart, hit, at: t, done: done && hit };
     }
   }
   /** A tap on no key: Wrong, which also drains the Fever bar. */
   stray(t) {
     this.fever(t, -FEVER_LOSS);
-    return super.stray(t);
+    const before = this.combo,
+      out = super.stray(t);
+    this.keep(before, t);
+    return out;
   }
   /** Combo ticks along held hold/slide keys, then the engine's own clock (checkpoints, misses). */
   advance(t) {
@@ -138,6 +168,7 @@ export class NoteHighwayRun extends PianoRun {
       hearts: this.heartHits,
       fever: this.feverBonus,
       fevers: this.fevers,
+      saves: this.saves,
       heartsMax: this.hearts.size,
       chants: this.chants,
       fullCombo: c.Miss === 0 && c.Wrong === 0 && c.Perfect + c.Good + c.Bad === this.units,

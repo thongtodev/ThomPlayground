@@ -70,7 +70,7 @@ function ScoringHelp({ dep }) {
           Combo đứt khi {plain('Miss').toLowerCase()} hoặc {plain('Wrong').toLowerCase()}.
         </li>
         <li>
-          <b>Fever</b>: bấm trúng là thanh bên phải đầy dần, {plain('Miss').toLowerCase()} hay {plain('Wrong').toLowerCase()} thì bị trừ. Đầy thanh là vào Fever {FEVER_MS / 1000} giây, điểm mỗi phím <b>×2</b>. Phần nhân đôi là điểm thưởng, không tính vào độ chính xác.
+          <b>Fever</b>: bấm trúng là thanh bên phải đầy dần, {plain('Miss').toLowerCase()} hay {plain('Wrong').toLowerCase()} thì bị trừ. Đầy thanh là vào Fever {FEVER_MS / 1000} giây (chọn "Tự bấm vào Fever" thì vào lúc bạn muốn), điểm mỗi phím <b>×2</b>. Phần nhân đôi là điểm thưởng, không tính vào độ chính xác.
         </li>
         <li>
           Hạng theo độ chính xác cả bài: <b>S</b> từ 90%, <b>A</b> từ 85%, <b>B</b> từ 70%, <b>C</b> từ 50%, dưới 50% là <b>D</b>. Hạng trong lúc chơi hiện sau 10 phím đầu.
@@ -348,6 +348,7 @@ export default function NoteHighwayGame({ onHome, saveRecord, onEvent, onResultR
         onReplay={() => setGame({ ...game, key: Date.now() })}
         landscape={landscape}
         theme={stageFor(history, settings.stage, allStages, playable)}
+        manualFever={Boolean(settings.feverManual)}
       />
     );
 
@@ -441,6 +442,11 @@ export default function NoteHighwayGame({ onHome, saveRecord, onEvent, onResultR
               <b>Fever ×2</b>: {result.fevers} lần · thưởng {bonus(result.fever, dep)}
             </p>
           )}
+          {result.saves > 0 && (
+            <p className="nh-fever-note">
+              <b>Fan cứu combo</b>: {result.saves} lần
+            </p>
+          )}
           {result.unlocked?.length > 0 && (
             <p className="nh-unlocked" role="status">
               Mở khóa sân khấu mới: <mark>{result.unlocked.map((s) => s.name).join(', ')}</mark>. Chọn ở trang bài hát nha!
@@ -522,6 +528,13 @@ export default function NoteHighwayGame({ onHome, saveRecord, onEvent, onResultR
                 <p className="nh-hint nh-rotate-tip">Đêm Diễn chơi màn hình ngang. Nếu máy đang khóa xoay, chim cá mở bảng cài đặt nhanh tắt khóa xoay trước nha!</p>
               )}
               <ScoringHelp dep={dep} />
+              <label className="nh-toggle nh-toggle-fever">
+                <input type="checkbox" checked={Boolean(settings.feverManual)} onChange={(e) => setSettings((s) => ({ ...s, feverManual: e.target.checked }))} />
+                <span>
+                  Tự bấm vào Fever
+                  <small>{FINE ? 'Đầy thanh thì bấm Space lúc bạn muốn' : 'Đầy thanh thì chạm vào thanh Fever lúc bạn muốn'}</small>
+                </span>
+              </label>
               <label className="nh-toggle">
                 <input type="checkbox" checked={settings.low} onChange={(e) => setSettings((s) => ({ ...s, low: e.target.checked }))} /> Đồ họa nhẹ (máy yếu)
               </label>
