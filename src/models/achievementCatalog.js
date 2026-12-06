@@ -108,7 +108,7 @@ export const DEFAULT_REWARDS = [
  {id:'all-nine',title:'Fan cứng chú Thơm',game:'all',...allGamesGoal(GAMES.length),icon:'sparkles',tier:'legendary'}
 ];
 export const METRICS = [
- ['piano_perfect','Perfect trong một lượt'],['piano_runs','Số lượt có điểm'],['piano_three_stars','Lượt đạt ba sao'],['piano_unique','Số bản nhạc đã hoàn thành'],['piano_library','Đã hoàn thành thư viện'],
+ ['piano_perfect','Phím Tuyệt trong một lượt'],['piano_runs','Số lượt có điểm'],['piano_three_stars','Lượt đạt ba sao'],['piano_unique','Số bản nhạc đã hoàn thành'],['piano_library','Đã hoàn thành thư viện'],
  ['piano_combo','Combo Phím Đàn Nhà Thơm cao nhất'],['piano_accuracy','Độ chính xác Phím Đàn Nhà Thơm cao nhất'],
  ['diamond_levels','Số màn Thơm Lấp Lánh đã thắng'],['diamond_perfect','Số màn Thơm Lấp Lánh đạt 3 sao'],
  ['miner_wins','Số màn Đào Dép đã thắng'],['miner_level_10','Số lần thắng màn 10 Đào Dép'],['miner_three_stars','Số màn Đào Dép đạt 3 sao'],

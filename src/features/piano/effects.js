@@ -9,7 +9,9 @@ export const GRADE_COLORS = {
   Wrong: '#ef5a4f',
 };
 const CONFETTI = ['#f6cf67', '#ef765f', '#7fd3b4', '#b99be0', '#8fb8ec'];
-const GRADE_TEXT = { Perfect: 'Perfect!', Good: 'Good', Bad: 'Bad', Miss: 'Miss' };
+/** The grade words players read (the same as Đêm Diễn's). */
+export const GRADE_LABEL = { Perfect: 'Tuyệt!', Good: 'Tốt', Bad: 'Hơi lệch', Miss: 'Trượt', Wrong: 'Nhầm phím' };
+const GRADE_TEXT = GRADE_LABEL;
 const COMBO_STEPS = [10, 25, 50, 100, 150, 200, 300, 400, 500];
 
 export function createEffects({ reduced = false } = {}) {
@@ -67,7 +69,7 @@ export function createEffects({ reduced = false } = {}) {
     },
     miss(rect, lane, m, now) {
       lanes.push({ lane, born: now, life: 320, color: GRADE_COLORS.Miss });
-      texts.push({ text: 'Miss', x: rect.x + rect.w / 2, y: m.h - m.head * 0.6, born: now, life: 600, color: GRADE_COLORS.Miss, size: m.lane * 0.18 });
+      texts.push({ text: GRADE_LABEL.Miss, x: rect.x + rect.w / 2, y: m.h - m.head * 0.6, born: now, life: 600, color: GRADE_COLORS.Miss, size: m.lane * 0.18 });
       if (!reduced) {
         shakeUntil = now + 180;
         shakePower = Math.max(2, m.lane * 0.04);

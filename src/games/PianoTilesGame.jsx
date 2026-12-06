@@ -7,6 +7,7 @@ import Stage from '../features/piano/Stage.jsx';
 import { asset, audioBytes, getPack, listSongs, localLibrary } from '../features/piano/repository.js';
 import Icon from '../Icon';
 import { gameEffect, ResultStars, CountUp } from '../effects/GameEffects.jsx';
+import { GRADE_LABEL } from '../features/piano/effects.js';
 import { useTerminology } from '../mvc/terminology/views/TerminologyProvider.jsx';
 import { label, unit } from '../mvc/terminology/controller/terminologyController.js';
 import '../styles/piano.css';
@@ -312,8 +313,8 @@ export default function PianoTilesGame({ onHome, saveRecord, onEvent, onResultRe
           </div>
           <p className="piano-badges">
             {result.newBest && !result.failed && <span className="piano-badge">Kỷ lục mới!</span>}
-            {result.allPerfect && <span className="piano-badge ap">All Perfect</span>}
-            {result.fullCombo && !result.allPerfect && <span className="piano-badge fc">Full Combo</span>}
+            {result.allPerfect && <span className="piano-badge ap">Toàn phím Tuyệt</span>}
+            {result.fullCombo && !result.allPerfect && <span className="piano-badge fc">Trọn combo</span>}
           </p>
           <dl className="piano-result-grid">
             <div>
@@ -338,7 +339,7 @@ export default function PianoTilesGame({ onHome, saveRecord, onEvent, onResultRe
           <p className="piano-judgements">
             {GRADE_KEYS.map((k) => (
               <span key={k} className={'grade-' + k}>
-                {k} <b>{result[k]}</b>
+                {GRADE_LABEL[k].replace('!', '')} <b>{result[k]}</b>
               </span>
             ))}
           </p>

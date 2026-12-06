@@ -2931,6 +2931,47 @@
   color: var(--nb-ink);
 }
 
+/* Grade words on paper: the stage's pale hues (piano.css .grade-*) wash out; these keep the same
+   gold / green / blue / red at ≥ 5:1. Đêm Diễn's result is a lit sheet in both lights; the Piano
+   result sits on the page, so with the lamp off it keeps the pale stage hues. */
+.app-shell.nb-world :is(.piano-judgements, .nh-judgements) .grade-Perfect {
+  color: #8a6100;
+}
+.app-shell.nb-world :is(.piano-judgements, .nh-judgements) .grade-Good {
+  color: #1d7a55;
+}
+.app-shell.nb-world :is(.piano-judgements, .nh-judgements) .grade-Bad {
+  color: #2f62a8;
+}
+.app-shell.nb-world :is(.piano-judgements, .nh-judgements) :is(.grade-Miss, .grade-Wrong) {
+  color: #b4362a;
+}
+:root[data-theme="dark"] .app-shell.nb-world .piano-judgements .grade-Perfect {
+  color: #ffe08a;
+}
+:root[data-theme="dark"] .app-shell.nb-world .piano-judgements .grade-Good {
+  color: #9fe3c6;
+}
+:root[data-theme="dark"] .app-shell.nb-world .piano-judgements .grade-Bad {
+  color: #a9c8ed;
+}
+:root[data-theme="dark"] .app-shell.nb-world .piano-judgements :is(.grade-Miss, .grade-Wrong) {
+  color: #ff9d8c;
+}
+
+/* The result's other buttons: ink on paper like Đêm Diễn's (the stage's dark --ds-surface
+   under the page's dark --ds-text left "Chọn bài khác" unreadable in the light). */
+.app-shell.nb-world .piano-result .piano-actions button:not(.piano-primary) {
+  border: 1.5px solid var(--nb-rule);
+  background: transparent;
+  color: var(--nb-ink);
+  font-weight: 700;
+  cursor: pointer;
+}
+.app-shell.nb-world .piano-result .piano-actions button:not(.piano-primary):hover {
+  background: var(--nb-hover-wash);
+}
+
 /* ---------- Toasts and cue labels ---------- */
 
 /* "Mở khóa thành tựu!": a small note taped at the bottom of the page. */

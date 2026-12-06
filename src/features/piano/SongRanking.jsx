@@ -46,7 +46,7 @@ export default function SongRanking({ song, verse, rev }) {
           {rows.map((r, i) => (
             <li key={i}>
               {r.player_name} · {r.score} {dep} · {tierText(level, r.tier)} · {Number(r.accuracy).toFixed(1)}% · Combo {r.combo}
-              {r.all_perfect ? ' · All Perfect' : r.full_combo ? ' · Full Combo' : ''}
+              {r.all_perfect ? ' · Toàn phím Tuyệt' : r.full_combo ? ' · Trọn combo' : ''}
             </li>
           ))}
         </ol>
