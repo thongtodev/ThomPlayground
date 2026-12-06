@@ -2,11 +2,13 @@
    Scope: every route (.app-shell.nb-world); Admin is re-inked from these tokens in admin-notebook.css.
    Light paper by day; with the lamp off (html[data-theme="dark"], set by src/theme.js:
    auto follows the device, or the reader picks Sáng / Tối) the sheet is dark, while the
-   active sheet (intro, result note, UNO lobby) stays lit. */
+   active sheet (intro, result note, UNO lobby, Đêm Diễn's song sheet and result) stays lit. */
 
 :root,
 .game-intro .intro-card,
-.result-card {
+.result-card,
+.nh-detail,
+.nh-result {
   --nb-font-hand: 'Playpen Sans', 'Be Vietnam Pro', cursive;
   --nb-font-print: 'Be Vietnam Pro', 'DM Sans', sans-serif;
   --nb-paper: #fafaf6;

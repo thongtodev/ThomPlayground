@@ -471,7 +471,7 @@ export default function NoteHighwayGame({ onHome, saveRecord, onEvent, onResultR
             <button onClick={() => setResult(null)}>Đổi sân khấu</button>
             <button onClick={toList}>Chọn bài khác</button>
             {result.score > 0 && (
-              <button onClick={() => onResultReady?.()}>
+              <button className="nh-ranking" onClick={() => onResultReady?.()}>
                 <Icon name="trophy" size={16} /> {label('ranking', terminology)}
               </button>
             )}
@@ -494,8 +494,7 @@ export default function NoteHighwayGame({ onHome, saveRecord, onEvent, onResultR
             <p className="nh-muted">Đang chuẩn bị bài…</p>
           ) : (
             <div className="nh-detail-cols">
-              {/* On a phone held sideways: what to press on the left, the stage and the extras on the right. */}
-              <div className="nh-detail-main">
+              {/* Read top to bottom: facts, stage, Play. On a phone held sideways a grid puts Play on the left, the stages on the right. */}
               <dl className="nh-facts">
                 <div>
                   <dt>Thời lượng</dt>
@@ -506,9 +505,12 @@ export default function NoteHighwayGame({ onHome, saveRecord, onEvent, onResultR
                   <dd>{best ? 'Hạng ' + best.rank + ' · ' + pct(best.accuracy) : 'Chưa chơi'}</dd>
                 </div>
               </dl>
+              <StagePicker history={history} all={allStages} songs={playable} chosen={stage} onPick={(id) => setSettings((s) => ({ ...s, stage: id }))} />
               <button className="nh-primary nh-play" disabled={Boolean(busy)} onClick={() => play()}>
-                <Icon name="play" size={18} /> Chơi
-                {stage !== 'concert' && <span className="nh-play-stage"> · {stageName(stage)}</span>}
+                <Icon name="play" size={18} />
+                <span>
+                  Chơi{stage !== 'concert' && <span className="nh-play-stage"> · {stageName(stage)}</span>}
+                </span>
               </button>
               {errorBox}
               <p className="nh-hint">
@@ -519,14 +521,10 @@ export default function NoteHighwayGame({ onHome, saveRecord, onEvent, onResultR
               {landscape && upright && (
                 <p className="nh-hint nh-rotate-tip">Đêm Diễn chơi màn hình ngang. Nếu máy đang khóa xoay, chim cá mở bảng cài đặt nhanh tắt khóa xoay trước nha!</p>
               )}
-              </div>
-              <div className="nh-detail-side">
-              <StagePicker history={history} all={allStages} songs={playable} chosen={stage} onPick={(id) => setSettings((s) => ({ ...s, stage: id }))} />
               <ScoringHelp dep={dep} />
               <label className="nh-toggle">
                 <input type="checkbox" checked={settings.low} onChange={(e) => setSettings((s) => ({ ...s, low: e.target.checked }))} /> Đồ họa nhẹ (máy yếu)
               </label>
-              </div>
             </div>
           )}
         </section>

@@ -229,8 +229,7 @@
 .nh-song-meta b.rank-D {
   color: var(--nb-text-soft);
 }
-:root[data-theme='dark'] .nh-song-meta b,
-:root[data-theme='dark'] .nh-result-rank b {
+:root[data-theme='dark'] .nh-song-meta b {
   background-image: linear-gradient(var(--rk), var(--rk));
   background-position: 0 94%;
   background-size: 100% 0.14em;
@@ -266,12 +265,21 @@
 .nh-library .nh-primary:hover:not(:disabled) {
   background: var(--nb-action-hover);
 }
+/* The song sheet (a lifted sheet) and the result (a taped note): paper on the page, lit even with
+   the lamp off (19-notebook.css token scope), like every game's intro sheet and result note. */
 .nh-detail,
 .nh-result {
+  position: relative;
   padding: 18px;
-  border: var(--nb-dash, 2px dashed rgba(58, 47, 150, 0.6));
-  border-radius: var(--nb-dash-radius, 10px);
+  border-radius: 4px;
+  background-color: var(--nb-paper);
+  background-image: repeating-linear-gradient(0deg, var(--nb-line) 0 1px, transparent 1px 7px), repeating-linear-gradient(90deg, var(--nb-line) 0 1px, transparent 1px 28px);
+  color: var(--nb-text);
+  box-shadow: 0 1px 1px rgba(40, 32, 90, 0.1), 0 18px 34px -16px rgba(20, 16, 50, 0.45);
   scroll-margin-top: 8px;
+}
+.nh-result {
+  box-shadow: 0 1px 1px rgba(40, 32, 90, 0.1), 0 22px 44px -18px rgba(10, 8, 30, 0.6);
 }
 .nh-result:focus,
 .nh-detail:focus {
@@ -405,9 +413,33 @@
   min-height: 44px;
   display: inline-flex;
   align-items: center;
+  gap: 10px;
+  list-style: none;
   color: var(--nb-ink);
   font-weight: 700;
   cursor: pointer;
+}
+.nh-help summary::-webkit-details-marker {
+  display: none;
+}
+.nh-help summary::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  margin-top: -4px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 0.18s ease-out;
+}
+.nh-help[open] summary::after {
+  margin-top: 3px;
+  transform: rotate(-135deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .nh-help summary::after {
+    transition: none;
+  }
 }
 .nh-help summary:focus-visible {
   outline: 2.5px dashed var(--nb-focus);
@@ -550,29 +582,10 @@
   font-weight: 700;
   cursor: pointer;
 }
-.nh-detail-cols {
-  display: flex;
-  flex-direction: column;
-}
-.nh-detail-main,
-.nh-detail-side {
-  display: contents;
-}
-.nh-detail-cols .nh-stages {
-  order: 1;
-  margin-top: 4px;
-}
-.nh-detail-main > :not(.nh-facts) {
-  order: 2;
-}
-.nh-detail-side > :not(.nh-stages) {
-  order: 3;
-}
-.nh-detail-cols .nh-play {
-  align-self: flex-start;
-}
-.nh-detail-cols .nh-help {
-  margin-top: 0;
+.nh-toggle input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--nb-ink);
 }
 .nh-toggle {
   min-height: 44px;
@@ -692,14 +705,6 @@
   --rk: var(--nb-hl-green);
   font-weight: 700;
 }
-/* Marker on dark paper: a thin bright stroke under the word (DESIGN.md Marker-On-Dark Rule). */
-:root[data-theme='dark'] .nh-badge,
-:root[data-theme='dark'] .nh-unlocked mark,
-:root[data-theme='dark'] .nh-stage-chip:has(input:checked) .nh-stage-text b > span {
-  background-image: linear-gradient(var(--rk), var(--rk));
-  background-position: 0 94%;
-  background-size: 100% 0.14em;
-}
 .nh-judgements {
   display: flex;
   justify-content: flex-start;
@@ -712,11 +717,26 @@
   color: var(--nb-ink);
 }
 .nh-actions {
-  display: flex;
-  justify-content: flex-start;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 8px;
+  max-width: 440px;
   margin-top: 14px;
+}
+.nh-actions .nh-replay,
+.nh-actions .nh-ranking {
+  grid-column: 1 / -1;
+}
+.nh-actions .nh-ranking {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  padding-inline: 2px;
+  color: var(--nb-ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .nh-loading {
   position: fixed;
@@ -1643,18 +1663,46 @@
   .nh-detail h2 {
     font-size: 22px;
   }
+  /* Left: facts, Play, its error, the hint. Right: the stages, then help and graphics. The last
+     left row stretches (1fr) so a tall stage list never opens gaps between the left rows. */
   .nh-detail-cols {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    grid-template-rows: auto auto auto auto 1fr;
     gap: 0 22px;
     align-items: start;
   }
-  .nh-detail-main,
-  .nh-detail-side {
-    display: block;
+  .nh-detail-cols > * {
+    grid-column: 1;
   }
-  .nh-detail-cols .nh-stages {
+  .nh-detail-cols > .nh-facts {
+    grid-row: 1;
+  }
+  .nh-detail-cols > .nh-play {
+    grid-row: 2;
+    justify-self: start;
+  }
+  .nh-detail-cols > .nh-error {
+    grid-row: 3;
+  }
+  .nh-detail-cols > .nh-hint {
+    grid-row: 4;
+  }
+  .nh-detail-cols > .nh-rotate-tip {
+    grid-row: 5;
+  }
+  .nh-detail-cols > .nh-stages {
+    grid-column: 2;
+    grid-row: 1 / 6;
     margin-top: 10px;
+  }
+  .nh-detail-cols > .nh-help {
+    grid-column: 2;
+    grid-row: 6;
+  }
+  .nh-detail-cols > .nh-toggle {
+    grid-column: 2;
+    grid-row: 7;
   }
   .nh-detail-cols .nh-stage-list {
     grid-template-columns: 1fr 1fr;
