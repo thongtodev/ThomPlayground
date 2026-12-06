@@ -1604,8 +1604,11 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  /* 01-base.css cuts every animation to 0.01ms here (!important): the word would vanish at once.
+     It must still stay up for its 0.6 s, just without moving. */
   .nh-judge {
     animation: nh-fade 0.6s linear forwards;
+    animation-duration: 0.6s !important;
   }
   .nh-side img.is-new,
   .nh-mascots *,
