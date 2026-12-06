@@ -510,3 +510,34 @@ test('ID3 reader returns title, artist, album and the embedded cover', () => {
   assert.equal(tags.artist, 'JGKiD (Da LAB)');
   assert.deepEqual([...tags.cover.bytes], [...jpeg]);
 });
+
+test('Piano Tiles: a Bad ("Hơi lệch") keeps the combo and the Full Combo; a Miss or a Wrong still breaks it', async () => {
+  const { TilesRun } = await import('../src/features/piano/run.js');
+  const { readFileSync } = await import('node:fs');
+  const notes = [tap(1, 0, 1000), tap(2, 1, 1400), tap(3, 2, 1800)];
+  const run = new TilesRun({ hitWindowMs: 150, notes });
+  run.press(0, 1000);
+  run.press(1, 1540); // Bad
+  assert.equal(run.counts.Bad, 1);
+  assert.equal(run.combo, 2);
+  run.press(2, 1800);
+  const r = run.result();
+  assert.deepEqual([r.maxCombo, r.fullCombo, r.allPerfect, r.score], [3, true, false, 210]);
+  const missed = new TilesRun({ hitWindowMs: 150, notes });
+  missed.press(0, 1000);
+  missed.advance(1700);
+  assert.equal(missed.combo, 0);
+  assert.equal(missed.result().fullCombo, false);
+  const wrong = new TilesRun({ hitWindowMs: 150, notes });
+  wrong.press(0, 1000);
+  wrong.stray(1200);
+  assert.equal(wrong.combo, 0);
+  // The shared engine keeps its rule (Đêm Diễn and the admin tools use it as they are).
+  const base = new PianoRun({ hitWindowMs: 150, notes });
+  base.press(0, 1000);
+  base.press(1, 1540);
+  assert.equal(base.combo, 0);
+  const sql = readFileSync(new URL('../migrations/1.71.7-piano-bad-keeps-combo.sql', import.meta.url), 'utf8');
+  assert.match(sql, /fc := miss = 0 and wrong = 0;/);
+  assert.match(sql, /set full_combo = true\s+where not full_combo and miss = 0 and wrong = 0/);
+});

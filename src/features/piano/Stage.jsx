@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { PianoRun } from './engine.js';
+import { TilesRun } from './run.js';
 import { thresholdsOf, tierName } from './stars.js';
 import StarRail from '../../components/StarRail.jsx';
 import { boardMetrics, tileBounds as bounds, insideTile, laneGaps } from './tiles.js';
@@ -63,7 +63,7 @@ export default function Stage({ song, map, ctx, buffer, onFinish, onBack, onHome
   useEffect(() => {
     const el = canvas.current,
       g = el.getContext('2d'),
-      run = new PianoRun(map),
+      run = new TilesRun(map),
       owners = new Map(),
       missAt = new Map(),
       // Chords (Double/Triple): keys sharing one beat are drawn joined by a gold bar.

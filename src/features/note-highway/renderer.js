@@ -81,6 +81,28 @@ const SHOUT = [
 ];
 const HEART = '#ffffff'; // a white paper heart with an ink line: clear on every lane colour
 const INK = '#3a2f96';
+// The special stages dress their keys (drawNotes → dress). A plain key and a special one (a key of
+// a chord, or the head of a hold or slide) look different:
+//   Christmas: an ice key with a snowflake / a green gift with a red ribbon and bow;
+//   Tết: a red lì xì with a gold frame and a hoa mai / a bánh chưng tied with bamboo strings;
+//   outdoor: a concert ticket in the lane colour (a stub, a perforation, a star).
+// Body colours [far end, near end, near end while held] (none: the lane colour).
+const KEY_BODY = {
+  christmas: [
+    ['rgba(142,200,240,0.82)', 'rgba(214,240,255,0.95)', '#ffffff'], // ice (clear, pale)
+    ['#1b6e3c', '#2fae63', '#7fdc9f'], // gift
+  ],
+  tet: [
+    ['#a3101f', '#e0303b', '#ff6a5c'], // lì xì
+    ['#24602a', '#4c9a3c', '#8bd07a'], // bánh chưng
+  ],
+};
+const GOLD = '#ffd34d';
+const RIBBON_RED = '#d42a3a';
+const RIBBON_DARK = '#8e1424';
+const RIBBON_LIGHT = '#ff6b78';
+const ICE_INK = '#2b6cb0'; // the snowflake and the Perfect line on a pale ice key
+const STRING = '#efe2b8'; // the bamboo strings of a bánh chưng
 // The seasonal stages (stages.js): sky colours, then each draws its own decorations.
 const SKIES = {
   concert: ['#0a0820', '#1d1146', '#07060f', 'rgba(255,95,168,0.22)', 'rgba(155,134,255,0.12)'],
@@ -1024,6 +1046,250 @@ export function createRenderer(canvas, chart, { reduced = false, keys = null, th
   }
   let timeAtZ = () => 0;
 
+  /** The special stages' keys: lane l, depths lo (near) to hi (far), the Perfect line at mid.
+   *  Returns what must be drawn over the key's outline, if anything. */
+  function dress(l, lo, hi, mid, special, heart) {
+    const at = (u, z) => project(L, l + (u - 0.5) * TILE_WIDTH, z),
+      near = at(0.5, lo),
+      // Sizes follow the key's width at its Perfect line (a key close to the camera is very wide at its near end).
+      lw = laneWidthAt(at(0.5, Math.max(lo, Math.min(hi, mid))).p) * TILE_WIDTH,
+      tall = Math.abs(near.y - at(0.5, hi).y),
+      band = (u0, u1, z0, z1, color) => {
+        pathOf([at(u0, z1), at(u1, z1), at(u1, z0), at(u0, z0)]);
+        g.fillStyle = color;
+        g.fill();
+      },
+      // A mark on the key face, centred on the Perfect line (the line is drawn over it).
+      c = at(0.5, mid),
+      rx = lw * 0.2,
+      ry = Math.max(2, Math.min(rx, tall * 0.34));
+    g.lineJoin = 'round';
+    g.lineCap = 'round';
+    if (theme === 'christmas' && !special) {
+      // A block of ice: snow settled along the far edge, two glints, a hairline crack, a snowflake.
+      const D = hi - lo;
+      g.beginPath();
+      for (const [u, z] of [[0.12, 0.18], [0.2, 0.18], [0.36, 0.72], [0.28, 0.72]]) {
+        const p = at(u, lo + D * z);
+        g.lineTo(p.x, p.y);
+      }
+      g.closePath();
+      g.fillStyle = 'rgba(255,255,255,0.55)';
+      g.fill();
+      g.beginPath();
+      for (const [u, z] of [[0.24, 0.18], [0.27, 0.18], [0.43, 0.72], [0.4, 0.72]]) {
+        const p = at(u, lo + D * z);
+        g.lineTo(p.x, p.y);
+      }
+      g.closePath();
+      g.fill();
+      g.beginPath();
+      for (const [u, z] of [[0.86, 0.12], [0.78, 0.3], [0.84, 0.42], [0.76, 0.6]]) {
+        const p = at(u, lo + D * z);
+        g.lineTo(p.x, p.y);
+      }
+      g.lineWidth = Math.max(0.8, lw * 0.012);
+      g.strokeStyle = 'rgba(43,108,176,0.45)';
+      g.stroke();
+      // Snow on the far edge, with a soft wavy hem.
+      const d = D * 0.16,
+        steps = 6;
+      g.beginPath();
+      let p = at(-0.01, hi + D * 0.02);
+      g.moveTo(p.x, p.y);
+      p = at(1.01, hi + D * 0.02);
+      g.lineTo(p.x, p.y);
+      for (let i = steps; i > 0; i--) {
+        const cp = at((i - 0.5) / steps, hi - d * (i % 2 ? 1.6 : 1.1)),
+          e = at((i - 1) / steps, hi - d * 0.55);
+        g.quadraticCurveTo(cp.x, cp.y, e.x, e.y);
+      }
+      g.closePath();
+      g.fillStyle = '#ffffff';
+      g.fill();
+      g.lineWidth = Math.max(0.8, lw * 0.012);
+      g.strokeStyle = 'rgba(43,108,176,0.35)';
+      g.stroke();
+      if (!heart) snowflake(c.x, c.y, rx * 1.1, ry * 1.1);
+    } else if (theme === 'christmas') {
+      // A green gift in dotted paper: a red ribbon down and across (darker edges, a light stripe),
+      // a bow of two curved loops and two V-cut tails on the far edge.
+      const D = hi - lo;
+      g.fillStyle = 'rgba(255,255,255,0.3)';
+      for (const [u, z] of [[0.18, 0.25], [0.3, 0.75], [0.72, 0.25], [0.84, 0.75], [0.2, 0.75], [0.82, 0.25]]) {
+        const p = at(u, lo + D * z),
+          r = Math.max(1, lw * 0.025);
+        g.beginPath();
+        g.ellipse(p.x, p.y, r, Math.max(0.8, Math.min(r, tall * 0.05)), 0, 0, Math.PI * 2);
+        g.fill();
+      }
+      const w = 0.075,
+        dz = D * 0.1;
+      band(0.5 - w, 0.5 + w, lo, hi, RIBBON_RED);
+      band(0, 1, mid - dz, mid + dz, RIBBON_RED);
+      band(0.5 - w * 0.25, 0.5 + w * 0.25, lo, hi, RIBBON_LIGHT);
+      for (const e of [-w, w - 0.012]) band(0.5 + e, 0.5 + e + 0.012, lo, hi, RIBBON_DARK);
+      // The bow sits over the key's outline: it is tied after it (drawNotes).
+      return () => bow(at(0.5, hi), lw * 0.26, Math.max(3, Math.min(lw * 0.17, tall * 0.5)));
+    } else if (theme === 'tet' && !special) {
+      // A Vietnamese lì xì: a gold frame and a yellow hoa mai.
+      const dz = (hi - lo) * 0.12;
+      pathOf([at(0.09, hi - dz), at(0.91, hi - dz), at(0.91, lo + dz), at(0.09, lo + dz)]);
+      g.lineWidth = Math.max(1, lw * 0.03);
+      g.strokeStyle = GOLD;
+      g.stroke();
+      if (!heart) mai(c.x, c.y, rx, ry);
+    } else if (theme === 'tet') {
+      // A bánh chưng: a darker leaf edge and two bamboo strings each way.
+      pathOf([at(0.05, hi), at(0.95, hi), at(0.95, lo), at(0.05, lo)]);
+      g.lineWidth = Math.max(1, lw * 0.04);
+      g.strokeStyle = '#1e5a24';
+      g.stroke();
+      const w = 0.035,
+        dz = (hi - lo) * 0.035;
+      for (const u of [0.34, 0.66]) band(u - w, u + w, lo, hi, STRING);
+      for (const f of [0.3, 0.7]) {
+        const z = lo + (hi - lo) * f;
+        band(0, 1, z - dz, z + dz, STRING);
+      }
+    } else if (theme === 'outdoor') {
+      // A concert ticket: a printed frame, a paler stub on the right behind a perforation with a
+      // notch at both ends, a star and two printed lines.
+      const u = 0.74,
+        n = 7,
+        dz = (hi - lo) * 0.14,
+        ink = 'rgba(58,47,150,0.6)';
+      band(u, 1, lo, hi, 'rgba(255,255,255,0.32)');
+      pathOf([at(0.05, hi - dz), at(0.95, hi - dz), at(0.95, lo + dz), at(0.05, lo + dz)]);
+      g.lineWidth = Math.max(1, lw * 0.018);
+      g.strokeStyle = ink;
+      g.stroke();
+      for (let i = 0; i < n; i++) band(u - 0.012, u + 0.012, lo + ((hi - lo) * (i + 0.3)) / n, lo + ((hi - lo) * (i + 0.7)) / n, ink);
+      for (const z of [hi, lo]) {
+        const e = at(u, z),
+          r = Math.max(2, lw * 0.08);
+        g.beginPath();
+        g.ellipse(e.x, e.y, r, Math.max(1.5, Math.min(r, tall * 0.2)), 0, 0, Math.PI * 2);
+        g.fillStyle = C.road;
+        g.fill();
+      }
+      // Printed lines: one above the Perfect line, one below it; a short one on the stub.
+      const up = mid + (hi - mid) * 0.5,
+        down = mid - (mid - lo) * 0.5,
+        th = (hi - lo) * 0.022;
+      band(0.4, 0.68, up - th, up + th, ink);
+      band(0.42, 0.58, down - th, down + th, ink);
+      band(0.8, 0.9, up - th, up + th, ink);
+      if (!heart) {
+        const sc = at(0.25, mid);
+        star(sc.x, sc.y, lw * 0.15, Math.min(lw * 0.15, tall * 0.32));
+      }
+    }
+  }
+  function snowflake(x, y, rx, ry) {
+    // Six arms, each with a V of two branches and a small tip; a hexagon at the heart.
+    // A white underlay keeps the blue line crisp on the ice.
+    const path = () => {
+      g.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3 - Math.PI / 2,
+          dx = Math.cos(a),
+          dy = Math.sin(a);
+        g.moveTo(x + dx * rx * 0.22, y + dy * ry * 0.22);
+        g.lineTo(x + dx * rx, y + dy * ry);
+        for (const [f, len] of [[0.5, 0.34], [0.76, 0.22]]) {
+          const bx = x + dx * rx * f,
+            by = y + dy * ry * f;
+          for (const side of [-1, 1]) {
+            const b = a + side * 0.75;
+            g.moveTo(bx, by);
+            g.lineTo(bx + Math.cos(b) * rx * len, by + Math.sin(b) * ry * len);
+          }
+        }
+      }
+      for (let i = 0; i <= 6; i++) {
+        const a = (i * Math.PI) / 3 - Math.PI / 2;
+        g[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * rx * 0.22, y + Math.sin(a) * ry * 0.22);
+      }
+    };
+    const lw = Math.max(1.1, rx * 0.11);
+    path();
+    g.strokeStyle = 'rgba(255,255,255,0.95)';
+    g.lineWidth = lw * 2.4;
+    g.stroke();
+    path();
+    g.strokeStyle = ICE_INK;
+    g.lineWidth = lw;
+    g.stroke();
+  }
+  function bow(k, bw, bh) {
+    // Two tails with a V cut, two curved loops, a knot. Outlined in a darker red, not ink.
+    g.lineWidth = Math.max(0.8, bw * 0.06);
+    g.strokeStyle = RIBBON_DARK;
+    g.fillStyle = RIBBON_RED;
+    for (const side of [-1, 1]) {
+      g.beginPath();
+      g.moveTo(k.x - side * bw * 0.06, k.y);
+      g.lineTo(k.x + side * bw * 0.42, k.y + bh * 0.95);
+      g.lineTo(k.x + side * bw * 0.3, k.y + bh * 0.75);
+      g.lineTo(k.x + side * bw * 0.2, k.y + bh * 1.0);
+      g.lineTo(k.x + side * bw * 0.1, k.y + bh * 0.1);
+      g.closePath();
+      g.fill();
+      g.stroke();
+    }
+    for (const side of [-1, 1]) {
+      g.beginPath();
+      g.moveTo(k.x, k.y);
+      g.bezierCurveTo(k.x + side * bw * 0.15, k.y - bh * 1.3, k.x + side * bw * 1.15, k.y - bh * 1.25, k.x + side * bw * 0.95, k.y - bh * 0.2);
+      g.bezierCurveTo(k.x + side * bw * 0.85, k.y + bh * 0.25, k.x + side * bw * 0.35, k.y + bh * 0.15, k.x, k.y);
+      g.fill();
+      g.stroke();
+      // The fold inside the loop.
+      g.beginPath();
+      g.moveTo(k.x + side * bw * 0.12, k.y - bh * 0.15);
+      g.quadraticCurveTo(k.x + side * bw * 0.55, k.y - bh * 0.75, k.x + side * bw * 0.72, k.y - bh * 0.3);
+      g.stroke();
+    }
+    const kw = bw * 0.22,
+      kh = bh * 0.55;
+    rounded(g, k.x - kw / 2, k.y - kh * 0.6, kw, kh, kw * 0.35);
+    g.fillStyle = RIBBON_LIGHT;
+    g.fill();
+    g.stroke();
+  }
+  function mai(x, y, rx, ry) {
+    // Five round yellow petals with a brown outline, an orange heart.
+    g.lineWidth = Math.max(1, rx * 0.08);
+    g.strokeStyle = '#8a3d00';
+    g.fillStyle = GOLD;
+    for (let i = 0; i < 5; i++) {
+      const a = (i * 2 * Math.PI) / 5 - Math.PI / 2;
+      g.beginPath();
+      g.ellipse(x + Math.cos(a) * rx * 0.55, y + Math.sin(a) * ry * 0.55, rx * 0.42, ry * 0.42, 0, 0, Math.PI * 2);
+      g.fill();
+      g.stroke();
+    }
+    g.beginPath();
+    g.ellipse(x, y, rx * 0.26, ry * 0.26, 0, 0, Math.PI * 2);
+    g.fillStyle = '#e07b00';
+    g.fill();
+  }
+  function star(x, y, rx, ry) {
+    g.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const a = (i * Math.PI) / 5 - Math.PI / 2,
+        r = i % 2 ? 0.45 : 1;
+      g.lineTo(x + Math.cos(a) * rx * r, y + Math.sin(a) * ry * r);
+    }
+    g.closePath();
+    g.fillStyle = '#fffaf0';
+    g.fill();
+    g.lineWidth = Math.max(1, rx * 0.12);
+    g.strokeStyle = INK;
+    g.stroke();
+  }
+
   function drawNotes(t, state) {
     const { notes, approachMs, run, missAt, partner, wall } = state;
     timeAtZ = (z) => t + z * approachMs;
@@ -1065,7 +1331,9 @@ export function createRenderer(canvas, chart, { reduced = false, keys = null, th
       }
       const headLane = n.type === 'slide' && holding ? slideLaneAt(n, t) : n.lane;
       const at = holding ? t : n.atMs,
-        k = tile(headLane, depthOf(at - TILE_MS, t, approachMs), depthOf(at + TILE_MS, t, approachMs));
+        zLo = depthOf(at - TILE_MS, t, approachMs),
+        zHi = depthOf(at + TILE_MS, t, approachMs),
+        k = tile(headLane, zLo, zHi);
       if (!k) {
         g.globalAlpha = 1;
         continue;
@@ -1084,19 +1352,24 @@ export function createRenderer(canvas, chart, { reduced = false, keys = null, th
       // The key: lane colour, brighter towards its lower edge (the side that meets the line).
       const lit = holding || run.waiting(n.id);
       pathOf(k.q);
-      const body = g.createLinearGradient(0, k.top, 0, k.bottom);
-      body.addColorStop(0, rgba(missed ? '#3a3448' : base, missed ? 0.8 : 0.62));
-      body.addColorStop(1, missed ? base : lit ? C.held : base);
+      const body = g.createLinearGradient(0, k.top, 0, k.bottom),
+        special = Boolean(group) || n.durationMs > 0,
+        own = !missed && KEY_BODY[theme]?.[special ? 1 : 0];
+      body.addColorStop(0, own ? own[0] : rgba(missed ? '#3a3448' : base, missed ? 0.8 : 0.62));
+      body.addColorStop(1, own ? own[lit ? 2 : 1] : missed ? base : lit ? C.held : base);
       g.fillStyle = body;
       g.fill();
+      const after = !missed && theme !== 'concert' ? dress(headLane, Math.max(NEAR, zLo), Math.min(FAR, zHi), holding ? 0 : zHead, special, run.hearts?.has(n.id)) : null;
+      pathOf(k.q); // the decorations drew paths of their own
       g.lineWidth = Math.max(1, laneWidthAt(k.p) * (group && !missed ? 0.05 : 0.025));
       g.strokeStyle = group && !missed ? C.chord : rgba('#ffffff', missed ? 0.25 : 0.7);
       g.stroke();
+      after?.();
       if (!missed) {
         // Perfect line across the middle of the key.
         const m0 = project(L, headLane - TILE_WIDTH / 2, holding ? 0 : zHead),
           m1 = project(L, headLane + TILE_WIDTH / 2, holding ? 0 : zHead);
-        g.fillStyle = 'rgba(255,255,255,0.95)';
+        g.fillStyle = theme === 'christmas' && !special ? ICE_INK : 'rgba(255,255,255,0.95)';
         g.fillRect(m0.x, m0.y - Math.max(1, m0.p * 1.5), m1.x - m0.x, Math.max(2, m0.p * 3));
         // A fanchant key carries a heart sticker, standing up from the key.
         if (run.hearts?.has(n.id)) {
