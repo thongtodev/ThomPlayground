@@ -19,6 +19,7 @@ const PianoAdmin=lazy(()=>import('./admin/views/PianoAdmin.jsx'));
 const NoteHighwayAdmin=lazy(()=>import('./admin/views/NoteHighwayAdmin.jsx'));
 const TerminologyAdmin=lazy(()=>import('./mvc/terminology/views/TerminologyAdmin.jsx'));
 const UnoAdminAssets=lazy(()=>import('./uno/AdminAssets'));
+const StationAdmin=lazy(()=>import('./admin/views/StationAdmin.jsx'));
 const ThomDiamondAdmin=lazy(()=>import('./ThomDiamondAdmin'));
 const CropEditor=lazy(()=>import('./CropEditor'));
 const TAB_KEY='admin-tab';
@@ -111,6 +112,7 @@ export default function Admin({onHome,onUpdated,onDiamondTest}){
  {['Thơm Lấp Lánh','JGKiD UNO ASSETS'].includes(tab)&&<button className="secondary-button" onClick={()=>{chooseSlot(tab==='Thơm Lấp Lánh'?'card-thom-diamond':'card-uno');const group=document.querySelector('.admin-slot-group');if(group)group.open=true;document.querySelector('.admin-layout')?.scrollIntoView({behavior:'smooth',block:'start'});}}>Đổi ảnh đại diện trang chủ</button>}
  {tab==='Thơm Lấp Lánh'&&<section className="admin-feature-section"><h2>Chơi thử dành cho admin</h2><p>Mở đủ 100 màn, không ghi dép, sao, thành tựu hoặc trừ đạo cụ thật.</p><button className="primary-button" disabled={busy} onClick={()=>run(onDiamondTest,'Đã mở chế độ thử.')}>Mở 100 màn để thử</button></section>}
  {tab==='Phím Đàn Nhà Thơm'&&<PianoAdmin/>}
+ {tab==='Thơm Station'&&<StationAdmin/>}
  {tab==='Đêm Diễn Của Thơm'&&config&&<SchemaSettingsForm settingKey="noteHighway" value={config.noteHighway} busy={busy} onChange={next=>setConfig(c=>({...c,noteHighway:next}))} onSave={next=>run(()=>saveGameSetting('noteHighway',next),'Đã lưu cài đặt Đêm Diễn Của Thơm.')}/>}
  {tab==='Đêm Diễn Của Thơm'&&<NoteHighwayAdmin/>}
  {tab==='Thơm Lấp Lánh'&&config&&<ThomDiamondAdmin value={config.thomDiamondCrops||{}} busy={busy} onSave={async next=>{setBusy(true);setError('');setNotice('');try{await saveGameSetting('thomDiamondCrops',next);await refresh();await onUpdated();setNotice('Đã lưu vùng hiển thị ảnh Thơm Lấp Lánh. Ảnh gốc vẫn được giữ nguyên.');}catch(e){setError(e.message);throw e;}finally{setBusy(false);}}}/>}

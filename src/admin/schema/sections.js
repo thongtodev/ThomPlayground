@@ -24,7 +24,8 @@ const SYSTEM_SECTIONS=[
  {id:'Quản lý game',icon:'gamepad',label:'Quản lý game',desc:'Bật hoặc tắt từng trò chơi trên website',assets:false},
  {id:'Trang chủ',icon:'home',label:'Trang chủ',desc:'Banner, logo và các biểu tượng dùng chung'},
  {id:'Thành tựu',icon:'medal',label:'Thành tựu',desc:'Huy hiệu và điều kiện chinh phục',assets:false},
- {id:'Thơm Radio',icon:'music',label:'Thơm Radio',desc:'Playlist và trình phát nhạc',assets:false}
+ {id:'Thơm Radio',icon:'music',label:'Thơm Radio',desc:'Playlist và trình phát nhạc',assets:false},
+ {id:'Thơm Station',icon:'music',label:'Thơm Station',desc:'Ghim bài đang cày, đặt mục tiêu và nhập số Spotify mỗi ngày',assets:false}
 ];
 const gameSection=game=>({id:gameAdminTab(game),gameId:game.id,icon:game.icon,label:gameAdminTab(game),desc:GAME_DESCRIPTIONS[game.id]||`Ảnh thẻ game và biểu tượng của ${game.name}`,assets:true});
 // Preserve the familiar admin navigation order; future games append automatically.

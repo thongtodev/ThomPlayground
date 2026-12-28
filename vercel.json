@@ -1,6 +1,14 @@
 {
   "rewrites": [
     {
+      "source": "/station",
+      "destination": "/station/index.html"
+    },
+    {
+      "source": "/station/(.*)",
+      "destination": "/station/index.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

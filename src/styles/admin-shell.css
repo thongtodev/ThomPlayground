@@ -1245,3 +1245,20 @@
 .adm .tkc-admin-heading p {
   max-width: none;
 }
+
+/* Thơm Station · Đang cày */
+.station-admin-list { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; }
+.station-admin-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 16px; align-items: center; padding: 12px 0; border-top: 1px solid rgba(0,0,0,.12); }
+.station-admin-row small { display: block; opacity: .75; font-variant-numeric: tabular-nums; }
+.station-admin-row label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.station-admin-row input { width: 150px; min-height: 40px; }
+.station-admin-actions { display: flex; flex-wrap: wrap; gap: 6px; grid-column: 1 / -1; }
+.station-admin-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 16px; align-items: end; margin-top: 12px; }
+.station-admin-form label { display: grid; gap: 4px; min-width: 0; }
+/* Long song names must not push the dropdown out of the card. */
+.station-admin-form input, .station-admin-form select { min-height: 42px; width: 100%; min-width: 0; }
+@media (max-width: 600px) {
+  .station-admin-row { grid-template-columns: minmax(0, 1fr); }
+  .station-admin-row input { flex: 1 1 140px; width: auto; min-width: 0; min-height: 44px; }
+}
+.station-admin-message { margin-top: 12px; font-weight: 600; }

@@ -59,3 +59,18 @@ These are familiar game genres (minesweeper, whack-a-mole, sliding and jigsaw pu
 3. Phone-first, short sessions: a game should be reachable and playable within seconds on a phone.
 4. Respect the idol: likeness and music are used with care and with the rights the admins have cleared.
 5. Don't break what fans have earned: saved progress, collections and rankings survive every change.
+
+## Sibling site: Thơm Station
+
+Confirmed with the user on 2026-12-17. Thơm Station is a separate website with its own name and its own look. It shares only infrastructure with Playground: the codebase, the domain (route `/station`, code in `src/station/`), Supabase, Admin and cross-links. None of the Playground facts above about games, progress or the notebook look apply to Station. The old standalone version in `ThomStation/` is reference for content only.
+
+- **Users:** fans of JGKiD / Thơm Da LAB, mostly on phones, who want to find a song and, during release campaigns, know which songs the fandom should be streaming right now ("cày view"), and how far each one has come.
+- **Purpose:** a non-commercial, fan-made archive of JGKiD's songs (categories JGKiD, Da LAB, Underground, SoundCloud), searchable, filterable and sortable by year, plus a streaming tracker for campaigns. It must not pass itself off as an official site; the existing copyright and fan-made notice stays.
+- **No playback:** Station never plays, embeds or hosts audio. Every listen action opens the official platform in a new tab. YouTube and Spotify are the priority platforms, then Apple Music and SoundCloud.
+- **Streaming tracker (new):**
+  - Admins pin a few "Đang cày" songs, each with a target (for example 1 million views).
+  - The site shows each pinned song's current count, its growth over the last 24 hours and 7 days, and how far it is from the target.
+  - YouTube view counts come automatically from the YouTube Data API v3, fetched hourly on the server, with snapshots stored in Supabase.
+  - Spotify stream counts are entered by hand by an admin each day, copied from the Spotify app. The official Spotify API gives no stream counts, and the user chose manual entry over paid data services or scrapers. Spotify numbers therefore show the date they were entered, and songs without a manual entry show YouTube numbers only.
+- **Undecided:** who holds the YouTube API key and where the hourly job runs (a Vercel cron function or Supabase scheduled function). The key must stay on the server.
+- **Evidence on hand:** the real catalog (`src/station/catalog.json`, 162 tracks with platform links) and the career milestones in `src/station/stationCatalog.js`. There are no real view histories yet; never show invented numbers.
