@@ -32,6 +32,7 @@ function Shape({name}) {
     case 'volume': return <><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15 9a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12"/></>;
     case 'volume-off': return <><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="m16 9 5 6m0-6-5 6"/></>;
     case 'play': return <><path d="m8 5 11 7-11 7V5Z"/></>;
+    case 'arrow-right': return <><path d="M5 12h14M13 6l6 6-6 6"/></>;
     case 'pause': return <><path d="M8 5h3v14H8zM15 5h3v14h-3z"/></>;
     case 'rotate': return <><path d="M20 7v5h-5"/><path d="M19 12a7.5 7.5 0 1 0 1 4"/></>;
     case 'lock': return <><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></>;

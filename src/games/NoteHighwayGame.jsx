@@ -1,11 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import HighwayStage, { LABEL } from '../features/note-highway/HighwayStage.jsx';
 import { thomPhotos } from '../features/note-highway/thom.js';
-import { asset, audioBytes, bestRecord, checkPlayable, getChart, listSongs, readHistory, saveHistory } from '../features/note-highway/repository.js';
+import { asset, audioBytes, bestRecord, bestRun, checkPlayable, getChart, listSongs, readHistory, saveHistory } from '../features/note-highway/repository.js';
 import { GAME_ID, RANKS, RULES, SETTINGS_KEY, HEART_BONUS, FEVER_MS } from '../features/note-highway/config.js';
 import { STAGES, stageProgress, stageFor, newlyUnlocked, stepsCloser } from '../features/note-highway/stages.js';
 import { validSession, verifyAdmin } from '../services/adminAuthService.js';
-import { enterFullscreen, isTouchDevice, leaveFullscreen, PORTRAIT_TOUCH } from '../features/note-highway/fullscreen.js';
+import { enterFullscreen, isPhone, isTouchDevice, leaveFullscreen, PORTRAIT_TOUCH } from '../features/note-highway/fullscreen.js';
 import Icon from '../Icon';
 import { gameEffect, CountUp } from '../effects/GameEffects.jsx';
 import { useTerminology } from '../mvc/terminology/views/TerminologyProvider.jsx';
@@ -20,10 +20,11 @@ const fold = (s) =>
     .replace(/đ/gi, 'd')
     .toLowerCase();
 const clock = (ms) => Math.floor(ms / 60000) + ':' + String(Math.floor(ms / 1000) % 60).padStart(2, '0');
-const GRADE_KEYS = ['Perfect', 'Good', 'Bad', 'Miss', 'Wrong'];
+// No Nhầm phím in Đêm Diễn: a tap away from any key costs nothing.
+const GRADE_KEYS = ['Perfect', 'Good', 'Bad', 'Miss'];
 const plain = (k) => LABEL[k].replace('!', '');
-// Percentages read the Vietnamese way everywhere: 97,5%.
-const pct = (n) => n.toLocaleString('vi-VN', { maximumFractionDigits: 1, minimumFractionDigits: 1 }) + '%';
+// Percentages read the Vietnamese way everywhere: 97,5%. Cut, not rounded: 89,96% must not read 90,0% with rank A.
+const pct = (n) => (Math.floor(n * 10 + 1e-6) / 10).toLocaleString('vi-VN', { maximumFractionDigits: 1, minimumFractionDigits: 1 }) + '%';
 /** A failure the player can read: our own message when it is written for players, else a plain line. */
 function trouble(e, text, retry) {
   if (!e?.forPlayers) console.error('Note Highway:', e);
@@ -53,7 +54,7 @@ const FINE = typeof matchMedia === 'function' && matchMedia('(pointer: fine)').m
 function toNextRank(accuracy) {
   const next = RANKS.findLast((r) => r.min > accuracy); // RANKS run S → D: the lowest rank above
   if (!next) return null;
-  return { rank: next.rank, gap: pct(next.min - accuracy) };
+  return { rank: next.rank, gap: pct(Math.max(0.1, Math.ceil((next.min - accuracy) * 10 - 1e-6) / 10)) };
 }
 
 /** How scoring works: on the song sheet, closed until asked. (The heart keys are not explained: a surprise in the song.) */
@@ -63,14 +64,14 @@ function ScoringHelp({ dep }) {
       <summary>Cách chấm điểm</summary>
       <ul>
         <li>
-          Điểm tính bằng {dep}. Mỗi phím: <b>{plain('Perfect')}</b> 100, <b>{plain('Good')}</b> 70, <b>{plain('Bad')}</b> 10, <b>{plain('Miss')}</b> 0. Chạm vào chỗ không có phím là <b>{plain('Wrong')}</b>, bị trừ 25.
+          Điểm tính bằng {dep}. Mỗi phím: <b>{plain('Perfect')}</b> 100, <b>{plain('Good')}</b> 70, <b>{plain('Bad')}</b> 10, <b>{plain('Miss')}</b> 0. Chạm vào chỗ không có phím thì không sao, nhưng chạm sớm ngay trước một phím là mất phím đó, nên đừng bấm đoán nha.
         </li>
-        <li>Phím dài: giữ tay tới hết phím, cứ khoảng nửa giây được chấm thêm một lần. Giữ càng xa, combo càng tăng.</li>
+        <li>Phím dài: giữ tay tới hết phím, cứ khoảng nửa giây được chấm thêm một lần. Giữ càng lâu, combo càng tăng.</li>
         <li>
-          Combo đứt khi {plain('Miss').toLowerCase()} hoặc {plain('Wrong').toLowerCase()}.
+          Combo đứt khi {plain('Miss').toLowerCase()}.
         </li>
         <li>
-          <b>Fever</b>: bấm trúng là thanh bên phải đầy dần, {plain('Miss').toLowerCase()} hay {plain('Wrong').toLowerCase()} thì bị trừ. Đầy thanh là vào Fever {FEVER_MS / 1000} giây (chọn "Tự bấm vào Fever" thì vào lúc bạn muốn), điểm mỗi phím <b>×2</b>. Phần nhân đôi là điểm thưởng, không tính vào độ chính xác.
+          <b>Fever</b>: bấm trúng là thanh bên phải đầy dần, {plain('Miss').toLowerCase()} thì bị trừ. Đầy thanh là vào Fever {FEVER_MS / 1000} giây (chọn "Tự bấm vào Fever" thì vào lúc bạn muốn), điểm mỗi phím <b>×2</b>. Phần nhân đôi là điểm thưởng, không tính vào độ chính xác.
         </li>
         <li>
           Hạng theo độ chính xác cả bài: <b>S</b> từ 90%, <b>A</b> từ 85%, <b>B</b> từ 70%, <b>C</b> từ 50%, dưới 50% là <b>D</b>. Hạng trong lúc chơi hiện sau 10 phím đầu.
@@ -90,14 +91,23 @@ function StagePicker({ history, chosen, onPick, all, songs }) {
       <div className="nh-stage-list">
         {stages.map((s) => (
           <label key={s.id} className={'nh-stage-chip theme-' + s.id + (s.unlocked ? '' : ' is-locked')}>
-            <input type="radio" name="nh-stage" value={s.id} checked={chosen === s.id} disabled={!s.unlocked} onChange={() => onPick(s.id)} />
+            {/* A locked stage stays reachable (Tab, screen readers) so its goal can be read; it just cannot be picked. */}
+            <input
+              type="radio"
+              name="nh-stage"
+              value={s.id}
+              checked={chosen === s.id}
+              aria-disabled={!s.unlocked || undefined}
+              aria-describedby={s.unlocked ? undefined : 'nh-goal-' + s.id}
+              onChange={() => s.unlocked && onPick(s.id)}
+            />
             <span className="nh-stage-swatch" aria-hidden="true" />
             <span className="nh-stage-text">
               <b>
                 <span>{s.name}</span>
               </b>
               {!s.unlocked && (
-                <small>
+                <small id={'nh-goal-' + s.id}>
                   <Icon name="lock" size={12} /> {s.goal} ({s.have}/{s.count})
                 </small>
               )}
@@ -265,7 +275,8 @@ export default function NoteHighwayGame({ onHome, saveRecord, onEvent, onResultR
     setError(null);
     setResult(null);
     // Still inside the tap: phones go fullscreen and sideways before the song loads.
-    if (landscape && isTouchDevice()) enterFullscreen(true);
+    // Touch screens play full screen; only phones are also turned sideways.
+    if (landscape && isTouchDevice()) enterFullscreen(isPhone());
     const context = (ctx.current ||= new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }));
     context.resume().catch(() => {});
     try {
@@ -301,7 +312,7 @@ export default function NoteHighwayGame({ onHome, saveRecord, onEvent, onResultR
     const entry = { ...r, rules: RULES, id: song.id, title: song.title, chartId, version, chartRevision: game.chart.revision, date: Date.now() };
     const after = saveHistory(entry);
     setHistory(after);
-    saveRecord?.('note-highway-' + song.id + '-' + chartId, { kind: 'score', value: r.score, label: r.score + ' ' + dep });
+    saveRecord?.('note-highway-' + song.id + '-' + chartId, { kind: 'score', value: r.score, label: r.score.toLocaleString('vi-VN') + ' ' + dep });
     onEvent?.({
       type: 'note_highway_finish',
       songId: song.id,
@@ -318,7 +329,7 @@ export default function NoteHighwayGame({ onHome, saveRecord, onEvent, onResultR
         metricKind: 'score',
         metricValue: r.score,
         variantLabel: song.title,
-        metricLabel: r.score + ' ' + dep,
+        metricLabel: r.score.toLocaleString('vi-VN') + ' ' + dep,
         // Online records only on a chart Admin published.
         eligible: r.score > 0 && (!song.bundled || (!import.meta.env.VITE_SUPABASE_URL && import.meta.env.DEV)),
         details: entry,
@@ -362,7 +373,7 @@ export default function NoteHighwayGame({ onHome, saveRecord, onEvent, onResultR
     </section>
   );
   const stageName = (id) => STAGES.find((x) => x.id === id).name;
-  const best = picked?.song ? bestRecord(history, picked.song.id, picked.chartId) : null,
+  const best = picked?.song ? bestRun(history, picked.song.id, picked.chartId) : null,
     stage = stageFor(history, settings.stage, allStages, playable),
     upright = typeof matchMedia === 'function' && matchMedia(PORTRAIT_TOUCH).matches;
   return (
@@ -508,7 +519,7 @@ export default function NoteHighwayGame({ onHome, saveRecord, onEvent, onResultR
                 </div>
                 <div>
                   <dt>{label('personalRecord', terminology)}</dt>
-                  <dd>{best ? 'Hạng ' + best.rank + ' · ' + pct(best.accuracy) : 'Chưa chơi'}</dd>
+                  <dd>{best ? <><span className="nh-nowrap">Hạng {best.rank}</span> <small>{pct(best.accuracy)}</small></> : <span className="nh-nowrap">Chưa chơi</span>}</dd>
                 </div>
               </dl>
               <StagePicker history={history} all={allStages} songs={playable} chosen={stage} onPick={(id) => setSettings((s) => ({ ...s, stage: id }))} />
@@ -552,7 +563,7 @@ export default function NoteHighwayGame({ onHome, saveRecord, onEvent, onResultR
           {rows.length > 0 && (
           <ul className="nh-rows">
             {rows.map((s) => {
-              const b = bestRecord(history, s.id);
+              const b = bestRun(history, s.id);
               return (
                 <li key={s.id}>
                   <button className="nh-song" data-song={s.id} disabled={!s.nh} onClick={() => open(s)}>

@@ -11,7 +11,9 @@ const canUseLocalPreview = env.DEV && env.VITE_PIANO_LOCAL !== 'false';
 export const json = async (url) => {
   const r = await fetch(url, { cache: 'no-cache' });
   if (!r.ok) throw Error('Chú chưa mở được thư viện nhạc, chim cá thử lại nha!');
-  return r.json();
+  return r.json().catch(() => {
+    throw Error('Chú chưa mở được thư viện nhạc, chim cá thử lại nha!');
+  });
 };
 
 const playable = (s) => s.visible !== false && Boolean(s.revision) && s.mode === SONG_MODE;
@@ -32,7 +34,7 @@ export async function listSongs() {
     const songs = await publishedSongs();
     if (songs.length || !canUseLocalPreview) return songs;
   } catch (e) {
-    if (!canUseLocalPreview) throw Error('Không tải được danh sách bài từ Supabase. ' + e.message);
+    if (!canUseLocalPreview) throw Error('Chú chưa tải được danh sách bài, chim cá kiểm tra mạng rồi thử lại nha!');
   }
   return (await bundledCatalog()).filter(playable);
 }

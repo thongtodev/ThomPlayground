@@ -239,6 +239,7 @@
   color: var(--nb-text-soft);
   font-size: 13px;
   line-height: 1.55;
+  text-wrap: pretty;
 }
 .nh-empty {
   margin-top: 16px;
@@ -382,6 +383,16 @@
   font-size: 20px;
   font-weight: 700;
   color: var(--nb-ink);
+}
+/* Song sheet best: 'Hạng S' on one line, the accuracy under it. */
+.nh-facts dd {
+  font-size: clamp(17px, 5.4vw, 20px);
+}
+.nh-facts dd small {
+  display: block;
+  font-family: inherit;
+  font-size: 15px;
+  color: var(--nb-text-soft);
 }
 .nh-kinds {
   display: flex;
@@ -529,7 +540,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .nh-fanchant,
 .nh-fever-note,
@@ -885,7 +896,8 @@
   border-radius: 12px;
   background: rgb(var(--nh-night) / 0.62);
 }
-.nh-score b {
+/* Only the score number: the live rank letter (.nh-rank b) keeps its own size. */
+.nh-score > b {
   display: block;
   font-size: clamp(26px, 4.6vmin, 44px);
   font-weight: 800;
@@ -1038,6 +1050,13 @@
   letter-spacing: 0.02em;
   white-space: nowrap;
   text-shadow: 0 3px 8px rgba(0, 0, 0, 0.75);
+}
+@media (pointer: fine) {
+  .nh-judge {
+    padding: 2px 12px;
+    border-radius: 12px;
+    background: rgb(var(--nh-night) / 0.72);
+  }
 }
 .nh-judge.grade-Perfect {
   color: var(--nh-yellow);
@@ -1285,6 +1304,34 @@
     opacity: 0;
     transform: translateY(-70px) scale(0.9);
   }
+}
+/* A long intro: when the first key comes. After the last key: a way to the result while the music plays out. */
+.nh-cue,
+.nh-end {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgb(var(--nh-night) / 0.78);
+  color: #fff;
+  font-size: clamp(14px, 2.2vmin, 17px);
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.nh-cue b {
+  font-variant-numeric: tabular-nums;
+}
+.nh-end {
+  pointer-events: auto;
+  min-height: 44px;
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
 }
 .nh-autoplay {
   position: absolute;
@@ -1647,13 +1694,30 @@
   .nh-head-thom {
     width: 76px;
   }
+  /* The note stays beside the rank (stacked, 'Chơi lại' fell below the first screen). */
   .nh-result-hero {
-    grid-template-columns: 1fr;
-    justify-items: center;
-    text-align: center;
+    grid-template-columns: 104px minmax(0, 1fr);
+    gap: 14px;
   }
-  .nh-result-hero .nh-badges {
-    justify-content: center;
+  .nh-thom-note {
+    width: 104px;
+  }
+}
+@media (max-width: 420px) {
+  /* Always three stats: one row, no lone third cell. */
+  .nh-result-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .nh-result-grid div {
+    padding: 8px 8px;
+  }
+  .nh-result-grid dd {
+    font-size: 18px;
+  }
+  .nh-actions button {
+    padding-inline: 10px;
+    font-size: 15px;
+    text-wrap: balance;
   }
 }
 @media (max-height: 520px) and (orientation: landscape) {
@@ -1674,6 +1738,7 @@
   }
   .nh-library:not(.is-open) .nh-library-head .back-link {
     padding: 0;
+    margin: 0;
   }
   /* Inside a song the sheet names it: the page title stays for screen readers only. */
   .nh-library.is-open .nh-library-head {

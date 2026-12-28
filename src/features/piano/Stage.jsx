@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { TilesRun } from './run.js';
-import { thresholdsOf, tierName } from './stars.js';
+import { thresholdsOf, tierName, earnedCrowns } from './stars.js';
 import StarRail from '../../components/StarRail.jsx';
 import { boardMetrics, tileBounds as bounds, insideTile, laneGaps } from './tiles.js';
 import { leadInMs } from './verses.js';
@@ -53,12 +53,17 @@ const INTRO_MS = 2500; // get-ready time when a stage follows another one (Verse
 
 export default function Stage({ song, map, ctx, buffer, onFinish, onBack, onHome, onReplay, lives = HEARTS, level = 'star', intro = '' }) {
   const canvas = useRef(null),
+    resumeButton = useRef(null),
     controls = useRef(null),
     [paused, setPaused] = useState(false),
     [started, setStarted] = useState(false),
     [hud, setHud] = useState({ score: 0, combo: 0, pct: 0, rate: 0, misses: 0, wrong: 0 });
   const correction = useRef(0);
   correction.current = Math.round(((ctx.outputLatency || 0) + (ctx.baseLatency || 0)) * 1000);
+  // The pause menu takes the focus, so Enter/Space and screen readers start on 'Tiếp tục'.
+  useEffect(() => {
+    if (paused) resumeButton.current?.focus();
+  }, [paused]);
 
   useEffect(() => {
     const el = canvas.current,
@@ -190,9 +195,9 @@ export default function Stage({ song, map, ctx, buffer, onFinish, onBack, onHome
       source = ctx.createBufferSource();
       source.buffer = buffer;
       source.connect(ctx.destination);
-      source.onended = () => {
-        if (active && !stopped && clock() >= map.durationMs - 50) finish();
-      };
+      // The frame loop ends the verse on the corrected clock, after the last key's late window
+      // (with Bluetooth earbuds the sound is heard later than it is rendered). This is a fallback.
+      source.onended = () => setTimeout(() => active && !stopped && finish(), run.late + 400);
       source.start(audioAtCtx, ((map.startMs || 0) + audioFrom) / 1000, Math.max(0.05, (map.durationMs - audioFrom) / 1000));
       active = true;
       first = 0;
@@ -216,11 +221,14 @@ export default function Stage({ song, map, ctx, buffer, onFinish, onBack, onHome
           rate: (100 * run.score) / (run.maxScore || 1),
           misses: heartsLost,
           wrong: run.counts.Wrong,
+          miss: run.counts.Miss,
+          bad: run.counts.Bad,
+          units: run.units,
           countdown: t < 0 ? Math.ceil(-t / 1000) : 0,
         });
       }
       if (outOfHearts) return fail(t);
-      if (clock() >= map.durationMs + 350) return finish();
+      if (t >= map.durationMs + run.late + 50) return finish();
       raf = requestAnimationFrame(frame);
     }
     function tileGradient(top, bottom, a, b) {
@@ -411,9 +419,14 @@ export default function Stage({ song, map, ctx, buffer, onFinish, onBack, onHome
       // Same geometry as drawing, with slack below/above for thumbs near the line.
       // A hold already in progress in this lane (re-grabbed after a pause, while
       // the resume pre-roll redraws it higher up) takes a touch anywhere in its lane.
+      // Below the target frames (the strip down to the screen edge) any touch in the lane
+      // counts while its key is in time: thumbs rest low, and the lane lights up there.
       const valid =
         target &&
-        (!point || (run.holds.has(lane) && !run.holds.get(lane).broken) || insideTile(tileBounds(target, t, metrics), point.x, point.y, metrics.head * 0.35));
+        (!point ||
+          (run.holds.has(lane) && !run.holds.get(lane).broken) ||
+          point.y >= metrics.hitY ||
+          insideTile(tileBounds(target, t, metrics), point.x, point.y, metrics.head * 0.35));
       // Finger position in lanes (float) so slides can follow it.
       const x = point ? point.x / metrics.lane - 0.5 : lane;
       let hit = valid && run.press(lane, t, id, x);
@@ -429,6 +442,9 @@ export default function Stage({ song, map, ctx, buffer, onFinish, onBack, onHome
         if (hit === 'hit' && run.waiting(target.id)) fx.glow(lane, performance.now());
         return;
       }
+      // Before the first key has come onto the board a tap does nothing.
+      const firstKey = map.notes[0];
+      if (firstKey && tileBounds(firstKey, t, metrics).y + tileBounds(firstKey, t, metrics).h <= 0) return;
       // A tap on an empty part of the board, or on a key above one that is still
       // waiting: Wrong (−25 and the combo breaks).
       const spam = run.stray(t);
@@ -484,10 +500,9 @@ export default function Stage({ song, map, ctx, buffer, onFinish, onBack, onHome
       else if (!e.repeat) down('k' + e.code, lane, null);
     };
     const pauseKey = (e) => {
-      if (e.code === 'Escape' || e.code === 'Space') {
-        e.preventDefault();
-        if (active) halt();
-      }
+      if (!active || (e.code !== 'Escape' && e.code !== 'Space')) return;
+      e.preventDefault();
+      halt();
     };
     const visibility = () => document.hidden && halt();
     const interruption = () => ctx.state !== 'running' && halt();
@@ -537,8 +552,14 @@ export default function Stage({ song, map, ctx, buffer, onFinish, onBack, onHome
   // Tier rail (stars on Verse 1, crowns on Verse 2): full at the 3rd threshold.
   const thresholds = thresholdsOf(level),
     top = thresholds[2],
+    // Crowns (75/88/95) start the rail at 50 % so the 2nd and 3rd do not overlap on a phone.
+    floor = level === 'crown' ? 50 : 0,
     name = tierName(level),
-    tiers = thresholds.filter((need) => hud.rate >= need).length,
+    // Crowns: the 3rd also needs a clean run (the same rule as the result, stars.js earnedCrowns).
+    tiers =
+      level === 'crown'
+        ? earnedCrowns({ accuracy: hud.rate, units: hud.units, Miss: hud.miss || 0, Wrong: hud.wrong || 0, Bad: hud.bad || 0, completed: true })
+        : thresholds.filter((need) => hud.rate >= need).length,
     hearts = lives ? Math.max(0, lives - hud.misses) : null;
   return (
     <section className="piano-stage" aria-label={'Đang chơi ' + song.title}>
@@ -547,7 +568,10 @@ export default function Stage({ song, map, ctx, buffer, onFinish, onBack, onHome
           <Icon name="pause" size={18} />
         </button>
         <div className="piano-hud-title">
-          <strong>{song.title}</strong>
+          <span className="piano-hud-name">
+            <strong>{song.baseTitle || song.title}</strong>
+            {song.verseName && <span className="piano-hud-verse">{song.verseName}</span>}
+          </span>
           {hearts !== null && (
             <span className="piano-hearts" role="img" aria-label={'Còn ' + hearts + ' trên ' + lives + ' trái tim'}>
               {Array.from({ length: lives }, (_, i) => (
@@ -566,16 +590,16 @@ export default function Stage({ song, map, ctx, buffer, onFinish, onBack, onHome
       <StarRail
         className={'piano-star-rail' + (level === 'crown' ? ' crown' : '')}
         icon={level === 'crown' ? 'crown' : 'star'}
-        progress={Math.min(100, (100 * hud.rate) / top)}
+        progress={Math.max(0, Math.min(100, (100 * (hud.rate - floor)) / (top - floor)))}
         label={level === 'crown' ? 'Vương miện đang đạt' : 'Sao đang đạt'}
         valueText={tiers + ' trên 3 ' + name}
         milestones={thresholds.map((need, i) => ({
           label: i + 1 + ' ' + name,
           caption: '',
           title: i + 1 + ' ' + name + ': ' + need + '%',
-          ariaLabel: i + 1 + ' ' + name + (hud.rate >= need ? ' · đã đạt' : ''),
-          reached: hud.rate >= need,
-          position: (100 * need) / top,
+          ariaLabel: i + 1 + ' ' + name + (i < tiers ? ' · đã đạt' : ''),
+          reached: i < tiers,
+          position: (100 * (need - floor)) / (top - floor),
         }))}
       />
       <div className="piano-hud-bar">
@@ -591,9 +615,9 @@ export default function Stage({ song, map, ctx, buffer, onFinish, onBack, onHome
         </div>
       )}
       {paused && (
-        <div className="piano-overlay" role="dialog" aria-label="Tạm dừng">
+        <div className="piano-overlay" role="dialog" aria-modal="true" aria-label="Tạm dừng">
           <h2>Tạm dừng</h2>
-          <button className="piano-primary" onClick={() => controls.current?.play(true)}>
+          <button className="piano-primary" ref={resumeButton} onClick={() => controls.current?.play(true)}>
             Tiếp tục
           </button>
           <button onClick={onReplay}>Chơi lại</button>

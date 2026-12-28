@@ -59,6 +59,7 @@ function Home({onChoose,records,images,onLeaderboard,progress,albums,games}) {
    <div id="home-record-list">{(expanded?totals:totals.slice(0,3)).map(({game,label})=><button type="button" key={game.id} onClick={()=>onLeaderboard(game.id)} className="home-record-row"><Icon name={game.icon} size={20}/><span>{game.name}</span><strong>{label}</strong></button>)}</div>
    {totals.length>3&&<button type="button" className="home-record-more" aria-expanded={expanded} aria-controls="home-record-list" onClick={()=>setExpanded(!expanded)}>{expanded?'Thu gọn':`Xem thêm ${totals.length-3} trò`}</button>}
   </section>}
+  <a className="home-station" href="/station/"><Icon name="music" size={22}/><span><b>Sang Thơm Station</b><small>Bài cả nhà đang cày và kho bài của JGKiD, Da LAB</small></span><span className="home-station-arrow" aria-hidden="true"><Icon name="arrow-right" size={22}/></span></a>
   <footer className="footer"><span>THƠM PLAYGROUND <b><Icon name="sparkles" size={12}/></b> BY CHAYSOCUNGQUACHVANTHOM</span></footer></main>; }
 
 function Collection({onHome,config,progress,games=GAMES}){

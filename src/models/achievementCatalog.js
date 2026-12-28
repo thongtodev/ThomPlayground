@@ -50,7 +50,7 @@ const previousRewardDescriptions={
 export const DEFAULT_REWARDS = [
  {"id":"piano-first","title":"Nốt nhạc đầu tiên","description":"Chim cá đạt một nốt Perfect.","game":"piano","metric":"piano_perfect","target":1,"icon":"star","tier":"bronze"},
  {"id":"piano-rhythm","title":"Nhịp điệu nhà Thơm","description":"Chim cá chơi hết ba lượt có ghi điểm.","game":"piano","metric":"piano_runs","target":3,"icon":"star","tier":"bronze"},
- {"id":"piano-combo-300","title":"Combo 300","description":"Chim cá nối đúng 300 nốt liên tiếp.","game":"piano","metric":"piano_combo","target":300,"icon":"star","tier":"gold"},
+ {"id":"piano-combo-300","title":"Combo 200","description":"Chim cá đánh đúng liên tiếp 200 phím.","game":"piano","metric":"piano_combo","target":200,"icon":"star","tier":"gold"},
  {"id":"piano-perfect","title":"Perfect Master","description":"Chim cá đạt 100 Perfect trong một lượt.","game":"piano","metric":"piano_perfect","target":100,"icon":"star","tier":"gold"},
  {"id":"piano-100","title":"Trọn vẹn từng nốt","description":"Chim cá đạt độ chính xác 100%.","game":"piano","metric":"piano_accuracy","target":100,"icon":"star","tier":"gold"},
  {"id":"piano-three-stars","title":"Trọn ba sao","description":"Chim cá đạt ba sao trong một lượt chơi Piano.","game":"piano","metric":"piano_three_stars","target":1,"icon":"star","tier":"bronze"},

@@ -223,6 +223,35 @@ test('fan cứu combo: a whole fanchant earns a shield; the next Miss or Wrong k
   assert.equal(r.fullCombo, false);
 });
 
+test('fan cứu combo: one shield covers one whole mistake (a missed Double, an unplayed hold, a dropped hold)', () => {
+  const lead = [tap(1, 0, 1000), tap(2, 1, 1500), tap(3, 2, 2000), tap(4, 3, 2500)];
+  const cases = {
+    double: [tap(10, 0, 4000), tap(11, 3, 4000)],
+    unplayedHold: [hold(10, 1, 4000, 1500)],
+    droppedHold: [hold(10, 1, 4000, 1500)],
+  };
+  for (const [name, mistake] of Object.entries(cases)) {
+    const notes = [...lead, ...mistake, tap(20, 2, 7000)];
+    const run = new NoteHighwayRun({ hitWindowMs: 150, notes });
+    run.hearts.clear();
+    for (const n of lead) {
+      run.press(n.lane, n.atMs);
+      run.release(n.lane, n.atMs + 40);
+    }
+    run.shields = 1;
+    if (name === 'droppedHold') {
+      run.press(1, 4000, 'f');
+      run.release(1, 4400, 'f');
+    }
+    run.advance(6000);
+    assert.deepEqual([run.shields, run.saves], [0, 1], name);
+    assert.ok(run.combo >= 4, name + ': combo kept, got ' + run.combo);
+    run.press(2, 7000);
+    assert.ok(run.combo >= 5, name + ': the combo carries on');
+    assert.equal(run.result().fullCombo, false, name);
+  }
+});
+
 test('fanchant: three single taps in a row in the busiest part become hearts; each hit adds 100 to the score, not the accuracy', () => {
   const notes = [];
   let id = 1;

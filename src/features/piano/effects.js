@@ -92,7 +92,7 @@ export function createEffects({ reduced = false } = {}) {
     /** A tap on the wrong key (empty board or not the lowest key): the lane blinks red, "−25" shows the score lost. */
     wrong(lane, m, now) {
       lanes.push({ lane, born: now, life: 220, color: GRADE_COLORS.Miss });
-      texts.push({ text: 'Sai −25', x: lane * m.lane + m.lane / 2, y: m.hitY - m.head * 0.5, born: now, life: 500, color: GRADE_COLORS.Wrong, size: m.lane * 0.15 });
+      texts.push({ text: 'Nhầm −25', x: lane * m.lane + m.lane / 2, y: m.hitY - m.head * 0.5, born: now, life: 500, color: GRADE_COLORS.Wrong, size: m.lane * 0.15 });
     },
     /** A chord key pressed, waiting for its partner: a neutral glow, no grade yet. */
     glow(lane, now) {
@@ -204,8 +204,10 @@ export function createEffects({ reduced = false } = {}) {
         const pop = k < 0.15 ? 0.7 + (k / 0.15) * 0.45 : 1.15 - Math.min(0.15, (k - 0.15) * 0.4);
         g.globalAlpha = k > 0.6 ? 1 - (k - 0.6) / 0.4 : 1;
         g.font = '800 ' + Math.round(Math.max(13, t.size) * pop) + 'px system-ui, sans-serif';
-        g.lineWidth = Math.max(3, t.size * 0.18);
-        g.strokeStyle = 'rgba(29,23,41,.85)';
+        // A thick round outline: the word sits on lit bars and flashes of its own colour.
+        g.lineJoin = 'round';
+        g.lineWidth = Math.max(4, t.size * 0.32);
+        g.strokeStyle = 'rgba(29,23,41,.88)';
         g.strokeText(t.text, t.x, t.y - k * t.size * 1.6);
         g.fillStyle = t.color;
         g.fillText(t.text, t.x, t.y - k * t.size * 1.6);

@@ -16,7 +16,56 @@
   white-space: nowrap;
 }
 .piano-library-head {
-  padding: 4px 0 14px;
+  position: relative;
+  padding: 4px 128px 14px 0;
+}
+.piano-howto {
+  max-width: 46ch;
+  margin-top: 0.5em !important;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+@media (pointer: coarse) {
+  .piano-howto-keys {
+    display: none;
+  }
+}
+/* Thơm taped to the page, like on the Đêm Diễn list. */
+.piano-head-thom {
+  position: absolute;
+  top: 8px;
+  right: 6px;
+  width: 104px;
+  margin: 0;
+  padding: 5px 5px 18px;
+  background: var(--nb-sticker-edge, #fff);
+  box-shadow: 1px 3px 6px var(--nb-shadow, rgba(0, 0, 0, 0.3));
+  transform: rotate(4deg);
+}
+.piano-head-thom::before {
+  content: '';
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  width: 62px;
+  height: 20px;
+  background: var(--nb-tape, rgba(255, 244, 190, 0.78));
+  border-left: 1px dashed var(--nb-tape-edge, transparent);
+  border-right: 1px dashed var(--nb-tape-edge, transparent);
+  transform: translateX(-50%) rotate(-6deg);
+}
+.piano-head-thom img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+@media (max-width: 600px) {
+  .piano-library-head {
+    padding-right: 92px;
+  }
+  .piano-head-thom {
+    width: 76px;
+  }
 }
 .piano-library-head .eyebrow {
   display: block;
@@ -165,6 +214,16 @@
   letter-spacing: 2px;
   color: #ffe08a;
 }
+.piano-verse b i {
+  font-style: normal;
+}
+.piano-verse b .off {
+  color: #8c8399;
+}
+.piano-verse-rule {
+  font-size: 13px;
+  color: #b9b0c8;
+}
 .piano-verse.crown b {
   color: #f6cf67;
 }
@@ -174,7 +233,7 @@
 .piano-verse.locked b {
   color: #8c8399;
 }
-@media (max-width: 420px) {
+@media (max-width: 339px) {
   .piano-verses {
     grid-template-columns: 1fr;
   }
@@ -220,7 +279,50 @@
   padding: 24px;
   text-align: center;
   background: var(--ds-overlay);
-  color: var(--ds-text);
+  color: #f8f4ef;
+}
+.piano-loading .piano-loading-cancel {
+  margin-top: 8px;
+  min-width: 120px;
+  min-height: 44px;
+  font: inherit;
+  font-weight: 700;
+  border-radius: 999px;
+  border: 1.5px solid currentColor;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+/* A song that could not start: pinned where the player is, not under a long list. */
+.piano-notice {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 9997;
+  width: min(92vw, 440px);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 10px 10px 16px;
+  border-radius: 14px;
+  background: #241d36;
+  color: #f8f4ef;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+.piano-notice p {
+  flex: 1;
+  margin: 0;
+  text-wrap: pretty;
+}
+.piano-library .piano-notice button {
+  flex: none;
+  min-height: 44px;
+  background: transparent;
+  color: inherit;
+  border: 1.5px solid currentColor;
+  font-weight: 700;
 }
 .piano-loading p {
   font-size: 18px;
@@ -451,6 +553,29 @@
     max-width: 520px;
     margin: 0 auto;
   }
+  /* The HUD sits over the board's column, where the player is looking. */
+  .piano-hud,
+  .piano-hud-bar {
+    width: 100%;
+    max-width: 520px;
+    margin-inline: auto;
+    box-sizing: border-box;
+  }
+}
+.piano-hud-name {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+}
+.piano-hud-name strong {
+  min-width: 0;
+}
+.piano-hud-verse {
+  flex-shrink: 0;
+  margin-left: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  opacity: 0.8;
 }
 
 /* HUD: hearts (5 misses allowed) and the shared three-star rail. */
@@ -491,6 +616,13 @@
   margin: 4px 28px 8px 16px;
   height: 18px;
 }
+@media (min-width: 720px) {
+  /* Over the 520px board, like the score above it. */
+  .piano-star-rail.tkc-star-rail {
+    max-width: 476px;
+    margin-inline: max(16px, calc(50% - 244px)) max(28px, calc(50% - 232px));
+  }
+}
 .piano-star-rail.tkc-star-rail .tkc-score-track {
   height: 18px;
   padding: 2px;
@@ -526,6 +658,7 @@
   left: 50%;
   top: 38%;
   transform: translate(-50%, -50%);
+  width: max-content;
   max-width: 90%;
   padding: 12px 20px;
   border-radius: 14px;

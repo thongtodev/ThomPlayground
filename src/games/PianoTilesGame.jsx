@@ -1,6 +1,6 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { verseStage } from '../features/piano/verses.js';
-import { earnedTier, tierText, tierName } from '../features/piano/stars.js';
+import { earnedTier, tierText, tierName, crownText, starText } from '../features/piano/stars.js';
 import { HISTORY_KEY, RULES, bestRecord, verse2Unlocked } from '../features/piano/records.js';
 import SongRanking from '../features/piano/SongRanking.jsx';
 import Stage from '../features/piano/Stage.jsx';
@@ -33,6 +33,23 @@ export const VERSES = [
   { verse: 2, level: 'crown', name: 'Crown', title: 'Thử thách Vương miện' },
 ];
 const GRADE_KEYS = ['Perfect', 'Good', 'Bad', 'Miss', 'Wrong'];
+const VI = /[ăâđêôơưàáảãạèéẻẽẹìíỉĩịòóỏõọùúủũụỳýỷỹỵ]/i;
+/** A song that could not be opened, said the way a fan reads it (browser errors are English). */
+function friendly(e) {
+  if (e?.name === 'EncodingError' || /decod/i.test(e?.message || '')) return 'Chú chưa mở được nhạc của bài này, chim cá chọn bài khác nha!';
+  if (VI.test(e?.message || '')) return e.message;
+  return 'Mạng đang chập chờn, chim cá kiểm tra mạng rồi thử lại nha!';
+}
+/** Earned and missing stars or crowns in two colours: 1★ and 3★ must not look alike. */
+function TierMarks({ level, n }) {
+  const all = level === 'crown' ? crownText(n) : starText(n);
+  return (
+    <b aria-label={n + ' trên 3 ' + tierName(level)}>
+      <i className="on">{all.slice(0, n)}</i>
+      <i className="off">{all.slice(n)}</i>
+    </b>
+  );
+}
 
 function Cover({ song }) {
   const [url, set] = useState('');
@@ -64,7 +81,8 @@ export default function PianoTilesGame({ onHome, saveRecord, onEvent, onResultRe
     [game, setGame] = useState(null),
     [result, setResult] = useState(null),
     [loadingSong, setLoadingSong] = useState(null),
-    [error, setError] = useState(''),
+    [error, setError] = useState(''), // the song list could not be loaded
+    [notice, setNotice] = useState(''), // a song could not be started (shown where the player is looking)
     [refreshKey, retry] = useState(0),
     [loading, setLoading] = useState(true);
   const ctx = useRef(null),
@@ -72,7 +90,10 @@ export default function PianoTilesGame({ onHome, saveRecord, onEvent, onResultRe
     // Decoded audio + charts of the last songs played: a replay starts at once.
     loaded = useRef(new Map()),
     // Win/lose effect for the result about to show (fired once it is on screen).
-    outcome = useRef(null);
+    outcome = useRef(null),
+    // The song last opened: the list comes back to it after a game.
+    lastSong = useRef(null),
+    resultBox = useRef(null);
   const LOADED_MAX = 2;
 
   useEffect(() => {
@@ -109,6 +130,28 @@ export default function PianoTilesGame({ onHome, saveRecord, onEvent, onResultRe
       return () => clearTimeout(t);
     }
   }, [result]);
+  // A result opening below the fold (phone landscape) is brought into view; its title takes the focus.
+  useEffect(() => {
+    const box = resultBox.current;
+    if (!result || !box) return;
+    if (box.getBoundingClientRect().top > window.innerHeight * 0.4) box.scrollIntoView({ block: 'start' });
+    box.querySelector('h2')?.focus({ preventScroll: true });
+  }, [result]);
+  // Back on the list: the song just played, not the top of a long list.
+  useLayoutEffect(() => {
+    if (game || result || !lastSong.current) return;
+    const row = document.querySelector('.piano-track[data-song="' + lastSong.current + '"]');
+    if (!row) return;
+    row.scrollIntoView({ block: 'center' });
+    row.querySelector('.piano-verse')?.focus({ preventScroll: true });
+  }, [game, result]);
+  // Escape cancels a song that is still downloading.
+  useEffect(() => {
+    if (!loadingSong) return;
+    const onKey = (e) => e.key === 'Escape' && cancelLoading();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [loadingSong]);
   useEffect(
     () => () => {
       ticket.current++;
@@ -133,7 +176,7 @@ export default function PianoTilesGame({ onHome, saveRecord, onEvent, onResultRe
       map: verseStage(chart, Math.round(buffer.duration * 1000)),
       buffer,
       pack,
-      song: { ...song, title: song.title + ' · ' + spec.name },
+      song: { ...song, title: song.title + ' · ' + spec.name, baseTitle: song.title, verseName: spec.name },
       base: song,
       verse,
       level: spec.level,
@@ -147,10 +190,11 @@ export default function PianoTilesGame({ onHome, saveRecord, onEvent, onResultRe
   async function start(song, verse) {
     const seq = ++ticket.current,
       spec = VERSES[verse - 1];
-    setError('');
+    setNotice('');
     setResult(null);
+    lastSong.current = song.id;
     if (verse === 2 && !verse2Unlocked(history, song.id)) {
-      setError('Đạt 3★ ở Star để mở Crown nha!');
+      setNotice('Đạt 3★ ở Star để mở Crown nha!');
       return;
     }
     const context = (ctx.current ||= new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }));
@@ -162,12 +206,25 @@ export default function PianoTilesGame({ onHome, saveRecord, onEvent, onResultRe
       return;
     }
     setLoadingSong({ song, spec, progress: 0 });
+    // A download that stops moving for 25 s gives up (the player can also press Hủy).
+    let moved = Date.now(),
+      watch = 0;
+    const stalled = new Promise((_, reject) => {
+      watch = setInterval(() => {
+        if (seq !== ticket.current) clearInterval(watch);
+        else if (Date.now() - moved > 25000) reject(Error('Mạng chậm quá, chú chưa tải xong bài này. Chim cá thử lại sau nha!'));
+      }, 1000);
+    });
     try {
-      const [pack, buffer] = await Promise.all([
-        getPack(song),
-        audioBytes(song, (p) => seq === ticket.current && setLoadingSong((l) => (l ? { ...l, progress: p } : l))).then((bytes) =>
-          context.decodeAudioData(bytes),
-        ),
+      const [pack, buffer] = await Promise.race([
+        Promise.all([
+          getPack(song),
+          audioBytes(song, (p) => {
+            moved = Date.now();
+            if (seq === ticket.current) setLoadingSong((l) => (l ? { ...l, progress: p } : l));
+          }).then((bytes) => context.decodeAudioData(bytes)),
+        ]),
+        stalled,
       ]);
       if (seq !== ticket.current) return;
       if ([pack.star, pack.crown].some((c) => Math.abs(buffer.duration * 1000 - c.durationMs) > 300))
@@ -178,10 +235,21 @@ export default function PianoTilesGame({ onHome, saveRecord, onEvent, onResultRe
       setRevs((r) => ({ ...r, [song.id]: { 1: pack.star.revision, 2: pack.crown.revision } }));
       setGame(stageFor(song, pack, buffer, verse));
     } catch (e) {
-      if (seq === ticket.current) setError(e.message);
+      if (seq === ticket.current) {
+        if (!VI.test(e?.message || '')) console.warn('Piano:', e);
+        setNotice(friendly(e));
+      }
     } finally {
+      clearInterval(watch);
       if (seq === ticket.current) setLoadingSong(null);
     }
+  }
+  function cancelLoading() {
+    ticket.current++;
+    setLoadingSong(null);
+    // Back to the button that was pressed, so the keyboard keeps its place.
+    const id = lastSong.current;
+    requestAnimationFrame(() => document.querySelector('.piano-track[data-song="' + id + '"] .piano-verse')?.focus({ preventScroll: true }));
   }
 
   function finish(r) {
@@ -189,7 +257,7 @@ export default function PianoTilesGame({ onHome, saveRecord, onEvent, onResultRe
     if (r.failed) {
       // Out of hearts: no record, no leaderboard entry; show how far the player got.
       outcome.current = 'lose';
-      setResult({ ...r, ...common, tier: 0, totalMs: game.map.durationMs });
+      setResult({ ...r, ...common, tier: 0, totalMs: game.map.durationMs, before: game.before || null });
       setGame(null);
       return;
     }
@@ -213,7 +281,7 @@ export default function PianoTilesGame({ onHome, saveRecord, onEvent, onResultRe
     saveRecord?.('piano-verse-' + entry.id + '-' + entry.verse + '-' + entry.rev, {
       kind: 'score',
       value: r.score,
-      label: r.score + ' ' + dep,
+      label: r.score.toLocaleString('vi-VN') + ' ' + dep,
     });
     onEvent?.({
       type: 'piano_finish',
@@ -235,7 +303,7 @@ export default function PianoTilesGame({ onHome, saveRecord, onEvent, onResultRe
         metricKind: 'score',
         metricValue: r.score,
         variantLabel: game.song.title,
-        metricLabel: r.score + ' ' + dep,
+        metricLabel: r.score.toLocaleString('vi-VN') + ' ' + dep,
         eligible: r.score > 0 && (!game.base.bundled || (!import.meta.env.VITE_SUPABASE_URL && import.meta.env.DEV)),
         details: entry,
       },
@@ -288,10 +356,19 @@ export default function PianoTilesGame({ onHome, saveRecord, onEvent, onResultRe
         </button>
         <span className="eyebrow">PIANO TILES · THƠM PLAYGROUND</span>
         <h1>Phím Đàn Nhà Thơm</h1>
+        {!result && (
+          <p className="piano-howto">
+            Chạm phím đen khi nó rơi vào khung. <b>Phím dài</b> giữ tới hết, <b>dải tím</b> trượt tay theo. Có <b>5 tim</b>, trượt phím nào mất
+            tim đó. Đạt <b>3★ ở Star</b> là mở Crown.<span className="piano-howto-keys"> Máy tính bấm D F J K.</span>
+          </p>
+        )}
         {songs.length > 0 && <p>{songs.length} bài</p>}
+        <figure className="piano-head-thom" aria-hidden="true">
+          <img alt="" src="/thom-kim-cuong/tiles/tkc_10.webp" />
+        </figure>
       </header>
       {result ? (
-        <section className={'piano-result' + (result.failed ? ' failed' : '') + (result.level === 'crown' ? ' crown' : '')} aria-label="Kết quả">
+        <section ref={resultBox} className={'piano-result' + (result.failed ? ' failed' : '') + (result.level === 'crown' ? ' crown' : '')} aria-label="Kết quả">
           {result.failed && (
             <p className="piano-result-failed">
               <span aria-hidden="true">💔</span> Hết tim rồi, thử lại nha! · {clock(result.reachedMs)} / {clock(result.totalMs)}
@@ -302,7 +379,7 @@ export default function PianoTilesGame({ onHome, saveRecord, onEvent, onResultRe
               <Icon name="music" size={18} /> Xong {VERSES[result.verse - 1].name}!
             </p>
           )}
-          <h2>{result.display}</h2>
+          <h2 tabIndex={-1}>{result.display}</h2>
           <div className="piano-result-stars">
             <ResultStars
               count={result.tier}
@@ -343,7 +420,11 @@ export default function PianoTilesGame({ onHome, saveRecord, onEvent, onResultRe
               </span>
             ))}
           </p>
-          {result.before && <p className="piano-muted">Star: {result.before.score} {dep} · ★★★</p>}
+          {result.before && (
+            <p className="piano-muted">
+              Star: {result.before.score.toLocaleString('vi-VN')} {dep} · ★★★{result.before.newBest ? ' · Kỷ lục mới!' : ''}
+            </p>
+          )}
           {(result.failed || best) && (
             <p className="piano-muted">
               {result.failed
@@ -378,13 +459,14 @@ export default function PianoTilesGame({ onHome, saveRecord, onEvent, onResultRe
               onChange={(e) => search(e.target.value)}
             />
           </label>
+          {rows.length > 0 && (
           <ul className="piano-rows">
             {rows.map((s) => {
               const open = verse2Unlocked(history, s.id),
                 v1 = bestFor(s.id, 1),
                 v2 = bestFor(s.id, 2);
               return (
-                <li className="piano-track" key={s.id}>
+                <li className="piano-track" key={s.id} data-song={s.id}>
                   <button className="piano-song" disabled={Boolean(loadingSong)} onClick={() => start(s, 1)}>
                     <Cover song={s} />
                     <span className="piano-song-text">
@@ -395,27 +477,32 @@ export default function PianoTilesGame({ onHome, saveRecord, onEvent, onResultRe
                   </button>
                   <div className="piano-verses">
                     <button className="piano-verse star" disabled={Boolean(loadingSong)} onClick={() => start(s, 1)}>
-                      <span>Star{v1 ? ' · ' + v1.score + ' ' + dep : ''}</span>
-                      <b aria-label={(v1?.tier || 0) + ' trên 3 sao'}>{tierText('star', v1?.tier || 0)}</b>
+                      <span>Star{v1 ? ' · ' + v1.score.toLocaleString('vi-VN') + ' ' + dep : ''}</span>
+                      <TierMarks level="star" n={v1?.tier || 0} />
                     </button>
                     <button
                       className={'piano-verse crown' + (open ? '' : ' locked')}
                       disabled={Boolean(loadingSong)}
                       aria-disabled={!open}
                       title={open ? undefined : 'Cần 3★ ở Star'}
+                      aria-describedby={open ? undefined : 'piano-crown-rule'}
                       onClick={() => start(s, 2)}
                     >
                       <span>
                         {open ? 'Crown' : '🔒 Crown'}
-                        {v2 ? ' · ' + v2.score + ' ' + dep : ''}
+                        {v2 ? ' · ' + v2.score.toLocaleString('vi-VN') + ' ' + dep : ''}
                       </span>
-                      <b aria-label={(v2?.tier || 0) + ' trên 3 vương miện'}>{tierText('crown', v2?.tier || 0)}</b>
+                      {open || v2 ? <TierMarks level="crown" n={v2?.tier || 0} /> : <small className="piano-verse-rule">Cần 3★ ở Star</small>}
                     </button>
                   </div>
                 </li>
               );
             })}
           </ul>
+          )}
+          <p id="piano-crown-rule" className="sr-only">
+            Đạt 3 sao ở Star để mở Crown.
+          </p>
           {loading && <p className="piano-muted">Đang mở thư viện nhạc…</p>}
           {!loading && !error && !songs.length && (
             <section className="piano-empty">
@@ -438,6 +525,17 @@ export default function PianoTilesGame({ onHome, saveRecord, onEvent, onResultRe
             {loadingSong.song.title} · {loadingSong.spec.name}
           </p>
           {loadingSong.progress > 0 && loadingSong.progress < 1 && <small>{Math.round(loadingSong.progress * 100)}%</small>}
+          <button type="button" className="piano-loading-cancel" onClick={cancelLoading}>
+            Hủy
+          </button>
+        </div>
+      )}
+      {notice && (
+        <div className="piano-notice" role="alert">
+          <p>{notice}</p>
+          <button type="button" onClick={() => setNotice('')}>
+            Đóng
+          </button>
         </div>
       )}
       {error && (

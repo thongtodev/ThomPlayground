@@ -19,6 +19,6 @@ export function earnedCrowns(r) {
 }
 export const earnedTier = (level, r) => (r.failed ? 0 : level === 'crown' ? earnedCrowns(r) : earnedStars(r.accuracy));
 export const starText = (n) => '★'.repeat(n) + '☆'.repeat(3 - n);
-export const crownText = (n) => '♛'.repeat(n) + '♔'.repeat(3 - n);
+export const crownText = (n) => '♛'.repeat(n) + '♕'.repeat(3 - n);
 export const tierText = (level, n) => (level === 'crown' ? crownText(n) : starText(n));
 export const tierName = (level) => (level === 'crown' ? 'vương miện' : 'sao');

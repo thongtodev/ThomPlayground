@@ -31,6 +31,7 @@ export class NoteHighwayRun extends PianoRun {
     this.shields = 0; // "fan cứu combo" in hand
     this.saves = 0; // combos kept by a shield
     this.savedAt = -Infinity;
+    this.shieldKey = null; // beat of the key the last shield covered
     this.hearts = fanchantOf(map.notes); // note id -> { chant, index }
     this.heartHits = 0;
     this.chants = 0; // chants with all their hearts hit
@@ -41,6 +42,7 @@ export class NoteHighwayRun extends PianoRun {
     this.feverEnd = -Infinity; // game time the current Fever ends
     this.feverBonus = 0; // the doubled points
     this.fevers = 0;
+    this.feedbackX2 = false; // the latest judgement word was a doubled key
   }
   /** Is Fever on at time t (default: the run's clock)? */
   feverAt(t = this.last) {
@@ -67,22 +69,36 @@ export class NoteHighwayRun extends PianoRun {
   ignite(t = this.last) {
     if (!this.ready) return false;
     this.charge = 0;
-    this.feverEnd = t + FEVER_MS;
+    // From the run's own clock: a Space during the resume count-in (rewound clock) still gets all of FEVER_MS.
+    this.feverEnd = Math.max(t, this.last) + FEVER_MS;
     this.fevers++;
     return true;
   }
-  /** After the engine broke the combo: a shield, if there is one, puts it back. */
-  keep(before, t) {
-    if (this.combo !== 0 || before === 0 || this.shields === 0) return;
+  /**
+   * After the engine broke the combo: a shield, if there is one, puts it back. One shield covers one
+   * mistake: a missed Double is two Miss units and a hold is its start plus every checkpoint, so the
+   * units of the same key (key = its beat, shared by chord partners) are covered by the shield they used.
+   */
+  keep(before, t, key = null) {
+    if (this.combo !== 0 || before === 0) return;
+    if (key != null && key === this.shieldKey) {
+      this.combo = before;
+      return;
+    }
+    if (this.shields === 0) return;
     this.shields--;
     this.saves++;
     this.savedAt = t;
+    this.shieldKey = key;
     this.combo = before;
   }
   unit(note, grade, t, kind) {
     const before = this.combo,
       start = kind === 'start' || kind === undefined;
-    if (this.feverAt(t) && POINTS[grade] > 0) this.feverBonus += POINTS[grade];
+    const doubled = this.feverAt(t) && POINTS[grade] > 0;
+    if (doubled) this.feverBonus += POINTS[grade];
+    // The judgement word shows ×2 only for a key that was doubled (not the one that fills the bar).
+    if (start || grade === 'Miss') this.feedbackX2 = start && doubled;
     if (grade === 'Miss') {
       if (start) this.fever(t, -FEVER_LOSS);
     } else this.fever(t, start ? FEVER_GAIN[grade] : FEVER_GAIN.checkpoint);
@@ -91,7 +107,7 @@ export class NoteHighwayRun extends PianoRun {
       this.combo = before + 1;
       this.maxCombo = Math.max(this.maxCombo, this.combo);
     }
-    if (grade === 'Miss') this.keep(before, t);
+    if (grade === 'Miss') this.keep(before, t, note.atMs);
     const heart = start ? this.hearts.get(note.id) : null;
     if (heart) {
       const hit = grade !== 'Miss';

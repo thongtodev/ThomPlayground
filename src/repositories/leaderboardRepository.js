@@ -41,7 +41,7 @@ export function createLeaderboardRepository({cloud,request,storage=()=>globalThi
 
   async function loadRankingDetails(game,who,album=[],page=0){
     const offset=page*12;
-    if(cloud&&game==='piano'){const rows=await request('/rest/v1/piano_verse_scores?select=score,verse,piano_songs!inner(metadata)&player_id=eq.'+encodeURIComponent(who)+'&order=score.desc,song_id,verse&limit=13&offset='+offset);return rows.map(r=>({variant:r.piano_songs.metadata.title+' · Verse '+r.verse,best:r.score}));}
+    if(cloud&&game==='piano'){const rows=await request('/rest/v1/piano_verse_scores?select=score,verse,piano_songs!inner(metadata)&player_id=eq.'+encodeURIComponent(who)+'&order=score.desc,song_id,verse&limit=13&offset='+offset);return rows.map(r=>({variant:r.piano_songs.metadata.title+' · '+(Number(r.verse)===2?'Crown':'Star'),best:r.score}));}
     if(cloud&&game==='note-highway'){const rows=await request('/rest/v1/note_highway_scores?select=best_score,rank,piano_songs!inner(metadata)&player_id=eq.'+encodeURIComponent(who)+'&order=best_score.desc,song_id&limit=13&offset='+offset);return rows.map(r=>({variant:r.piano_songs.metadata.title+' · Hạng '+r.rank,best:r.best_score}));}
     if(cloud&&game==='jigsaw')return rpc('jigsaw_detail_page',{p_who:who,p_offset:offset});
     if(cloud)return rpc('ranking_detail_page',{p_game:game,p_who:who,p_offset:offset});

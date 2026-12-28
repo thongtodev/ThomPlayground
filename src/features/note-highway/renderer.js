@@ -190,6 +190,7 @@ export function createRenderer(canvas, chart, { reduced = false, keys = null, th
     confetti = [], // pieces in flight: { x, y, vx, vy, spin, c, at }
     fxDirty = false, // the fx layer still shows confetti and must be cleared
     low = false,
+    hud = null, // the HTML score panel over the canvas, in CSS px: { right, bottom } (HighwayStage measures it)
     beatIndex = 0,
     lastBeat = -Infinity;
   const beats = chart.beats || [];
@@ -222,7 +223,7 @@ export function createRenderer(canvas, chart, { reduced = false, keys = null, th
       // (30 CSS px at the edge: room for the Fever bar on the right, HighwayStage)
       s = portrait ? { x: Math.max(w * 0.02, 30 * dpr), w: w * 0.26 } : { x: Math.max(w * 0.03, 30 * dpr), w: w * 0.2 },
       short = h / dpr < 520,
-      high = Math.max(top, 118 * dpr),
+      high = Math.max(top, (hud ? hud.bottom + 10 : 118) * dpr),
       low = h * (short && !portrait ? 0.74 : 0.57),
       beside = besideRoad(low)[0] - s.x - w * 0.02;
     let sh = low - high,
@@ -763,7 +764,7 @@ export function createRenderer(canvas, chart, { reduced = false, keys = null, th
         fade = bowing ? Math.min(1, age * 8) : call ? Math.min(1, age * 8, Math.max(0.85, (1 - age) * 5)) : 0.85, // the resting combo stays readable
         text = bowing ? ['Hạng', curtain.rank] : call ? call.text : feverNow ? ['Fever ×2', String(lastCombo)] : ['Combo', String(lastCombo)],
         cssW = canvas.clientWidth || L.w,
-        hudRight = (60 + Math.min(200, Math.max(110, 0.26 * cssW))) * (L.w / cssW),
+        hudRight = (hud ? hud.right + 10 : 60 + Math.min(200, Math.max(110, 0.26 * cssW))) * (L.w / cssW),
         y = m.y + m.h * 0.45,
         [roadL, roadR] = besideRoad(Math.max(y, L.farY + 1)),
         bands = [
@@ -773,18 +774,28 @@ export function createRenderer(canvas, chart, { reduced = false, keys = null, th
       g.globalAlpha = fade;
       g.textAlign = 'center';
       g.textBaseline = 'middle';
+      const minSize = 12 * (L.w / cssW);
+      let lifted = false; // the left word did not fit its band: it sits small over the right one
       text.forEach((text, k) => {
-        const [a, b] = bands[k],
-          room = (b - a) * 0.86;
-        if (room < 18) return;
-        let size = m.h * (k ? (cheering ? 0.42 : 0.34) : cheering ? 0.26 : 0.2);
+        let [a, b] = bands[k],
+          room = (b - a) * 0.86,
+          size = m.h * (k ? (cheering ? 0.42 : 0.34) : cheering ? 0.26 : 0.2);
         g.font = `700 ${size}px "Playpen Sans", "Be Vietnam Pro", cursive`;
-        const tw = g.measureText(text).width;
+        let tw = g.measureText(text).width;
+        if (!k && (room < 18 || (tw > room && (size * room) / tw < minSize))) {
+          [a, b] = bands[1];
+          room = (b - a) * 0.86;
+          size = m.h * 0.16;
+          g.font = `700 ${size}px "Playpen Sans", "Be Vietnam Pro", cursive`;
+          tw = g.measureText(text).width;
+          lifted = true;
+        }
+        if (room < 18) return;
         if (tw > room) size *= room / tw;
         g.font = `700 ${size}px "Playpen Sans", "Be Vietnam Pro", cursive`;
         const pop = reduced || !cheering ? 1 : 1 + 0.12 * Math.max(0, 1 - age * 6);
         g.save();
-        g.translate((a + b) / 2, y);
+        g.translate((a + b) / 2, !k && lifted ? y - m.h * 0.3 : y);
         g.scale(pop, pop);
         g.fillStyle = 'rgba(0,0,0,0.6)';
         g.fillText(text, 0, size * 0.06);
@@ -1391,7 +1402,8 @@ export function createRenderer(canvas, chart, { reduced = false, keys = null, th
   function drawBursts(wall) {
     for (let i = bursts.length - 1; i >= 0; i--) {
       const b = bursts[i],
-        age = (wall - b.wall) / (reduced ? 260 : 420);
+        // A burst is stamped at the key event; after a main-thread hitch the frame clock can be earlier.
+        age = Math.max(0, (wall - b.wall) / (reduced ? 260 : 420));
       if (age >= 1) {
         bursts.splice(i, 1);
         continue;
@@ -1433,6 +1445,15 @@ export function createRenderer(canvas, chart, { reduced = false, keys = null, th
     bow(rank, wall) {
       curtain = { rank, at: wall };
       if (rank !== 'D') launchConfetti(wall); // a D: the crowd claps along, no cannons
+    },
+    /** The HTML score panel over the canvas, in CSS px from the canvas edge: { right, bottom } (or null). */
+    setHud(box, rebuild = true) {
+      const moved = !hud || !box || Math.abs(hud.bottom - box.bottom) > 2;
+      hud = box;
+      if (L && moved && rebuild) {
+        buildBackground();
+        layoutCrowd();
+      }
     },
     setLow(v) {
       const was = low;

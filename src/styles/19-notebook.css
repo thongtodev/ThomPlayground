@@ -531,6 +531,50 @@
   color: var(--nb-text-soft);
 }
 
+/* The way to Thơm Station (its own site): one ruled line on the page, ink on paper. */
+.home-page .home-station {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 56px;
+  margin-top: 28px;
+  padding: 12px 16px;
+  border: var(--nb-dash, 1.5px dashed currentColor);
+  border-radius: var(--nb-dash-radius, 10px);
+  color: var(--nb-ink);
+  text-decoration: none;
+}
+.home-page .home-station span {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.home-page .home-station b {
+  font-family: var(--nb-font-hand);
+  font-size: 22px;
+  line-height: 1.2;
+}
+.home-page .home-station small {
+  color: var(--nb-text-soft);
+  font-size: 14px;
+  text-wrap: pretty;
+}
+.home-page .home-station .home-station-arrow {
+  display: block;
+  flex: none;
+  line-height: 0;
+  transition: translate .15s ease;
+}
+.home-page .home-station:is(:hover, :focus-visible) {
+  background: var(--nb-hover-wash);
+}
+.home-page .home-station:hover .home-station-arrow {
+  translate: 4px 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-page .home-station .home-station-arrow { transition: none; }
+}
+
 /* ---------- Game intro: a lit sheet taped on the page ---------- */
 
 .game-intro .back-link {
@@ -1636,7 +1680,7 @@
 .app-shell.nb-world .piano-library .back-link {
   background: none;
   border: 0;
-  min-height: 0;
+  min-height: 44px;
   padding: 8px 0;
   color: var(--nb-ink);
 }
@@ -1698,8 +1742,108 @@
   color: var(--nb-text-soft);
 }
 
-.app-shell.nb-world .piano-stars {
-  color: #e2a21a;
+/* Earned marks in paper gold, missing ones soft ink: 1★ and 3★ must read apart. */
+.app-shell.nb-world .piano-verse b .on {
+  color: #8a6100;
+}
+.app-shell.nb-world .piano-verse b .off,
+.app-shell.nb-world .piano-verse-rule {
+  color: var(--nb-text-soft);
+}
+:root[data-theme="dark"] .app-shell.nb-world .piano-verse b .on {
+  color: #ffe08a;
+}
+:root[data-theme="dark"] .app-shell.nb-world .piano-verse.crown b .on {
+  color: #f6cf67;
+}
+.app-shell.nb-world .piano-library {
+  color-scheme: light;
+}
+:root[data-theme="dark"] .app-shell.nb-world .piano-library {
+  color-scheme: dark;
+}
+@media (max-width: 600px) {
+  .app-shell.nb-world .piano-library {
+    padding-left: 26px;
+  }
+}
+.app-shell.nb-world .piano-empty {
+  background: none;
+  border: var(--nb-dash);
+  border-radius: var(--nb-dash-radius);
+  color: var(--nb-text);
+}
+.app-shell.nb-world .piano-library .piano-empty button {
+  background: transparent;
+  border: 1.5px solid var(--nb-rule);
+  color: var(--nb-ink);
+  font-weight: 700;
+}
+.app-shell.nb-world .piano-notice {
+  background: var(--nb-paper);
+  color: var(--nb-text);
+  border: 2px solid var(--nb-ink);
+  box-shadow: 2px 4px 0 var(--nb-shadow);
+}
+.app-shell.nb-world .piano-library .piano-notice button {
+  color: var(--nb-ink);
+  border-color: var(--nb-rule);
+}
+.app-shell.nb-world:has(.unlock-toast) .piano-library {
+  padding-bottom: 200px;
+}
+.app-shell.nb-world .piano-ranking {
+  text-align: left;
+  border-top: 2px solid var(--nb-rule);
+  margin-top: 14px;
+  padding-top: 10px;
+}
+.app-shell.nb-world .piano-ranking h3 {
+  font-family: var(--nb-font-hand);
+  color: var(--nb-ink);
+  margin: 0 0 8px;
+}
+.app-shell.nb-world .piano-library .piano-ranking select {
+  min-height: 44px;
+  font: inherit;
+  background: transparent;
+  color: var(--nb-ink);
+  border: 1.5px solid var(--nb-rule);
+  border-radius: 8px;
+}
+.app-shell.nb-world .piano-ranking-list {
+  list-style: none;
+  counter-reset: rank;
+  margin: 10px 0 0;
+  padding: 0;
+}
+.app-shell.nb-world .piano-ranking-list li {
+  counter-increment: rank;
+  display: grid;
+  grid-template-columns: 1.8em 1fr auto;
+  column-gap: 6px;
+  padding: 6px 0;
+  border-bottom: 1px dashed var(--nb-rule);
+  color: var(--nb-text);
+}
+.app-shell.nb-world .piano-ranking-list li::before {
+  content: counter(rank) '.';
+  grid-row: span 2;
+  color: var(--nb-text-soft);
+  font-variant-numeric: tabular-nums;
+}
+.app-shell.nb-world .piano-ranking-name {
+  font-weight: 700;
+  color: var(--nb-ink);
+  overflow-wrap: anywhere;
+}
+.app-shell.nb-world .piano-ranking-score {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.app-shell.nb-world .piano-ranking-list small {
+  grid-column: 2 / -1;
+  color: var(--nb-text-soft);
 }
 
 .app-shell.nb-world .piano-library .piano-primary {

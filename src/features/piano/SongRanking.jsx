@@ -25,14 +25,14 @@ export default function SongRanking({ song, verse, rev }) {
         '.desc,updated_at.asc&limit=20',
     )
       .then((r) => live && setRows(r))
-      .catch((e) => live && setError(e.message));
+      .catch(() => live && setError('Chú chưa tải được bảng xếp hạng, chim cá thử lại sau nha!'));
     return () => {
       live = false;
     };
   }, [song.id, verse, rev, order]);
   const level = verse === 2 ? 'crown' : 'star';
   return (
-    <section>
+    <section className="piano-ranking">
       <h3>Xếp hạng {verse === 2 ? 'Crown' : 'Star'}</h3>
       <select value={order} onChange={(e) => setOrder(e.target.value)} aria-label="Xếp hạng theo">
         <option value="score">Tổng {dep}</option>
@@ -42,11 +42,17 @@ export default function SongRanking({ song, verse, rev }) {
       {error ? (
         <p>{error}</p>
       ) : rows.length ? (
-        <ol>
+        <ol className="piano-ranking-list">
           {rows.map((r, i) => (
             <li key={i}>
-              {r.player_name} · {r.score} {dep} · {tierText(level, r.tier)} · {Number(r.accuracy).toFixed(1)}% · Combo {r.combo}
-              {r.all_perfect ? ' · Toàn phím Tuyệt' : r.full_combo ? ' · Trọn combo' : ''}
+              <span className="piano-ranking-name">{r.player_name}</span>
+              <span className="piano-ranking-score">
+                {Number(r.score).toLocaleString('vi-VN')} {dep} · {tierText(level, r.tier)}
+              </span>
+              <small>
+                {Number(r.accuracy).toFixed(1)}% · Combo {r.combo}
+                {r.all_perfect ? ' · Toàn phím Tuyệt' : r.full_combo ? ' · Trọn combo' : ''}
+              </small>
             </li>
           ))}
         </ol>

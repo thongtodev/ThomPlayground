@@ -297,20 +297,25 @@ export class PianoRun {
    * note when this release broke it (null otherwise).
    */
   release(lane, t, id = 'L' + lane) {
-    this.contacts.delete(id);
     const h = this.holds.get(lane);
-    if (!h) return null;
+    if (!h) {
+      this.contacts.delete(id);
+      return null;
+    }
+    // Checkpoints reached while this finger was still down count first (not only once a frame ran).
+    this.advance(t);
+    const x = this.contacts.get(id);
+    this.contacts.delete(id);
+    if (this.holds.get(lane) !== h) return null; // that was its last checkpoint: the key is done
     if (h.note.type !== 'slide') {
-      for (const x of this.contacts.values())
-        if (Math.abs(x - lane) < 0.5) {
-          this.advance(t);
-          return null;
-        }
+      for (const other of this.contacts.values()) if (Math.abs(other - lane) < 0.5) return null;
     }
     const wasBroken = h.broken;
     const end = h.note.atMs + h.note.durationMs;
-    // Letting go within the Good window before the end counts as holding to the end.
-    if (end - t <= this.window * 0.66 && (h.note.type !== 'slide' || this.held(h, end))) h.full = true;
+    // Letting go within the Good window before the end counts as holding to the end
+    // (a slide: when the lifted finger, or another one, is on the end of its path).
+    const onEnd = h.note.type !== 'slide' || (x != null && Math.abs(x - slideLaneAt(h.note, end)) <= SLIDE_TOLERANCE) || this.held(h, end);
+    if (end - t <= this.window * 0.66 && onEnd) h.full = true;
     if (h.note.type !== 'slide') {
       h.since = null;
       // Let go before the end: the hold is over, pressing again does not count.

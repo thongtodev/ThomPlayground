@@ -6,9 +6,15 @@ const doc = () => globalThis.document;
 export const fullscreenSupported = () => Boolean(doc()?.fullscreenEnabled || doc()?.webkitFullscreenEnabled);
 export const isFullscreen = () => Boolean(doc()?.fullscreenElement || doc()?.webkitFullscreenElement);
 
-/** A phone or tablet held upright: the case the landscape lock is about (desktops are never blocked). */
-export const PORTRAIT_TOUCH = '(orientation: portrait) and (pointer: coarse)';
+/**
+ * A phone held upright: the case the landscape lock is about. Tablets play upright too (the stage fits
+ * at 768×1024), and desktops are never blocked.
+ */
+export const PORTRAIT_TOUCH = '(orientation: portrait) and (pointer: coarse) and (max-width: 600px)';
+/** A phone, held either way (a phone on its side is at most 600px tall). */
+const PHONE = '(pointer: coarse) and (max-width: 600px), (pointer: coarse) and (max-height: 600px)';
 export const isTouchDevice = () => Boolean(globalThis.matchMedia?.('(pointer: coarse)').matches);
+export const isPhone = () => Boolean(globalThis.matchMedia?.(PHONE).matches);
 
 async function lockLandscape() {
   try {

@@ -134,6 +134,13 @@ export function saveHistory(entry) {
   } catch {}
   return next;
 }
+/** The run with the best accuracy (and so the best rank): the Fever bonus can make a lower rank score more. */
+export function bestRun(history, songId, chartId = null) {
+  let best = null;
+  for (const r of history)
+    if (r.id === songId && (!chartId || r.chartId === chartId) && (!best || r.accuracy > best.accuracy || (r.accuracy === best.accuracy && r.score > best.score))) best = r;
+  return best;
+}
 /** Best run of a song on one chart (or across its charts when chartId is null). */
 export function bestRecord(history, songId, chartId = null) {
   let best = null;

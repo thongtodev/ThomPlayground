@@ -6,7 +6,7 @@ import { laneAt } from './perspective.js';
 import { RANKS, rankFor, COUNT_MS } from './config.js';
 import { slideLaneAt, SUSTAINED } from '../../../audio-worker/chart.mjs';
 import Icon from '../../Icon';
-import { enterFullscreen, fullscreenSupported, isFullscreen, onFullscreenChange, PORTRAIT_TOUCH, toggleFullscreen } from './fullscreen.js';
+import { enterFullscreen, fullscreenSupported, isFullscreen, isPhone, onFullscreenChange, PORTRAIT_TOUCH, toggleFullscreen } from './fullscreen.js';
 import { thomPhotos, sectionsOf, sidePhotos } from './thom.js';
 import Mascots from './Mascots.jsx';
 import { useTerminology } from '../../mvc/terminology/views/TerminologyProvider.jsx';
@@ -187,7 +187,7 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
   useEffect(() => onFullscreenChange(setFull), []);
   const fullscreen = (e) => {
     e.currentTarget.blur(); // keep Space / Enter for the game, not this button
-    toggleFullscreen(landscape).then(setFull);
+    toggleFullscreen(landscape && isPhone()).then(setFull);
   };
   // Phones held upright cannot play when Admin locks landscape: pause, and start once turned sideways.
   useEffect(() => {
@@ -242,8 +242,11 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
       basePos = 0,
       lastHud = -Infinity,
       judgeKey = 0,
-      slow = 0, // consecutive slow frames (adaptive low graphics)
+      shownAt = -Infinity, // feedbackAt of the judgement word on screen
+      gaps = [], // the last frame gaps in ms (adaptive low graphics)
       lastWall = 0,
+      firstAt = chart.notes.reduce((m, n) => Math.min(m, n.atMs), Infinity),
+      lastEnd = chart.notes.reduce((m, n) => Math.max(m, n.atMs + (n.durationMs || 0)), 0),
       goAt = -correction, // game time the music starts (or starts again after a pause): the countdown ends there
       shownPart = 0,
       seenChant = null,
@@ -297,8 +300,12 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
       setBowing(true);
       setHud((h) => ({ ...h, judge: null, countdown: '' }));
       const bow = (wall) => {
-        R.draw(t0 + (wall - from), { notes: chart.notes, approachMs: chart.approachMs, run, missAt, partner, wall, pressed, nextOff: none, window: run.window });
-        R.fx(fxCtx, wall);
+        try {
+          R.draw(t0 + (wall - from), { notes: chart.notes, approachMs: chart.approachMs, run, missAt, partner, wall, pressed, nextOff: none, window: run.window });
+          R.fx(fxCtx, wall);
+        } catch (e) {
+          console.error(e);
+        }
         if (wall - from >= BOW_MS) return onFinish?.(result);
         raf = requestAnimationFrame(bow);
       };
@@ -348,6 +355,8 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
       active = true;
       lastHud = -Infinity;
       lastWall = 0;
+      shownAt = run.feedbackAt; // the word from before the pause stays gone
+      gaps.length = 0;
       setPaused(false);
       setStarted(true);
       everStarted = true;
@@ -379,11 +388,18 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
       const t = now();
       if (autoplay) autoplayTo(t);
       run.advance(t);
-      paint(false, wall);
-      // Adaptive quality: ~1.5 s of slow frames switches to low graphics.
+      // One bad frame must never stop the loop: the music would play on under a frozen stage.
+      try {
+        paint(false, wall);
+      } catch (e) {
+        console.error(e);
+      }
+      // Adaptive quality: half of the last 120 frames slow (under ~38 fps) switches to low graphics.
       if (lastWall && !lowRef.current) {
-        slow = wall - lastWall > 26 ? slow + 1 : Math.max(0, slow - 2);
-        if (slow > 90) {
+        gaps.push(wall - lastWall);
+        if (gaps.length > 120) gaps.shift();
+        if (gaps.length === 120 && gaps.filter((g) => g > 26).length >= 60) {
+          gaps.length = 0;
           setLow(true);
           onLowChange?.(true, 'auto');
         }
@@ -419,7 +435,7 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
       lastShields = run.shields;
       if (run.saves > lastSaves) say = 'Fan cứu combo!';
       lastSaves = run.saves;
-      if (t >= 0) line[Math.floor(t / GHOST_STEP)] = run.total;
+      if (t >= 0 && t >= run.last) line[Math.floor(t / GHOST_STEP)] = run.total; // not during the rewound resume count-in
       if (run.judged >= RANK_AFTER) {
         const rank = rankFor(run.livePercent);
         if (rank !== saidRank) {
@@ -429,8 +445,12 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
       }
       const left = goAt - t,
         countdown = left > 0 && left <= COUNT_MS ? COUNT_WORDS[Math.min(3, Math.floor(((COUNT_MS - left) * 4) / COUNT_MS))] : '';
-      if (t - lastHud >= 90 || run.feedbackAt > lastHud) {
-        if (run.feedbackAt > lastHud && run.feedback) judgeKey++;
+      const fresh = run.feedbackAt !== shownAt;
+      if (t - lastHud >= 90 || fresh) {
+        if (fresh) {
+          shownAt = run.feedbackAt;
+          if (run.feedback) judgeKey++;
+        }
         lastHud = t;
         setHud({
           score: run.total,
@@ -439,7 +459,8 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
           percent: run.livePercent,
           judged: run.judged,
           countdown,
-          judge: run.feedback && t - run.feedbackAt < 600 ? run.feedback : null,
+          judge: run.feedback && t >= run.feedbackAt && t - run.feedbackAt < 600 ? run.feedback : null,
+          x2: run.feedbackX2,
           judgeKey,
           love,
           hop,
@@ -448,6 +469,10 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
           ready: run.manualFever && run.ready,
           shields: run.shields,
           ghost: ghostAt(t),
+          // A long instrumental intro: how long until the first key (the road would look broken otherwise).
+          intro: firstAt > 6000 && t >= goAt && firstAt - t > chart.approachMs + 1000 ? Math.ceil((firstAt - t) / 1000) : 0,
+          // The last key is behind us and the music plays on: the player may go to the result.
+          outro: t > lastEnd + 2500,
           say,
         });
       }
@@ -456,15 +481,12 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
     }
     /** Ahead of (+) or behind (−) the best run at the same moment of the song, or null. */
     function ghostAt(t) {
-      if (!ghost || t < GHOST_STEP) return null;
-      const i = t / GHOST_STEP,
-        k = Math.floor(i),
+      // Compared at the last completed mark only: the same run as the best reads exactly 0 (it lags up to one mark).
+      if (!ghost) return null;
+      const k = Math.floor(t / GHOST_STEP) - 1,
         last = ghost.line.length ? ghost.line[ghost.line.length - 1] : ghost.score,
-        at = (j) => (j < 0 ? 0 : ghost.line[j] ?? (j >= ghost.line.length ? last : null)),
-        a = at(k - 1),
-        b = at(k);
-      if (a == null || b == null) return null;
-      return run.total - Math.round(a + (b - a) * (i - k));
+        theirs = k >= ghost.line.length ? last : ghost.line[k];
+      return k >= 0 && line[k] != null && theirs != null ? line[k] - theirs : null;
     }
     function paint(frozen, wall = performance.now()) {
       const t = frozen ? position - correction : now();
@@ -476,9 +498,11 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
       R.fx(fxCtx, wall);
     }
 
-    function down(id, lane, x) {
+    // The moment of an input event on the song clock: the handler can run late behind a slow frame.
+    const at = (stamp) => now() - (stamp ? Math.min(100, Math.max(0, performance.now() - stamp)) : 0);
+    function down(id, lane, x, stamp) {
       if (!active || owners.has(id) || autoplay) return;
-      const t = now();
+      const t = at(stamp);
       run.advance(t);
       pressed.add(lane);
       const target = run.target(lane, t);
@@ -493,18 +517,16 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
         hit = 'slide';
       }
       owners.set(id, { lane, hit: Boolean(hit) });
-      if (hit) return;
-      // A tap that matches no key: Wrong (−25, combo breaks). The music never stops.
-      run.stray(t);
-      R.burst(lane, 'Wrong', performance.now());
+      // A tap that matches no key only lights its lane: no points lost, the combo goes on.
+      // Guessing is still costly: a tap just before a key's window loses that key (earlyMiss above).
     }
-    function up(id) {
+    function up(id, stamp) {
       if (!owners.has(id)) return;
       const { lane, hit } = owners.get(id);
       owners.delete(id);
       if (![...owners.values()].some((o) => o.lane === lane)) pressed.delete(lane);
       if (!active || !hit) return void run.contacts.delete(id);
-      run.release(lane, now(), id);
+      run.release(lane, at(stamp), id);
     }
     const point = (e) => {
       const r = el.getBoundingClientRect();
@@ -524,15 +546,15 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
         el.setPointerCapture(e.pointerId);
       } catch {}
       const x = laneOfPoint(point(e));
-      down('p' + e.pointerId, Math.max(0, Math.min(3, Math.round(x))), Math.max(-0.5, Math.min(3.5, x)));
+      down('p' + e.pointerId, Math.max(0, Math.min(3, Math.round(x))), Math.max(-0.5, Math.min(3.5, x)), e.timeStamp);
     };
     const pointerMove = (e) => {
       if (!owners.has('p' + e.pointerId)) return;
       run.move('p' + e.pointerId, Math.max(-0.5, Math.min(3.5, laneOfPoint(point(e)))));
     };
-    const pointerUp = (e) => up('p' + e.pointerId);
+    const pointerUp = (e) => up('p' + e.pointerId, e.timeStamp);
     const keyboard = (e) => {
-      if (e.code === 'Space' && run.manualFever) {
+      if (e.code === 'Space' && run.manualFever && active) {
         e.preventDefault();
         if (e.type === 'keydown' && !e.repeat) ignite();
         return;
@@ -540,8 +562,8 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
       const lane = KEYS.indexOf(e.code);
       if (lane < 0) return;
       e.preventDefault();
-      if (e.type === 'keyup') up('k' + e.code);
-      else if (!e.repeat) down('k' + e.code, lane, lane);
+      if (e.type === 'keyup') up('k' + e.code, e.timeStamp);
+      else if (!e.repeat) down('k' + e.code, lane, lane, e.timeStamp);
     };
     // Esc or P pauses (not Space: a thumb resting on it between D F J K would stop the song).
     const pauseKey = (e) => {
@@ -563,35 +585,54 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
     }
     const visibility = () => document.hidden && halt();
     const interruption = () => ctx.state !== 'running' && halt();
-    const resize = new ResizeObserver(() => {
+    /** The HTML score panel over the canvas, in CSS px from the canvas's top left: { right, bottom } or null. */
+    function hudBox(r = el.getBoundingClientRect()) {
+      const boxes = [...(el.parentElement?.querySelectorAll('.nh-score, .nh-rank-track, .nh-right') || [])].map((n) => n.getBoundingClientRect()).filter((b) => b.height),
+        score = el.parentElement?.querySelector('.nh-score')?.getBoundingClientRect();
+      return boxes.length && score?.height ? { right: score.right - r.left, bottom: Math.max(...boxes.map((b) => b.bottom)) - r.top } : null;
+    }
+    const placeSides = (k) => setSides(R.sides.map((s) => ({ left: s.x * k, top: s.y * k, width: s.w * k, height: s.h * k })));
+    function fit() {
       const r = el.getBoundingClientRect(),
         d = Math.min(lowRef.current ? 1.25 : 2, window.devicePixelRatio || 1);
       el.width = Math.max(1, Math.round(r.width * d));
       el.height = Math.max(1, Math.round(r.height * d));
       fx.width = el.width;
       fx.height = el.height;
+      // Thơm's side photos and the LED wall words keep clear of the real score panel (it grows with the screen and the notch).
+      R.setHud(hudBox(r), false);
       R.resize(el.width, el.height);
       const k = r.width / el.width; // canvas px → CSS px
-      setSides(R.sides.map((s) => ({ left: s.x * k, top: s.y * k, width: s.w * k, height: s.h * k })));
+      placeSides(k);
       const touch = !matchMedia('(pointer: fine)').matches,
         L = R.layout,
         barBottom = (L.judgeY + L.half * 0.085) * k, // the bar is 0.34 lane wide (renderer drawReceptors)
-        barTop = (L.judgeY - L.half * 0.085) * k,
         gap = Math.min(22, r.height * 0.05);
-      // Keys: just under the bar, where no note is still coming. Touch: just above it, clear of the thumbs.
-      setJudgeTop(Math.round(touch ? Math.max(16, barTop - gap) : Math.min(r.height - 16, barBottom + gap)));
+      // Keys: just under the bar, where no note is still coming. Touch: the thumbs cover the space under the
+      // bar and the last stretch above it is where a tap is timed, so the word goes up the road, where notes are still small.
+      setJudgeTop(Math.round(touch ? Math.max(16, (L.farY + (L.judgeY - L.farY) * 0.3) * k) : Math.min(r.height - 16, barBottom + gap)));
       if (!active) paint(true);
-    });
+    }
+    const resize = new ResizeObserver(fit);
     resize.observe(el);
+    // The right column grows when the 'Fan cứu' chip shows: the photos move down with it
+    // (only when its bottom moves; the stage is rebuilt, the canvas keeps its size).
+    const hudWatch = new ResizeObserver(() => {
+      R.setHud(hudBox());
+      placeSides(el.getBoundingClientRect().width / el.width);
+    });
+    const hudRight = el.parentElement?.querySelector('.nh-right');
+    if (hudRight) hudWatch.observe(hudRight);
     controls.current = {
       ignite,
       play,
       halt,
+      finish,
       // First start, once the phone is turned sideways (a later turn leaves the pause menu to the player).
       begin: () => !everStarted && play(false),
       setLow(v) {
         R.setLow(v);
-        if (!active) paint(true);
+        fit();
       },
     };
     if (import.meta.env.DEV) window.__noteHighway = { run, chart, now, active: () => active, autoplay, ignite, ghostKey };
@@ -616,6 +657,7 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
       stopSource();
       cancelAnimationFrame(raf);
       resize.disconnect();
+      hudWatch.disconnect();
       el.removeEventListener('pointerdown', pointerDown);
       el.removeEventListener('pointermove', pointerMove);
       for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) el.removeEventListener(ev, pointerUp);
@@ -635,10 +677,9 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
   }, [low]);
 
   const toggleLow = () => {
-    setLow((v) => {
-      onLowChange?.(!v, 'manual');
-      return !v;
-    });
+    const v = !low;
+    setLow(v);
+    onLowChange?.(v, 'manual');
   };
 
   return (
@@ -746,13 +787,23 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
       {hud.judge && (
         <div key={hud.judgeKey} className={'nh-judge grade-' + hud.judge} aria-hidden="true">
           {LABEL[hud.judge]}
-          {hud.fever && FEVER_GRADES.has(hud.judge) && <em className="nh-judge-x2"> ×2</em>}
+          {hud.x2 && FEVER_GRADES.has(hud.judge) && <em className="nh-judge-x2"> ×2</em>}
         </div>
       )}
       {/* The countdown is on the LED wall; screen readers hear it here. */}
       <p className="sr-only" role="status">
         {hud.countdown || hud.say}
       </p>
+      {hud.intro > 0 && !paused && (
+        <p className="nh-cue" aria-hidden="true">
+          Nhạc dạo · phím đầu tiên sau <b>{hud.intro}</b> giây
+        </p>
+      )}
+      {hud.outro && !paused && !bowing && (
+        <button type="button" className="nh-end" onClick={() => controls.current?.finish()}>
+          Xem kết quả
+        </button>
+      )}
       {autoplay && <p className="nh-autoplay">Tự chơi · xem trước</p>}
       {paused && !upright && (
         <div className="nh-overlay" role="dialog" aria-modal="true" aria-labelledby="nh-pause-title" ref={pauseBox}>
@@ -787,7 +838,7 @@ export default function HighwayStage({ song, chart, ctx, buffer, onFinish, onBac
               <span />
             </div>
           </div>
-          <h2 id="nh-rotate-title">Chim cá xoay ngang điện thoại nha!</h2>
+          <h2 id="nh-rotate-title">Chim cá xoay ngang máy nha!</h2>
           <p>Đêm Diễn chơi màn hình ngang, bốn làn phím rộng hơn và dễ chạm hơn. Xoay máy xong là chú Thơm lên hát liền.</p>
           <p className="nh-rotate-lock">Xoay rồi mà màn hình vẫn đứng yên? Máy đang khóa xoay đó: vuốt mở bảng cài đặt nhanh, tắt khóa xoay rồi xoay ngang nha!</p>
           {fullscreenSupported() && !full && (
