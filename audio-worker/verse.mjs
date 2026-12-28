@@ -12,9 +12,11 @@
 //   glide    pitch change over that sustain (semitones; a slide candidate)
 //
 // STAR (Verse 1) and CROWN (Verse 2) follow the same musical rules: keys only
-// on sung syllables (main beat, then secondary beats), denser where the singer
-// is faster, holds on sustained vowels, nothing where nobody sings, constant
-// fall speed. Crown keeps more secondary syllables, fast runs, harder lane
+// on sung syllables (main beat, then secondary beats), every key on the rhythm
+// grid (sixteenths, or thirds in a line sung in triplets), denser where the
+// singer is faster and where the song is at its strongest (music.mjs: quiet
+// parts thinner, choruses denser, the bars before a chorus building up), holds
+// on sustained vowels, nothing where nobody sings, constant fall speed. Crown keeps more secondary syllables, fast runs, harder lane
 // moves, triples, Hold + Tap and more slides. When Verse 2 lacks the rhythm for
 // a Crown challenge the generator says so instead of adding filler notes.
 import {
@@ -34,6 +36,7 @@ import {
 // Shortest verse the AI suggestion proposes (Admin may set any length).
 const SUGGEST_MIN_MS = 8000;
 import { analyzeDifficulty, compareChallenges } from './difficulty.mjs';
+import { BEAT_LEAD_MS, lineFeel, pickShaped, snapToGrid, songShape } from './music.mjs';
 
 export const STYLE = {
   star: {
@@ -98,54 +101,52 @@ function nearestIndex(sorted, t) {
   }
   return lo;
 }
-/** Main beat, half beat (and quarter beat on Crown) nearest t. */
-function gridOf(beats, t, quarter) {
-  if (beats.length < 2) return { snap: t, weight: 1, main: false };
-  const i = nearestIndex(beats, t),
-    cands = [];
-  for (const j of [i - 1, i]) {
-    if (j < 0 || j + 1 >= beats.length) continue;
-    const a = beats[j],
-      b = beats[j + 1];
-    cands.push([a, 1.6, true], [(a + b) / 2, 1.2, false], [b, 1.6, true]);
-    if (quarter) cands.push([a + (b - a) / 4, 1.0, false], [a + (3 * (b - a)) / 4, 1.0, false]);
-  }
-  let best = null;
-  for (const c of cands) if (!best || Math.abs(c[0] - t) < Math.abs(best[0] - t)) best = c;
-  if (!best || Math.abs(best[0] - t) > (quarter ? 26 : 34)) return { snap: t, weight: 1, main: false };
-  return { snap: Math.round(best[0]), weight: best[1], main: best[2] };
-}
-
 /** Pick playable syllables line by line. */
-function selectNotes(analysis, lines, segment, style, level) {
+function selectNotes(analysis, lines, segment, style, level, shape) {
   const beats = analysis.beats || [],
+    plans = [],
     chosen = [];
   for (const line of lines) {
     const { a: start, b: end, index } = line;
     // Line edges are found a little after the real attack: keep attacks just
     // before them, but never before the segment.
     const from = Math.max(segment[0], start - 100);
-    const cands = analysis.onsets
-      .filter((o) => o[P] === index && o[T] >= from && o[T] <= end - 40)
-      .map((o) => {
-        const g = gridOf(beats, o[T], style.quarter);
-        return { t: Math.min(end - 40, Math.max(from, g.snap)), strength: o[S], score: o[S] * g.weight, main: g.main, phrase: index, o };
-      });
+    const sung = analysis.onsets.filter((o) => o[P] === index && o[T] >= from && o[T] <= end - 40);
+    // Players tap with the drums: every key goes to the nearest grid point (sixteenths, or thirds
+    // when the line is sung in triplets). Star prefers the beat and the half beat.
+    const triplet = lineFeel(sung.map((o) => o[T]), beats) === 'triplet',
+      byTime = new Map();
+    for (const o of sung) {
+      const g = snapToGrid(o[T], beats, triplet),
+        // far between two grid points: the singer is off the drums, the key is a weak choice
+        weight = (g.main || g.half || style.quarter ? g.weight : g.weight * 0.7) * (g.dist > 60 ? 0.6 : 1),
+        c = { t: Math.min(end - 40, Math.max(from, g.t)), strength: o[S], score: o[S] * weight, main: g.main, phrase: index, o };
+      const twin = byTime.get(c.t); // two syllables on one grid point: the stronger one
+      if (!twin || twin.strength < c.strength) byTime.set(c.t, c);
+    }
+    const cands = [...byTime.values()].sort((x, y) => x.t - y.t);
     // The entry of every line is playable: its first attack near the line start.
     let entry = cands.find((c) => c.t - start < 260);
-    if (!entry && start === analysis.phrases[index][0]) entry = { t: start + 20, strength: 1, score: Infinity, phrase: index, synthetic: true };
+    if (!entry && start === analysis.phrases[index][0])
+      entry = { t: Math.min(end - 40, Math.max(from, snapToGrid(start + 20, beats).t)), strength: 1, score: Infinity, phrase: index, synthetic: true };
     if (entry) {
       entry.score = Infinity;
       if (!cands.includes(entry)) cands.unshift(entry);
     }
-    // Fast singing → denser keys, slow singing → sparse keys.
-    const seconds = Math.max(0.25, (end - start) / 1000),
-      rate = cands.length / seconds,
-      target = rate <= style.keepAllRate ? rate : Math.min(style.maxPerSecond, style.keepAllRate + (rate - style.keepAllRate) * style.thinning),
-      budget = Math.max(1, Math.round(target * seconds));
+    // Fast singing → denser keys, slow singing → sparse keys; then the song's shape: quiet parts
+    // thinner, choruses denser (never more keys than syllables, never past the ceiling).
+    const scale = shape.at((start + end) / 2).scale,
+      seconds = Math.max(0.25, (end - start) / 1000),
+      rate = sung.length / seconds,
+      base = rate <= style.keepAllRate ? rate : Math.min(style.maxPerSecond, style.keepAllRate + (rate - style.keepAllRate) * style.thinning);
+    plans.push({ line, cands, scale, base: base * seconds, cap: Math.min(cands.length, style.maxPerSecond * 1.2 * seconds) });
+  }
+  // The keys move to where the song is strong; the verse keeps as many keys as before.
+  const lists = pickShaped(plans, ({ line, cands, scale }, budget) => {
+    const { b: end } = line,
+      perSecond = style.maxPerSecond * Math.max(1, scale);
     const picked = [];
-    const ok = (c) =>
-      picked.every((x) => Math.abs(x.t - c.t) >= style.minGap) && picked.filter((x) => Math.abs(x.t - c.t) < 1000).length < style.maxPerSecond * 2 - 1;
+    const ok = (c) => picked.every((x) => Math.abs(x.t - c.t) >= style.minGap) && picked.filter((x) => Math.abs(x.t - c.t) < 1000).length < perSecond * 2 - 1;
     const top = Math.max(1e-9, ...cands.filter((c) => Number.isFinite(c.score)).map((c) => c.score));
     // Main-beat syllables first, then secondary ones (by stress).
     for (const c of [...cands].sort((x, y) => y.score - x.score || x.t - y.t)) {
@@ -154,8 +155,9 @@ function selectNotes(analysis, lines, segment, style, level) {
       if (ok(c)) picked.push(c);
     }
     picked.sort((x, y) => x.t - y.t);
-    for (const c of picked) chosen.push({ ...c, end });
-  }
+    return picked.map((c) => ({ ...c, end }));
+  });
+  for (const list of lists) chosen.push(...list);
   // Density limits across lines (per beat, mobile-playable).
   const out = [],
     { beatsPer2s, beatsPer1s } = LEVELS[level];
@@ -201,8 +203,8 @@ function markRuns(notes) {
   flush();
 }
 
-/** Melody-following lanes; Star moves by neighbours, Crown jumps and climbs. */
-function assignLanes(notes, style, seed) {
+/** Melody-following lanes; Star moves by neighbours, Crown jumps and climbs (further in choruses). */
+function assignLanes(notes, style, seed, shape) {
   const laneEnd = Array(LANES).fill(-Infinity),
     patterns = [];
   const usable = (l, n) => n.t - laneEnd[l] >= SAME_LANE_GAP_MS + 20;
@@ -248,7 +250,10 @@ function assignLanes(notes, style, seed) {
         step = Math.abs(d) >= 0.75 || n.rapid.length >= 5 ? climb : toggle;
         if (lane + step < 0 || lane + step >= LANES) climb = -climb;
         toggle = -toggle;
-      } else if (Math.abs(d) >= 0.75) step = Math.sign(d) * Math.min(style.maxStep, Math.abs(d) >= 5 ? 2 : 1);
+      } else if (Math.abs(d) >= 0.75) {
+        const wide = ['high', 'peak'].includes(shape.at(n.t).level);
+        step = Math.sign(d) * Math.min(style.maxStep, Math.abs(d) >= (wide ? 3 : 5) ? 2 : 1);
+      }
       else {
         step = toggle; // repeated pitch: rock between two neighbouring lanes
         toggle = -toggle;
@@ -295,8 +300,8 @@ function assignSlides(notes, style) {
   }
 }
 
-/** Doubles on stressed, isolated syllables; Crown upgrades the strongest to Triples. */
-function assignChords(notes, style, level) {
+/** Doubles on stressed, isolated syllables (mostly in the strong parts); Crown upgrades the strongest to Triples. */
+function assignChords(notes, style, level, shape) {
   const sorted = [...notes].sort((x, y) => x.t - y.t);
   const isolated = sorted.filter((n, i) => {
     const prev = sorted[i - 1],
@@ -304,7 +309,7 @@ function assignChords(notes, style, level) {
     return n.slideTo == null && !n.rapid && (!prev || n.t - endOf(prev) >= style.chordGap) && (!next || next.t - endOf(n) >= Math.min(style.chordGap, 260) || (!n.hold && next.t - n.t >= style.chordGap));
   });
   if (!isolated.length) return;
-  const strength = (n) => (Number.isFinite(n.score) ? n.score : n.strength || 0);
+  const strength = (n) => (Number.isFinite(n.score) ? n.score : n.strength || 0) * (0.55 + 0.9 * shape.at(n.t).intensity);
   const ranked = [...isolated].sort((x, y) => strength(y) - strength(x) || x.t - y.t);
   const budget = Math.max(1, Math.floor(sorted.length * style.chordShare)),
     triples = Math.floor(sorted.length * style.tripleShare),
@@ -340,7 +345,7 @@ function assignHoldTaps(notes, analysis, segment) {
     added = [];
   for (const n of [...notes]) {
     if (!n.hold || n.slideTo != null || n.chord || n.hold < 1000) continue;
-    const inside = beats.filter((b) => b > n.t + 350 && b < endOf(n) - 200 && b < segment[1] - 100).slice(0, 2);
+    const inside = beats.map((b) => b - BEAT_LEAD_MS).filter((b) => b > n.t + 350 && b < endOf(n) - 200 && b < segment[1] - 100).slice(0, 2);
     for (const b of inside) {
       if (notes.some((x) => x !== n && Math.abs(x.t - b) < 200)) continue;
       const lanes = [n.lane + 2, n.lane - 2, n.lane + 3, n.lane - 3, n.lane + 1, n.lane - 1].filter((l) => l >= 0 && l < LANES);
@@ -386,13 +391,14 @@ export function generateVerseChart(analysis, segment, level) {
   const style = STYLE[level],
     { verse } = LEVELS[level],
     [s, e] = segment,
-    lines = clipRanges(analysis.phrases, s, e);
-  const notes = selectNotes(analysis, lines, segment, style, level);
+    lines = clipRanges(analysis.phrases, s, e),
+    shape = songShape(analysis);
+  const notes = selectNotes(analysis, lines, segment, style, level, shape);
   assignHolds(notes, style, e);
   if (style.rapid) markRuns(notes);
-  assignLanes(notes, style, parseInt(analysis.audioHash.slice(0, 8), 16) + verse);
+  assignLanes(notes, style, parseInt(analysis.audioHash.slice(0, 8), 16) + verse, shape);
   assignSlides(notes, style);
-  assignChords(notes, style, level);
+  assignChords(notes, style, level, shape);
   if (style.holdTap) assignHoldTaps(notes, analysis, segment);
   const approachMs = approachFor(notes, lines, style);
   let chart = finalizeChart({

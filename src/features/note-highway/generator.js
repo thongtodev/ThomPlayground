@@ -7,14 +7,22 @@
 //     onsets: [[t, strength, phrase, pitch|null, holdMs, glide], ...] }
 // Nothing is re-analysed and no note is random:
 //   * sung/rapped syllables (onsets) give the notes, line by line, across the whole song;
-//   * density follows the singer: fast lines keep more syllables, slow lines fewer;
+//   * every key sits on the rhythm grid (sixteenths, or thirds in a line sung in triplets);
+//   * density follows the singer (fast lines keep more syllables, slow lines fewer) and the song's
+//     shape (audio-worker/music.mjs): quiet parts thinner, choruses denser, the last big chorus
+//     densest, the two bars before a chorus building up; the overall amount stays the same;
 //   * a sustained vowel (holdMs) becomes a Hold (Đêm Diễn has no Slide keys);
 //   * three or more syllables ≤ 260 ms apart (rap, fast runs) become a Rapid stream;
-//   * stressed, isolated syllables become Double chords (accents; no Triples);
-//   * instrumental breaks between sung lines (≥ 4 s) follow the beat grid at half density;
-//   * silence before the first line and after the last one stays empty.
+//   * stressed, isolated syllables become Double chords (accents; no Triples), mostly in choruses;
+//   * instrumental parts (breaks between lines ≥ 4 s, and the intro and outro while the music is
+//     playing) follow the drum hits, sparse when the music is quiet and busy when it is loud;
+//   * in the choruses, strong drum hits between the sung keys get keys too (the last big chorus
+//     on half beats as well), never during a held vowel: the strongest parts get busy;
+//     summaries without music data keep the old rule: every other beat in the breaks only;
+//   * silence before the music starts and after it stops stays empty.
 // One balanced chart per song (no difficulty levels). A new generation is a new chart version.
 import { RAPID_GAP_MS, SAME_LANE_GAP_MS } from '../../../audio-worker/chart.mjs';
+import { BEAT_LEAD_MS, energyAt, hitNear, lineFeel, pickShaped, snapToGrid, songShape } from '../../../audio-worker/music.mjs';
 import { CHORD_MAX, DEFAULT_APPROACH_MS, DENSITY, GAME_TYPE, HIT_WINDOW_MS, LANES, NH_GENERATOR_VERSION, NH_SCHEMA_VERSION } from './config.js';
 import { finalizeChart, repairChart, validateChart } from './chart.js';
 import { analyzeChart } from './difficulty.js';
@@ -32,6 +40,10 @@ export const STYLE = Object.freeze({
   maxStep: 2,
   breakMinMs: 4000, // instrumental gap long enough to follow the beat
   breakEveryBeats: 2,
+  introMinMs: 4000, // intro / outro with music long enough to get drum keys
+  musicOn: 0.25, // music loudness (0..1) where the intro starts
+  musicOff: 0.2, // and where the outro ends
+  fillTrade: 0.5, // share of the chorus drum keys taken back from the sung keys (0: all extra)
   approach: [1700, 2300],
 });
 const T = 0,
@@ -41,52 +53,34 @@ const T = 0,
   HOLD = 4,
   GLIDE = 5;
 
-function nearestIndex(sorted, t) {
-  let lo = 0,
-    hi = sorted.length - 1;
-  while (lo < hi) {
-    const mid = (lo + hi) >> 1;
-    if (sorted[mid] < t) lo = mid + 1;
-    else hi = mid;
-  }
-  return lo;
-}
-/** Main beat, half or quarter beat nearest t (snapped only when close). */
-function gridOf(beats, t) {
-  if (beats.length < 2) return { snap: t, weight: 1, main: false };
-  const i = nearestIndex(beats, t),
-    cands = [];
-  for (const j of [i - 1, i]) {
-    if (j < 0 || j + 1 >= beats.length) continue;
-    const a = beats[j],
-      b = beats[j + 1];
-    cands.push([a, 1.6, true], [(a + b) / 2, 1.2, false], [b, 1.6, true], [a + (b - a) / 4, 1, false], [a + (3 * (b - a)) / 4, 1, false]);
-  }
-  let best = null;
-  for (const c of cands) if (!best || Math.abs(c[0] - t) < Math.abs(best[0] - t)) best = c;
-  if (!best || Math.abs(best[0] - t) > 28) return { snap: t, weight: 1, main: false };
-  return { snap: Math.round(best[0]), weight: best[1], main: best[2] };
-}
-
-/** Playable syllables of every sung line. */
-function selectSung(analysis, style) {
+/** Playable syllables of every sung line, on the rhythm grid, as dense as the song is strong there. */
+function selectSung(analysis, style, shape, give = 0) {
   const beats = analysis.beats || [],
     phrases = analysis.phrases || [],
+    plans = [],
     chosen = [];
   phrases.forEach(([start, end], index) => {
     const from = Math.max(0, start - 100);
-    const cands = (analysis.onsets || [])
-      .filter((o) => o[P] === index && o[T] >= from && o[T] <= end - 40)
-      .map((o) => {
-        const g = gridOf(beats, o[T]);
-        return { t: Math.min(end - 40, Math.max(from, g.snap)), strength: o[S], score: o[S] * g.weight, phrase: index, o, end };
-      });
+    const sung = (analysis.onsets || []).filter((o) => o[P] === index && o[T] >= from && o[T] <= end - 40);
+    const triplet = lineFeel(sung.map((o) => o[T]), beats) === 'triplet',
+      byTime = new Map();
+    for (const o of sung) {
+      const g = snapToGrid(o[T], beats, triplet),
+        weight = g.weight * (g.dist > 60 ? 0.6 : 1), // far between two grid points: a weak choice
+        c = { t: Math.min(end - 40, Math.max(from, g.t)), strength: o[S], score: o[S] * weight, phrase: index, o, end };
+      const twin = byTime.get(c.t); // two syllables on one grid point: the stronger one
+      if (!twin || twin.strength < c.strength) byTime.set(c.t, c);
+    }
+    const cands = [...byTime.values()].sort((x, y) => x.t - y.t);
     let entry = cands.find((c) => c.t - start < 260);
     if (entry) entry.score = Infinity;
     const seconds = Math.max(0.25, (end - start) / 1000),
-      rate = cands.length / seconds,
-      target = rate <= style.keepAllRate ? rate : Math.min(style.maxPerSecond, style.keepAllRate + (rate - style.keepAllRate) * style.thinning),
-      budget = Math.max(1, Math.round(target * seconds));
+      rate = sung.length / seconds,
+      base = rate <= style.keepAllRate ? rate : Math.min(style.maxPerSecond, style.keepAllRate + (rate - style.keepAllRate) * style.thinning);
+    plans.push({ cands, scale: shape.at((start + end) / 2).scale, base: base * seconds, cap: Math.min(cands.length, style.maxPerSecond * 1.2 * seconds) });
+  });
+  // The keys move to where the song is strong; the song keeps as many keys as before.
+  const lists = pickShaped(plans, ({ cands }, budget) => {
     const top = Math.max(1e-9, ...cands.filter((c) => Number.isFinite(c.score)).map((c) => c.score));
     const picked = [];
     for (const c of [...cands].sort((x, y) => y.score - x.score || x.t - y.t)) {
@@ -94,25 +88,109 @@ function selectSung(analysis, style) {
       if (Number.isFinite(c.score) && c.score < top * style.weakCut) continue;
       if (picked.every((x) => Math.abs(x.t - c.t) >= style.minGap)) picked.push(c);
     }
-    picked.sort((x, y) => x.t - y.t);
-    chosen.push(...picked);
-  });
+    return picked.sort((x, y) => x.t - y.t);
+  }, give);
+  for (const list of lists) chosen.push(...list);
   return chosen;
 }
 
-/** Instrumental breaks between sung lines: every other beat, a little softer. */
-function selectBreaks(analysis, style) {
+/** Instrumental parts with no singing: [from, to, id] (breaks; with music data the intro and outro too). */
+function instrumentalParts(analysis, style, withMusic) {
   const beats = analysis.beats || [],
     phrases = analysis.phrases || [],
-    out = [];
+    parts = [];
   for (let i = 0; i + 1 < phrases.length; i++) {
     const a = phrases[i][1] + 450,
       b = phrases[i + 1][0] - 450;
-    if (b - a < style.breakMinMs - 900) continue;
-    const inside = beats.filter((t) => t >= a && t <= b);
-    inside.forEach((t, k) => {
-      if (k % style.breakEveryBeats === 0) out.push({ t: Math.round(t), strength: 0.5, score: 0.5, phrase: -1 - i, beat: true, end: b + 300 });
-    });
+    if (b - a >= style.breakMinMs - 900) parts.push([a, b, -1 - i]);
+  }
+  if (!withMusic || !phrases.length || beats.length < 2) return parts;
+  // Intro: from where the music gets going to just before the first line.
+  const on = beats.find((t) => (energyAt(analysis, t) ?? 0) >= style.musicOn),
+    first = phrases[0][0] - 450;
+  if (on != null && first - on >= style.introMinMs - 900) parts.push([Math.max(on, 1500), first, -1000]);
+  // Outro: from just after the last line until the music fades, never in the last two seconds.
+  const after = phrases.at(-1)[1] + 450;
+  let off = after;
+  for (const t of beats) if (t > after && (energyAt(analysis, t) ?? 0) >= style.musicOff) off = t;
+  off = Math.min(off, analysis.durationMs - 2000);
+  if (off - after >= style.introMinMs - 900) parts.push([after, off, -1001]);
+  return parts.sort((x, y) => x[0] - y[0]);
+}
+
+// Drum keys of an instrumental part, by how strong the music is there: which grid points may take a
+// key, how strong the drum hit there must be, and the fewest beats between two keys.
+const DRUMS = {
+  low: { half: Infinity, beat: 0.45, every: 2 },
+  mid: { half: Infinity, beat: 0.35, every: 1 },
+  high: { half: 0.5, beat: 0.3, every: 0.5 },
+  peak: { half: 0.4, beat: 0.3, every: 0.5 },
+};
+
+/**
+ * Instrumental parts: with music data, keys on the beats (and half beats when the music is loud)
+ * where the drums hit; quiet parts sparse, loud parts busy. A part the drums leave nearly empty
+ * gets every other beat. Without music data: every other beat in the breaks, a little softer.
+ */
+function selectBreaks(analysis, style, shape) {
+  const beats = analysis.beats || [],
+    hits = shape.music?.hits,
+    out = [];
+  for (const [a, b, id] of instrumentalParts(analysis, style, Boolean(hits))) {
+    const inside = beats.map((t, i) => [t - BEAT_LEAD_MS, i]).filter(([t]) => t >= a && t <= b);
+    const every = () => inside.filter((_, k) => k % style.breakEveryBeats === 0).map(([t]) => ({ t: Math.round(t), strength: 0.5, score: 0.5, phrase: id, beat: true, end: b + 300 }));
+    if (!hits) {
+      out.push(...every());
+      continue;
+    }
+    const picked = [];
+    let last = -Infinity; // beat position of the last key (in beats)
+    for (const [t, i] of inside) {
+      const next = beats[i + 1] - BEAT_LEAD_MS;
+      for (const [at, pos, isHalf] of [[t, i, false], ...(next && next <= b ? [[(t + next) / 2, i + 0.5, true]] : [])]) {
+        const rule = DRUMS[shape.at(at).level],
+          s = hitNear(hits, at),
+          need = isHalf ? rule.half : rule.beat;
+        if (s < need || pos - last < rule.every) continue;
+        picked.push({ t: Math.round(at), strength: 1 + 4 * s, score: 1 + 4 * s, phrase: id, beat: true, drum: true, end: b + 300 });
+        last = pos;
+      }
+    }
+    out.push(...(picked.length * 4 >= inside.length ? picked : every()));
+  }
+  return out;
+}
+
+/**
+ * Choruses: keys on the strong drum hits in the room between the sung keys (half a beat clear in
+ * the last big chorus, most of a beat elsewhere; never during a held vowel), so the strongest parts
+ * get busy. Needs music data.
+ */
+function selectFills(analysis, style, shape, keys) {
+  const beats = analysis.beats || [],
+    hits = shape.music?.hits,
+    phrases = analysis.phrases || [];
+  if (!hits || beats.length < 2) return [];
+  const parts = instrumentalParts(analysis, style, true),
+    busy = keys.map((k) => [k.t, k.t + (k.o?.[HOLD] >= style.holdMin ? k.o[HOLD] : 0)]),
+    out = [];
+  const sungNear = (t, clear) => busy.some(([a, b]) => a - clear < t && t < b + clear);
+  let last = -Infinity;
+  for (let i = 0; i + 1 < beats.length; i++) {
+    const t0 = beats[i] - BEAT_LEAD_MS,
+      len = beats[i + 1] - beats[i];
+    for (const [at, isHalf] of [[t0, false], [t0 + len / 2, true]]) {
+      const { level } = shape.at(at);
+      if (level !== 'high' && level !== 'peak') continue;
+      if (isHalf && level !== 'peak') continue;
+      const s = hitNear(hits, at);
+      if (s < (isHalf ? 0.55 : level === 'peak' ? 0.4 : 0.45) || at - last < len * 0.95) continue;
+      if (parts.some(([a, b]) => at >= a - 300 && at <= b + 300) || sungNear(at, Math.max(style.minGap + 15, len * (level === 'peak' ? 0.45 : 0.7)))) continue;
+      let phrase = 0; // the line it belongs to: the last one started before it
+      while (phrase + 1 < phrases.length && phrases[phrase + 1][0] <= at) phrase++;
+      out.push({ t: Math.round(at), strength: 1 + 4 * s, score: 1 + 4 * s, phrase, beat: true, drum: true, end: Math.round(at) + 300 });
+      last = at;
+    }
   }
   return out;
 }
@@ -159,8 +237,8 @@ function markRuns(notes) {
   flush();
 }
 
-/** Lanes follow the melody: up the highway when the pitch rises, a repeated line reuses its pattern. */
-function assignLanes(notes, style, seed) {
+/** Lanes follow the melody: up the highway when the pitch rises (further in choruses), a repeated line reuses its pattern. */
+function assignLanes(notes, style, seed, shape) {
   const laneEnd = Array(LANES).fill(-Infinity),
     patterns = [];
   const usable = (l, n) => n.t - laneEnd[l] >= SAME_LANE_GAP_MS + 20;
@@ -207,8 +285,10 @@ function assignLanes(notes, style, seed) {
       } else if (n.beat) {
         step = toggle * (sameRun % 2 ? 2 : 1);
         toggle = -toggle;
-      } else if (Math.abs(d) >= 0.75) step = Math.sign(d) * Math.min(style.maxStep, Math.abs(d) >= 5 ? 2 : 1);
-      else {
+      } else if (Math.abs(d) >= 0.75) {
+        const wide = ['high', 'peak'].includes(shape.at(n.t).level);
+        step = Math.sign(d) * Math.min(style.maxStep, Math.abs(d) >= (wide ? 3 : 5) ? 2 : 1);
+      } else {
         step = toggle;
         toggle = -toggle;
       }
@@ -235,8 +315,8 @@ function laneFree(all, lane, from, to, self) {
   return all.every((x) => x === self || x.lane !== lane || clear(x));
 }
 
-/** Accents: Doubles on stressed isolated syllables. */
-function assignChords(notes, style) {
+/** Accents: Doubles on stressed isolated syllables (and drum hits), mostly where the song is strongest. */
+function assignChords(notes, style, shape) {
   const sorted = [...notes].sort((x, y) => x.t - y.t);
   const isolated = sorted.filter((n, i) => {
     const prev = sorted[i - 1],
@@ -244,7 +324,7 @@ function assignChords(notes, style) {
     return !n.rapid && (!prev || n.t - endOf(prev) >= style.chordGap) && (!next || next.t - endOf(n) >= Math.min(style.chordGap, 260) || (!n.hold && next.t - n.t >= style.chordGap));
   });
   if (!isolated.length) return;
-  const strength = (n) => (Number.isFinite(n.score) ? n.score : n.strength || 0);
+  const strength = (n) => (Number.isFinite(n.score) ? n.score : n.strength || 0) * (0.55 + 0.9 * shape.at(n.t).intensity);
   const ranked = [...isolated].sort((x, y) => strength(y) - strength(x) || x.t - y.t);
   const budget = Math.max(1, Math.floor(sorted.length * style.chordShare)),
     cut = strength(ranked[Math.min(ranked.length - 1, Math.floor(ranked.length * 0.45))]),
@@ -269,12 +349,21 @@ function assignChords(notes, style) {
   }
 }
 
-/** During a long held vowel: taps on the main beats in another lane (Hold + Tap). */
-function assignHoldTaps(notes, analysis) {
-  const beats = analysis.beats || [];
+/**
+ * During a long held vowel: taps on the main beats in another lane (Hold + Tap). In the choruses
+ * shorter holds qualify too and the taps follow the drum hits, up to four per hold.
+ */
+function assignHoldTaps(notes, analysis, shape) {
+  const beats = analysis.beats || [],
+    hits = shape.music?.hits;
   for (const n of [...notes]) {
-    if (!n.hold || n.chord || n.hold < 1100) continue;
-    const inside = beats.filter((b) => b > n.t + 380 && b < endOf(n) - 220).slice(0, 2);
+    const strong = Boolean(hits) && ['high', 'peak'].includes(shape.at(n.t).level);
+    if (!n.hold || n.chord || n.hold < (strong ? 700 : 1100)) continue;
+    let inside = beats.map((b) => b - BEAT_LEAD_MS).filter((b) => b > n.t + 380 && b < endOf(n) - 220);
+    if (strong) {
+      const drums = inside.filter((b) => hitNear(hits, b) >= 0.35);
+      inside = (drums.length ? drums : inside).slice(0, 4);
+    } else inside = inside.slice(0, 2);
     for (const b of inside) {
       if (notes.some((x) => x !== n && Math.abs(x.t - b) < 220)) continue;
       const lane = [n.lane + 2, n.lane - 2, n.lane + 3, n.lane - 3, n.lane + 1, n.lane - 1].filter((l) => l >= 0 && l < LANES).find((l) => laneFree(notes, l, b, b, null));
@@ -296,13 +385,18 @@ function approachFor(notes, analysis, style) {
  */
 export function generateChart(analysis, { style = STYLE } = {}) {
   if (!analysis?.audioHash || !(analysis.durationMs > 0)) throw Error('Thiếu dữ liệu phân tích âm thanh của bài');
-  let notes = [...selectSung(analysis, style), ...selectBreaks(analysis, style)].sort((a, b) => a.t - b.t);
+  const shape = songShape(analysis);
+  // Chorus drum keys go in the room the sung keys leave; part of them is taken back from the sung keys.
+  const trial = selectFills(analysis, style, shape, selectSung(analysis, style, shape)),
+    sungKeys = selectSung(analysis, style, shape, Math.round(trial.length * style.fillTrade)),
+    fills = selectFills(analysis, style, shape, sungKeys);
+  let notes = [...sungKeys, ...fills, ...selectBreaks(analysis, style, shape)].sort((a, b) => a.t - b.t);
   notes = limitDensity(notes, style);
   assignHolds(notes, style, analysis.durationMs);
   markRuns(notes);
-  assignLanes(notes, style, parseInt(analysis.audioHash.slice(0, 8), 16));
-  assignChords(notes, style);
-  assignHoldTaps(notes, analysis);
+  assignLanes(notes, style, parseInt(analysis.audioHash.slice(0, 8), 16), shape);
+  assignChords(notes, style, shape);
+  assignHoldTaps(notes, analysis, shape);
   let chart = finalizeChart({
     schemaVersion: NH_SCHEMA_VERSION,
     game: GAME_TYPE,

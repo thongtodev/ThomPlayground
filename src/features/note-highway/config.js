@@ -1,14 +1,15 @@
 // Note Highway: one place for the values other modules and the SQL mirror.
 // Scoring and judgement come from the Piano Tiles engine (features/piano/engine.js),
 // unchanged: Perfect ≤ 33% of the window, Good ≤ 66%, Bad ≤ 100% (hitWindowMs 150),
-// Perfect 100, Good 70, Bad 10, Miss 0, Wrong −25; Bad, Miss and Wrong break the combo.
+// Perfect 100, Good 70, Bad 10, Miss 0. The stage never calls stray(): a tap away from any key costs
+// nothing in Đêm Diễn (Wrong −25 stays in the shared engine for Piano Tiles).
 import { POINTS, WRONG_PENALTY } from '../piano/engine.js';
 
 export { POINTS, WRONG_PENALTY };
 export const GAME_ID = 'note-highway';
 export const GAME_TYPE = 'note_highway';
 export const NH_SCHEMA_VERSION = 1;
-export const NH_GENERATOR_VERSION = 'nh-1.1.0';
+export const NH_GENERATOR_VERSION = 'nh-2.0.0';
 export const LANES = 4;
 export const HIT_WINDOW_MS = 150;
 /** Time a note travels from the far end of the highway to the judgement line. */

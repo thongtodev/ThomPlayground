@@ -18,6 +18,9 @@
     "piano_manage",
     "piano_claim",
     "generating",
+    "heartbeat",
+    "heartbeat",
+    "heartbeat",
     "validating",
     "piano_publish_verses"
   ]

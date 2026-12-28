@@ -6,6 +6,7 @@ import { verseStage, leadInMs } from '../src/features/piano/verses.js';
 import { noteUnits, chartUnits, checkpointTimes, GENERATOR_VERSION, validateChart } from '../audio-worker/chart.mjs';
 import { analyzeAudio } from '../audio-worker/analysis.mjs';
 import { generateSong } from '../audio-worker/generator.mjs';
+import { BEAT_LEAD_MS } from '../audio-worker/music.mjs';
 import { readId3 } from '../audio-worker/decode.mjs';
 
 const tap = (id, lane, atMs) => ({ id, lane, atMs, type: 'tap', durationMs: 0 });
@@ -164,6 +165,26 @@ test('slides: the finger must follow the path from the start lane to the target 
   assert.equal(left.press(1, 1700, 'p2', 1), false);
   left.advance(2600);
   assert.deepEqual([left.counts.Perfect, left.counts.Miss], [1, 3]);
+});
+
+test('letting go on time: a slide lifted just before or at its end, and a hold lifted right after a checkpoint, keep those checkpoints', () => {
+  const map = { hitWindowMs: 150, notes: [slide(1, 0, 2, 1000, 1000)] };
+  for (const liftAt of [1960, 2000, 2015]) {
+    const run = new PianoRun(map);
+    run.press(0, 1000, 'p1', 0.1);
+    run.move('p1', 1.0);
+    run.advance(1500);
+    run.move('p1', 2.0);
+    run.release(0, liftAt, 'p1'); // no frame ran between the end and the lift
+    run.advance(2200);
+    assert.deepEqual([run.counts.Perfect, run.counts.Miss], [3, 0], 'slide lifted at ' + liftAt);
+  }
+  // A hold let go 5 ms after its middle checkpoint, before any frame scored it: that checkpoint is Perfect.
+  const held = new PianoRun({ hitWindowMs: 150, notes: [hold(1, 0, 1000, 1000)] });
+  held.press(0, 1000);
+  held.release(0, 1505);
+  held.advance(2100);
+  assert.deepEqual([held.counts.Perfect, held.counts.Miss], [2, 1]);
 });
 
 test('tiles enter from above the top edge and reach the hit line on the beat', () => {
@@ -459,10 +480,11 @@ test('generator: two verses, notes only where somebody sings, on the syllables, 
   for (const chart of [pack.star, pack.crown]) {
     assert.equal(validateChart(chart).passed, true, validateChart(chart).errors.join());
     assert.ok(chart.notes.every((n) => n.atMs >= chart.startMs && n.atMs + n.durationMs <= chart.endMs));
-    // Q2: every note sits on a sung syllable (±40 ms), or on a main beat during a held vowel (Hold + Tap).
+    // Q2: every note sits on a sung syllable (±40 ms), or on a main beat during a held vowel (Hold + Tap;
+    // the beats are moved to the attack, like the syllables).
     for (const n of chart.notes)
       assert.ok(
-        syllables.some((s) => Math.abs(s.at * 1000 - n.atMs) <= 40) || (chart.difficulty === 'crown' && chart.beats.includes(n.atMs)),
+        syllables.some((s) => Math.abs(s.at * 1000 - n.atMs) <= 40) || (chart.difficulty === 'crown' && chart.beats.some((b) => Math.abs(b - BEAT_LEAD_MS - n.atMs) <= 1)),
         chart.difficulty + ' note ' + n.atMs + ' not on a syllable',
       );
     assert.equal(chart.audioHash, id);

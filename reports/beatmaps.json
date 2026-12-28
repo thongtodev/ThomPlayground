@@ -1,12 +1,12 @@
 {
   "summary": {
-    "generatedAt": "2026-12-02T14:49:42.435Z",
-    "minutes": 0.2,
+    "generatedAt": "2026-12-26T03:19:45.033Z",
+    "minutes": 0.4,
     "mp3Found": 72,
     "regenerated": 72,
-    "published": 72,
+    "published": 71,
     "draftAfterManualEdit": 0,
-    "review": 0,
+    "review": 1,
     "duplicates": 0,
     "hashMismatch": 0,
     "failed": 0
@@ -17,336 +17,1022 @@
       "id": "69b29fc3778b01e5d39720facad718041e04e4b3381bae0086d9dbf3b8654335",
       "title": "12345 (feat. JGKiD)",
       "status": "published",
-      "seconds": 0.4,
+      "seconds": 0.8,
       "durationMs": 226743,
       "bpm": 91,
-      "approachMs": 2000,
-      "firstVocalMs": 14809,
-      "vocals": 1,
       "phrases": 15,
-      "notes": 399,
-      "holds": 25,
+      "onsets": 731,
       "voicedShare": 0.821,
-      "notesPerVoicedSecond": 2.14,
-      "maxIn2s": 9,
-      "lanes": [
-        80,
-        126,
-        125,
-        68
-      ],
+      "notes": 303,
+      "star": {
+        "segment": [
+          13609,
+          43060
+        ],
+        "notes": 54,
+        "approachMs": 2150,
+        "stats": {
+          "notes": 54,
+          "taps": 52,
+          "rapids": 0,
+          "holds": 2,
+          "slides": 0,
+          "doubles": 1,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 57,
+          "beats": 53,
+          "chords": 1,
+          "lanes": [
+            15,
+            25,
+            12,
+            2
+          ],
+          "maxIn2s": 6,
+          "maxIn1s": 3,
+          "phrases": 1,
+          "voicedMs": 28119,
+          "notesPerVoicedSecond": 1.92
+        },
+        "difficulty": 29,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          43060,
+          116377
+        ],
+        "notes": 249,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 249,
+          "taps": 111,
+          "rapids": 134,
+          "holds": 4,
+          "slides": 0,
+          "doubles": 0,
+          "triples": 2,
+          "holdTaps": 0,
+          "units": 253,
+          "beats": 245,
+          "chords": 2,
+          "lanes": [
+            50,
+            91,
+            70,
+            38
+          ],
+          "maxIn2s": 11,
+          "maxIn1s": 6,
+          "phrases": 1,
+          "voicedMs": 72702,
+          "notesPerVoicedSecond": 3.42
+        },
+        "difficulty": 54,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
-      "warnings": [],
-      "revision": "r7bc8bbcf95956287"
+      "warnings": [
+        "Phân làn lệch về một làn"
+      ],
+      "revision": "p0810e3b91a671d01"
     },
     {
       "label": "3e5f443733590925af9db5ba46f0d5303a9e40f7aaba06c5e970feaca632e97a",
       "id": "3e5f443733590925af9db5ba46f0d5303a9e40f7aaba06c5e970feaca632e97a",
       "title": "2 người lạ",
       "status": "published",
-      "seconds": 0.3,
+      "seconds": 0.6,
       "durationMs": 158695,
       "bpm": 85,
-      "approachMs": 2050,
-      "firstVocalMs": 20602,
-      "vocals": 1,
       "phrases": 20,
-      "notes": 211,
-      "holds": 16,
+      "onsets": 367,
       "voicedShare": 0.659,
-      "notesPerVoicedSecond": 2.02,
-      "maxIn2s": 7,
-      "lanes": [
-        42,
-        66,
-        58,
-        45
-      ],
+      "notes": 201,
+      "star": {
+        "segment": [
+          19402,
+          54267
+        ],
+        "notes": 54,
+        "approachMs": 2150,
+        "stats": {
+          "notes": 54,
+          "taps": 50,
+          "rapids": 0,
+          "holds": 4,
+          "slides": 0,
+          "doubles": 3,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 58,
+          "beats": 51,
+          "chords": 3,
+          "lanes": [
+            15,
+            21,
+            13,
+            5
+          ],
+          "maxIn2s": 6,
+          "maxIn1s": 3,
+          "phrases": 7,
+          "voicedMs": 28909,
+          "notesPerVoicedSecond": 1.87
+        },
+        "difficulty": 31,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          55788,
+          102205
+        ],
+        "notes": 147,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 147,
+          "taps": 70,
+          "rapids": 75,
+          "holds": 1,
+          "slides": 1,
+          "doubles": 0,
+          "triples": 4,
+          "holdTaps": 0,
+          "units": 149,
+          "beats": 139,
+          "chords": 4,
+          "lanes": [
+            28,
+            46,
+            45,
+            28
+          ],
+          "maxIn2s": 10,
+          "maxIn1s": 6,
+          "phrases": 7,
+          "voicedMs": 42891,
+          "notesPerVoicedSecond": 3.43
+        },
+        "difficulty": 57,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "r5d2b3d047790e5b6"
+      "revision": "p81e3be8715ada55f"
     },
     {
       "label": "fe5d6f442c9dfba6faa5890b98a249b9dc2d338f36a6f9cb9ede51d804741464",
       "id": "fe5d6f442c9dfba6faa5890b98a249b9dc2d338f36a6f9cb9ede51d804741464",
       "title": "Anh Thơm dẩm",
       "status": "published",
-      "seconds": 0.4,
+      "seconds": 0.7,
       "durationMs": 227718,
       "bpm": 76,
-      "approachMs": 2050,
-      "firstVocalMs": 20323,
-      "vocals": 2,
       "phrases": 45,
-      "notes": 355,
-      "holds": 23,
+      "onsets": 585,
       "voicedShare": 0.79,
-      "notesPerVoicedSecond": 1.97,
-      "maxIn2s": 8,
-      "lanes": [
-        74,
-        97,
-        100,
-        84
-      ],
+      "notes": 193,
+      "star": {
+        "segment": [
+          19123,
+          60998
+        ],
+        "notes": 79,
+        "approachMs": 2100,
+        "stats": {
+          "notes": 79,
+          "taps": 79,
+          "rapids": 0,
+          "holds": 0,
+          "slides": 0,
+          "doubles": 2,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 79,
+          "beats": 77,
+          "chords": 2,
+          "lanes": [
+            12,
+            30,
+            29,
+            8
+          ],
+          "maxIn2s": 6,
+          "maxIn1s": 3,
+          "phrases": 7,
+          "voicedMs": 38916,
+          "notesPerVoicedSecond": 2.03
+        },
+        "difficulty": 28,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          103110,
+          141037
+        ],
+        "notes": 114,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 114,
+          "taps": 57,
+          "rapids": 55,
+          "holds": 2,
+          "slides": 0,
+          "doubles": 0,
+          "triples": 3,
+          "holdTaps": 0,
+          "units": 116,
+          "beats": 108,
+          "chords": 3,
+          "lanes": [
+            22,
+            34,
+            35,
+            23
+          ],
+          "maxIn2s": 9,
+          "maxIn1s": 6,
+          "phrases": 3,
+          "voicedMs": 37237,
+          "notesPerVoicedSecond": 3.06
+        },
+        "difficulty": 53,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "r58a5f753eb1eacbb"
+      "revision": "pe8d37efd204e013d"
     },
     {
       "label": "d35d9ed382a4768e189d731ab1667c24e9c692ea08474d042380ed7bd25a3177",
       "id": "d35d9ed382a4768e189d731ab1667c24e9c692ea08474d042380ed7bd25a3177",
       "title": "Bài Ka Tuổi Trẻ (feat. Vũ Bùi Thu Thuỷ, Linh Cáo & Mel G)",
       "status": "published",
-      "seconds": 0.5,
+      "seconds": 1.2,
       "durationMs": 229702,
       "bpm": 77,
-      "approachMs": 2050,
-      "firstVocalMs": 75,
-      "vocals": 2,
       "phrases": 37,
-      "notes": 360,
-      "holds": 15,
+      "onsets": 573,
       "voicedShare": 0.858,
-      "notesPerVoicedSecond": 1.83,
-      "maxIn2s": 8,
-      "lanes": [
-        80,
-        95,
-        112,
-        73
-      ],
+      "notes": 211,
+      "star": {
+        "segment": [
+          0,
+          42898
+        ],
+        "notes": 78,
+        "approachMs": 2150,
+        "stats": {
+          "notes": 78,
+          "taps": 77,
+          "rapids": 0,
+          "holds": 1,
+          "slides": 0,
+          "doubles": 3,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 79,
+          "beats": 75,
+          "chords": 3,
+          "lanes": [
+            10,
+            29,
+            28,
+            11
+          ],
+          "maxIn2s": 6,
+          "maxIn1s": 3,
+          "phrases": 6,
+          "voicedMs": 40253,
+          "notesPerVoicedSecond": 1.94
+        },
+        "difficulty": 29,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          72796,
+          117201
+        ],
+        "notes": 133,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 133,
+          "taps": 62,
+          "rapids": 71,
+          "holds": 0,
+          "slides": 0,
+          "doubles": 3,
+          "triples": 3,
+          "holdTaps": 0,
+          "units": 133,
+          "beats": 124,
+          "chords": 6,
+          "lanes": [
+            26,
+            41,
+            40,
+            26
+          ],
+          "maxIn2s": 10,
+          "maxIn1s": 6,
+          "phrases": 5,
+          "voicedMs": 42880,
+          "notesPerVoicedSecond": 3.1
+        },
+        "difficulty": 55,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "r66aaac79a8564769"
+      "revision": "pc96e71ecb1aae26c"
     },
     {
       "label": "902a12feb7f86dade25db998d3c6f55ca43ae207ef12fdf3d7cf006726704ccf",
       "id": "902a12feb7f86dade25db998d3c6f55ca43ae207ef12fdf3d7cf006726704ccf",
       "title": "Bài Ka Tuổi Trẻ… - JGKiD (Da LAB), Emcee L (Da LAB), KraziNoyze, Linh Cáo",
       "status": "published",
-      "seconds": 0.4,
+      "seconds": 0.8,
       "durationMs": 229774,
       "bpm": 77,
-      "approachMs": 2050,
-      "firstVocalMs": 145,
-      "vocals": 3,
       "phrases": 39,
-      "notes": 353,
-      "holds": 13,
+      "onsets": 564,
       "voicedShare": 0.843,
-      "notesPerVoicedSecond": 1.82,
-      "maxIn2s": 7,
-      "lanes": [
-        76,
-        104,
-        100,
-        73
-      ],
+      "notes": 227,
+      "star": {
+        "segment": [
+          0,
+          52201
+        ],
+        "notes": 95,
+        "approachMs": 2100,
+        "stats": {
+          "notes": 95,
+          "taps": 92,
+          "rapids": 0,
+          "holds": 3,
+          "slides": 0,
+          "doubles": 4,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 98,
+          "beats": 91,
+          "chords": 4,
+          "lanes": [
+            16,
+            34,
+            32,
+            13
+          ],
+          "maxIn2s": 6,
+          "maxIn1s": 3,
+          "phrases": 10,
+          "voicedMs": 47763,
+          "notesPerVoicedSecond": 1.99
+        },
+        "difficulty": 30,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          72866,
+          117259
+        ],
+        "notes": 132,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 132,
+          "taps": 68,
+          "rapids": 64,
+          "holds": 0,
+          "slides": 0,
+          "doubles": 3,
+          "triples": 3,
+          "holdTaps": 0,
+          "units": 132,
+          "beats": 123,
+          "chords": 6,
+          "lanes": [
+            25,
+            40,
+            38,
+            29
+          ],
+          "maxIn2s": 11,
+          "maxIn1s": 6,
+          "phrases": 4,
+          "voicedMs": 43204,
+          "notesPerVoicedSecond": 3.06
+        },
+        "difficulty": 55,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "r384708b4855ac32a"
+      "revision": "pc9bb1552ec053bb2"
     },
     {
       "label": "b3bcfaf248d3e19226d5a324dfe308e824976c3faae45c753e5bfd018b69ae07",
       "id": "b3bcfaf248d3e19226d5a324dfe308e824976c3faae45c753e5bfd018b69ae07",
       "title": "Ban Be",
       "status": "published",
-      "seconds": 0.4,
+      "seconds": 1.3,
       "durationMs": 215066,
       "bpm": 83,
-      "approachMs": 2050,
-      "firstVocalMs": 5822,
-      "vocals": 1,
       "phrases": 61,
-      "notes": 334,
-      "holds": 24,
+      "onsets": 538,
       "voicedShare": 0.796,
-      "notesPerVoicedSecond": 1.95,
-      "maxIn2s": 6,
-      "lanes": [
-        56,
-        105,
-        90,
-        83
-      ],
+      "notes": 174,
+      "star": {
+        "segment": [
+          4622,
+          45351
+        ],
+        "notes": 71,
+        "approachMs": 2100,
+        "stats": {
+          "notes": 71,
+          "taps": 70,
+          "rapids": 0,
+          "holds": 1,
+          "slides": 0,
+          "doubles": 4,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 72,
+          "beats": 67,
+          "chords": 4,
+          "lanes": [
+            18,
+            29,
+            17,
+            7
+          ],
+          "maxIn2s": 5,
+          "maxIn1s": 3,
+          "phrases": 10,
+          "voicedMs": 34065,
+          "notesPerVoicedSecond": 2.08
+        },
+        "difficulty": 30,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          171365,
+          212534
+        ],
+        "notes": 103,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 103,
+          "taps": 83,
+          "rapids": 12,
+          "holds": 7,
+          "slides": 1,
+          "doubles": 3,
+          "triples": 2,
+          "holdTaps": 0,
+          "units": 111,
+          "beats": 96,
+          "chords": 5,
+          "lanes": [
+            23,
+            30,
+            29,
+            21
+          ],
+          "maxIn2s": 9,
+          "maxIn1s": 5,
+          "phrases": 11,
+          "voicedMs": 36199,
+          "notesPerVoicedSecond": 2.85
+        },
+        "difficulty": 52,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "r12f74b28314aef32"
+      "revision": "pd4ba472e8ea12f52"
     },
     {
       "label": "e4de7e6d19c436c7d7d0f96ff47cb53253bb2a6a0f5e81e1cacdcd137c5c94bf",
       "id": "e4de7e6d19c436c7d7d0f96ff47cb53253bb2a6a0f5e81e1cacdcd137c5c94bf",
       "title": "Bạn Bè",
       "status": "published",
-      "seconds": 0.4,
+      "seconds": 0.8,
       "durationMs": 220752,
       "bpm": 83,
-      "approachMs": 2050,
-      "firstVocalMs": 5997,
-      "vocals": 1,
       "phrases": 61,
-      "notes": 327,
-      "holds": 25,
+      "onsets": 532,
       "voicedShare": 0.778,
-      "notesPerVoicedSecond": 1.91,
-      "maxIn2s": 6,
-      "lanes": [
-        68,
-        93,
-        103,
-        63
-      ],
+      "notes": 176,
+      "star": {
+        "segment": [
+          4797,
+          45536
+        ],
+        "notes": 72,
+        "approachMs": 2100,
+        "stats": {
+          "notes": 72,
+          "taps": 71,
+          "rapids": 0,
+          "holds": 1,
+          "slides": 0,
+          "doubles": 3,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 73,
+          "beats": 69,
+          "chords": 3,
+          "lanes": [
+            15,
+            30,
+            21,
+            6
+          ],
+          "maxIn2s": 6,
+          "maxIn1s": 3,
+          "phrases": 10,
+          "voicedMs": 34306,
+          "notesPerVoicedSecond": 2.1
+        },
+        "difficulty": 29,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          171527,
+          212708
+        ],
+        "notes": 104,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 104,
+          "taps": 88,
+          "rapids": 10,
+          "holds": 5,
+          "slides": 1,
+          "doubles": 3,
+          "triples": 2,
+          "holdTaps": 0,
+          "units": 110,
+          "beats": 97,
+          "chords": 5,
+          "lanes": [
+            13,
+            35,
+            23,
+            33
+          ],
+          "maxIn2s": 9,
+          "maxIn1s": 5,
+          "phrases": 11,
+          "voicedMs": 36130,
+          "notesPerVoicedSecond": 2.88
+        },
+        "difficulty": 53,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "r4f4e2bd7aa8365e7"
+      "revision": "p48405b0beed2e0eb"
     },
     {
       "label": "85d91c9fc7b8d20128d1a5c9dbe5eb2dcb9aa561d0a5d2791964548b420da871",
       "id": "85d91c9fc7b8d20128d1a5c9dbe5eb2dcb9aa561d0a5d2791964548b420da871",
       "title": "Báo Hỷ",
       "status": "published",
-      "seconds": 0.3,
+      "seconds": 0.7,
       "durationMs": 103654,
       "bpm": 88,
-      "approachMs": 2050,
-      "firstVocalMs": 4975,
-      "vocals": 2,
       "phrases": 16,
-      "notes": 131,
-      "holds": 8,
+      "onsets": 214,
       "voicedShare": 0.676,
-      "notesPerVoicedSecond": 1.87,
-      "maxIn2s": 8,
-      "lanes": [
-        28,
-        34,
-        39,
-        30
-      ],
+      "notes": 139,
+      "star": {
+        "segment": [
+          3775,
+          55463
+        ],
+        "notes": 94,
+        "approachMs": 2100,
+        "stats": {
+          "notes": 94,
+          "taps": 93,
+          "rapids": 0,
+          "holds": 1,
+          "slides": 0,
+          "doubles": 5,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 95,
+          "beats": 89,
+          "chords": 5,
+          "lanes": [
+            16,
+            31,
+            29,
+            18
+          ],
+          "maxIn2s": 6,
+          "maxIn1s": 3,
+          "phrases": 6,
+          "voicedMs": 44932,
+          "notesPerVoicedSecond": 2.09
+        },
+        "difficulty": 32,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          55463,
+          86520
+        ],
+        "notes": 45,
+        "approachMs": 1650,
+        "stats": {
+          "notes": 45,
+          "taps": 40,
+          "rapids": 0,
+          "holds": 5,
+          "slides": 0,
+          "doubles": 4,
+          "triples": 1,
+          "holdTaps": 0,
+          "units": 50,
+          "beats": 39,
+          "chords": 5,
+          "lanes": [
+            12,
+            11,
+            14,
+            8
+          ],
+          "maxIn2s": 5,
+          "maxIn1s": 4,
+          "phrases": 10,
+          "voicedMs": 25137,
+          "notesPerVoicedSecond": 1.79
+        },
+        "difficulty": 50,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "r288d90c5e3c0d219"
+      "revision": "p0bc42b8efa2d00b2"
     },
     {
       "label": "6a6bd73fd94ea2499f405ee699e8729be54b755537a6694b4d5f80d3e8e7bea3",
       "id": "6a6bd73fd94ea2499f405ee699e8729be54b755537a6694b4d5f80d3e8e7bea3",
       "title": "Bầu Trời Mới",
       "status": "published",
-      "seconds": 0.4,
+      "seconds": 1.1,
       "durationMs": 262496,
       "bpm": 91,
-      "approachMs": 2050,
-      "firstVocalMs": 11302,
-      "vocals": 1,
       "phrases": 36,
-      "notes": 408,
-      "holds": 35,
+      "onsets": 655,
       "voicedShare": 0.847,
-      "notesPerVoicedSecond": 1.83,
-      "maxIn2s": 7,
-      "lanes": [
-        85,
-        130,
-        115,
-        78
-      ],
+      "notes": 215,
+      "star": {
+        "segment": [
+          10102,
+          52569
+        ],
+        "notes": 68,
+        "approachMs": 2150,
+        "stats": {
+          "notes": 68,
+          "taps": 59,
+          "rapids": 0,
+          "holds": 9,
+          "slides": 0,
+          "doubles": 3,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 80,
+          "beats": 65,
+          "chords": 3,
+          "lanes": [
+            11,
+            23,
+            22,
+            12
+          ],
+          "maxIn2s": 6,
+          "maxIn1s": 3,
+          "phrases": 12,
+          "voicedMs": 37246,
+          "notesPerVoicedSecond": 1.83
+        },
+        "difficulty": 31,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          169461,
+          210569
+        ],
+        "notes": 147,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 147,
+          "taps": 60,
+          "rapids": 84,
+          "holds": 3,
+          "slides": 0,
+          "doubles": 0,
+          "triples": 3,
+          "holdTaps": 0,
+          "units": 150,
+          "beats": 141,
+          "chords": 3,
+          "lanes": [
+            20,
+            46,
+            55,
+            26
+          ],
+          "maxIn2s": 11,
+          "maxIn1s": 6,
+          "phrases": 4,
+          "voicedMs": 39489,
+          "notesPerVoicedSecond": 3.72
+        },
+        "difficulty": 56,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "r439bc0be50bf738a"
+      "revision": "pcd1c59189f5cbbe8"
     },
     {
       "label": "8948446e7ec80d70e408697d6ba043079674febd1d51f3a086adfddf861ffc0d",
       "id": "8948446e7ec80d70e408697d6ba043079674febd1d51f3a086adfddf861ffc0d",
       "title": "Cây bàng",
       "status": "published",
-      "seconds": 0.4,
+      "seconds": 0.8,
       "durationMs": 188974,
       "bpm": 89,
-      "approachMs": 2050,
-      "firstVocalMs": 3268,
-      "vocals": 3,
       "phrases": 10,
-      "notes": 327,
-      "holds": 13,
+      "onsets": 542,
       "voicedShare": 0.897,
-      "notesPerVoicedSecond": 1.93,
-      "maxIn2s": 7,
-      "lanes": [
-        56,
-        93,
-        97,
-        81
-      ],
+      "notes": 350,
+      "star": {
+        "segment": [
+          2068,
+          54148
+        ],
+        "notes": 75,
+        "approachMs": 2150,
+        "stats": {
+          "notes": 75,
+          "taps": 71,
+          "rapids": 0,
+          "holds": 4,
+          "slides": 0,
+          "doubles": 1,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 79,
+          "beats": 74,
+          "chords": 1,
+          "lanes": [
+            7,
+            23,
+            30,
+            15
+          ],
+          "maxIn2s": 6,
+          "maxIn1s": 3,
+          "phrases": 6,
+          "voicedMs": 39648,
+          "notesPerVoicedSecond": 1.89
+        },
+        "difficulty": 26,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          54148,
+          145263
+        ],
+        "notes": 275,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 275,
+          "taps": 164,
+          "rapids": 107,
+          "holds": 3,
+          "slides": 1,
+          "doubles": 0,
+          "triples": 2,
+          "holdTaps": 0,
+          "units": 279,
+          "beats": 271,
+          "chords": 2,
+          "lanes": [
+            54,
+            85,
+            83,
+            53
+          ],
+          "maxIn2s": 10,
+          "maxIn1s": 6,
+          "phrases": 1,
+          "voicedMs": 90906,
+          "notesPerVoicedSecond": 3.03
+        },
+        "difficulty": 53,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "r71c3fac016db200a"
+      "revision": "pb5fabffba51aa3eb"
     },
     {
       "label": "c786fa6913dc3d48d10048f71ddbee7683c0ee7fa0092dbab60b33144c11babb",
       "id": "c786fa6913dc3d48d10048f71ddbee7683c0ee7fa0092dbab60b33144c11babb",
       "title": "Chạy Khỏi Thế Giới Này",
       "status": "published",
-      "seconds": 0.4,
+      "seconds": 1.2,
       "durationMs": 255429,
       "bpm": 140,
-      "approachMs": 2050,
-      "firstVocalMs": 2397,
-      "vocals": 3,
       "phrases": 46,
-      "notes": 371,
-      "holds": 38,
+      "onsets": 626,
       "voicedShare": 0.749,
-      "notesPerVoicedSecond": 1.94,
-      "maxIn2s": 8,
-      "lanes": [
-        72,
-        118,
-        109,
-        72
-      ],
+      "notes": 192,
+      "star": {
+        "segment": [
+          1197,
+          41252
+        ],
+        "notes": 53,
+        "approachMs": 2150,
+        "stats": {
+          "notes": 53,
+          "taps": 50,
+          "rapids": 0,
+          "holds": 3,
+          "slides": 0,
+          "doubles": 3,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 58,
+          "beats": 50,
+          "chords": 3,
+          "lanes": [
+            6,
+            21,
+            20,
+            6
+          ],
+          "maxIn2s": 5,
+          "maxIn1s": 3,
+          "phrases": 7,
+          "voicedMs": 32508,
+          "notesPerVoicedSecond": 1.63
+        },
+        "difficulty": 31,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          117111,
+          164121
+        ],
+        "notes": 139,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 139,
+          "taps": 81,
+          "rapids": 53,
+          "holds": 5,
+          "slides": 0,
+          "doubles": 5,
+          "triples": 3,
+          "holdTaps": 1,
+          "units": 145,
+          "beats": 128,
+          "chords": 8,
+          "lanes": [
+            26,
+            46,
+            46,
+            21
+          ],
+          "maxIn2s": 10,
+          "maxIn1s": 5,
+          "phrases": 10,
+          "voicedMs": 41749,
+          "notesPerVoicedSecond": 3.33
+        },
+        "difficulty": 53,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "rf73801f3fdedac9b"
+      "revision": "pf989cb23c6b436a3"
     },
     {
       "label": "8478a5a99a544f83af0430f57c4d4d98217aef239127db52a723f4396bd33c46",
       "id": "8478a5a99a544f83af0430f57c4d4d98217aef239127db52a723f4396bd33c46",
       "title": "Chạy Khỏi Thế Giới Này (Cukak Remix)",
       "status": "published",
-      "seconds": 0.5,
+      "seconds": 1,
       "durationMs": 294663,
       "bpm": 140,
-      "approachMs": 2050,
-      "firstVocalMs": 1945,
-      "vocals": 6,
       "phrases": 50,
-      "notes": 362,
-      "holds": 28,
+      "onsets": 596,
       "voicedShare": 0.645,
-      "notesPerVoicedSecond": 1.9,
-      "maxIn2s": 8,
-      "lanes": [
-        73,
-        115,
-        109,
-        65
-      ],
+      "notes": 159,
+      "star": {
+        "segment": [
+          745,
+          41887
+        ],
+        "notes": 36,
+        "approachMs": 2150,
+        "stats": {
+          "notes": 36,
+          "taps": 36,
+          "rapids": 0,
+          "holds": 0,
+          "slides": 0,
+          "doubles": 2,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 36,
+          "beats": 34,
+          "chords": 2,
+          "lanes": [
+            8,
+            14,
+            9,
+            5
+          ],
+          "maxIn2s": 5,
+          "maxIn1s": 3,
+          "phrases": 9,
+          "voicedMs": 18448,
+          "notesPerVoicedSecond": 1.95
+        },
+        "difficulty": 26,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          165142,
+          205441
+        ],
+        "notes": 123,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 123,
+          "taps": 79,
+          "rapids": 44,
+          "holds": 0,
+          "slides": 0,
+          "doubles": 3,
+          "triples": 3,
+          "holdTaps": 0,
+          "units": 123,
+          "beats": 114,
+          "chords": 6,
+          "lanes": [
+            26,
+            42,
+            34,
+            21
+          ],
+          "maxIn2s": 9,
+          "maxIn1s": 5,
+          "phrases": 8,
+          "voicedMs": 36026,
+          "notesPerVoicedSecond": 3.41
+        },
+        "difficulty": 51,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "rc0ab912ca6326aec"
+      "revision": "p7a87582b11c2d623"
     },
     {
       "label": "295dacfea2812b065834a2310ab124eaa05624ecd9f125f618392157054e4373",
@@ -356,361 +1042,1102 @@
       "seconds": 0.4,
       "durationMs": 243258,
       "bpm": 129,
-      "approachMs": 2050,
-      "firstVocalMs": 1051,
-      "vocals": 3,
       "phrases": 90,
-      "notes": 294,
-      "holds": 15,
+      "onsets": 483,
       "voicedShare": 0.618,
-      "notesPerVoicedSecond": 1.96,
-      "maxIn2s": 6,
-      "lanes": [
-        64,
-        91,
-        85,
-        54
-      ],
+      "notes": 154,
+      "star": {
+        "segment": [
+          0,
+          33520
+        ],
+        "notes": 46,
+        "approachMs": 2100,
+        "stats": {
+          "notes": 46,
+          "taps": 46,
+          "rapids": 0,
+          "holds": 0,
+          "slides": 0,
+          "doubles": 2,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 46,
+          "beats": 44,
+          "chords": 2,
+          "lanes": [
+            7,
+            18,
+            15,
+            6
+          ],
+          "maxIn2s": 5,
+          "maxIn1s": 3,
+          "phrases": 19,
+          "voicedMs": 23161,
+          "notesPerVoicedSecond": 1.99
+        },
+        "difficulty": 30,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          147913,
+          190522
+        ],
+        "notes": 108,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 108,
+          "taps": 78,
+          "rapids": 28,
+          "holds": 1,
+          "slides": 1,
+          "doubles": 7,
+          "triples": 2,
+          "holdTaps": 0,
+          "units": 110,
+          "beats": 97,
+          "chords": 9,
+          "lanes": [
+            21,
+            33,
+            32,
+            22
+          ],
+          "maxIn2s": 9,
+          "maxIn1s": 5,
+          "phrases": 16,
+          "voicedMs": 34170,
+          "notesPerVoicedSecond": 3.16
+        },
+        "difficulty": 51,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "rff7c48c77a164a9f"
+      "revision": "pbf5bbf221a08eb36"
     },
     {
       "label": "9e55c49e0769ef5198449f5011928dbd2bdbb45475b6a3f03abdc3d650533e84",
       "id": "9e55c49e0769ef5198449f5011928dbd2bdbb45475b6a3f03abdc3d650533e84",
       "title": "Chạy Khỏi Thế Giới Này (Remix)",
       "status": "published",
-      "seconds": 0.4,
+      "seconds": 1.3,
       "durationMs": 253241,
       "bpm": 94,
-      "approachMs": 2050,
-      "firstVocalMs": 1027,
-      "vocals": 5,
       "phrases": 57,
-      "notes": 374,
-      "holds": 36,
+      "onsets": 629,
       "voicedShare": 0.766,
-      "notesPerVoicedSecond": 1.93,
-      "maxIn2s": 8,
-      "lanes": [
-        74,
-        126,
-        106,
-        68
-      ],
+      "notes": 159,
+      "star": {
+        "segment": [
+          0,
+          39813
+        ],
+        "notes": 51,
+        "approachMs": 2150,
+        "stats": {
+          "notes": 51,
+          "taps": 44,
+          "rapids": 0,
+          "holds": 7,
+          "slides": 0,
+          "doubles": 2,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 61,
+          "beats": 49,
+          "chords": 2,
+          "lanes": [
+            11,
+            18,
+            15,
+            7
+          ],
+          "maxIn2s": 6,
+          "maxIn1s": 3,
+          "phrases": 9,
+          "voicedMs": 28386,
+          "notesPerVoicedSecond": 1.8
+        },
+        "difficulty": 31,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          116612,
+          162646
+        ],
+        "notes": 108,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 108,
+          "taps": 93,
+          "rapids": 10,
+          "holds": 5,
+          "slides": 0,
+          "doubles": 4,
+          "triples": 2,
+          "holdTaps": 2,
+          "units": 115,
+          "beats": 100,
+          "chords": 6,
+          "lanes": [
+            15,
+            33,
+            32,
+            28
+          ],
+          "maxIn2s": 7,
+          "maxIn1s": 4,
+          "phrases": 8,
+          "voicedMs": 40938,
+          "notesPerVoicedSecond": 2.64
+        },
+        "difficulty": 49,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "r890770a4d6ca2028"
+      "revision": "p0b98bced6e349459"
     },
     {
       "label": "11945d669924acb07ca5e9a8a3d50f8b6fb25d5aa2c761c86ce7455b2acf6a7e",
       "id": "11945d669924acb07ca5e9a8a3d50f8b6fb25d5aa2c761c86ce7455b2acf6a7e",
       "title": "Chạy Trốn Mặt Trời",
       "status": "published",
-      "seconds": 0.4,
+      "seconds": 0.5,
       "durationMs": 311658,
       "bpm": 68,
-      "approachMs": 2050,
-      "firstVocalMs": 30145,
-      "vocals": 2,
       "phrases": 62,
-      "notes": 463,
-      "holds": 35,
+      "onsets": 770,
       "voicedShare": 0.753,
-      "notesPerVoicedSecond": 1.97,
-      "maxIn2s": 8,
-      "lanes": [
-        89,
-        134,
-        134,
-        106
-      ],
+      "notes": 188,
+      "star": {
+        "segment": [
+          28945,
+          61802
+        ],
+        "notes": 58,
+        "approachMs": 2100,
+        "stats": {
+          "notes": 58,
+          "taps": 58,
+          "rapids": 0,
+          "holds": 0,
+          "slides": 0,
+          "doubles": 3,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 58,
+          "beats": 55,
+          "chords": 3,
+          "lanes": [
+            9,
+            19,
+            22,
+            8
+          ],
+          "maxIn2s": 5,
+          "maxIn1s": 3,
+          "phrases": 13,
+          "voicedMs": 26098,
+          "notesPerVoicedSecond": 2.22
+        },
+        "difficulty": 33,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          178493,
+          215039
+        ],
+        "notes": 130,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 130,
+          "taps": 32,
+          "rapids": 97,
+          "holds": 1,
+          "slides": 0,
+          "doubles": 2,
+          "triples": 3,
+          "holdTaps": 0,
+          "units": 131,
+          "beats": 122,
+          "chords": 5,
+          "lanes": [
+            22,
+            47,
+            44,
+            17
+          ],
+          "maxIn2s": 10,
+          "maxIn1s": 5,
+          "phrases": 11,
+          "voicedMs": 33127,
+          "notesPerVoicedSecond": 3.92
+        },
+        "difficulty": 52,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "r1d210cbc963c7cb6"
+      "revision": "pbc9788db37c5e52b"
     },
     {
       "label": "8255a3fad3fab2b5bc67123fd19bd705f71277ff30d655795ebe9deb7e3210e4",
       "id": "8255a3fad3fab2b5bc67123fd19bd705f71277ff30d655795ebe9deb7e3210e4",
       "title": "Chúc Ngủ Ngon",
       "status": "published",
-      "seconds": 0.4,
+      "seconds": 1.2,
       "durationMs": 271836,
       "bpm": 129,
-      "approachMs": 2000,
-      "firstVocalMs": 1898,
-      "vocals": 4,
       "phrases": 102,
-      "notes": 337,
-      "holds": 23,
+      "onsets": 550,
       "voicedShare": 0.594,
-      "notesPerVoicedSecond": 2.09,
-      "maxIn2s": 8,
-      "lanes": [
-        66,
-        83,
-        116,
-        72
-      ],
+      "notes": 153,
+      "star": {
+        "segment": [
+          698,
+          40982
+        ],
+        "notes": 42,
+        "approachMs": 2050,
+        "stats": {
+          "notes": 42,
+          "taps": 42,
+          "rapids": 0,
+          "holds": 0,
+          "slides": 0,
+          "doubles": 2,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 42,
+          "beats": 40,
+          "chords": 2,
+          "lanes": [
+            4,
+            15,
+            17,
+            6
+          ],
+          "maxIn2s": 5,
+          "maxIn1s": 3,
+          "phrases": 11,
+          "voicedMs": 17912,
+          "notesPerVoicedSecond": 2.34
+        },
+        "difficulty": 28,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          134248,
+          169241
+        ],
+        "notes": 111,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 111,
+          "taps": 39,
+          "rapids": 72,
+          "holds": 0,
+          "slides": 0,
+          "doubles": 1,
+          "triples": 3,
+          "holdTaps": 0,
+          "units": 111,
+          "beats": 104,
+          "chords": 4,
+          "lanes": [
+            25,
+            40,
+            34,
+            12
+          ],
+          "maxIn2s": 9,
+          "maxIn1s": 5,
+          "phrases": 10,
+          "voicedMs": 28760,
+          "notesPerVoicedSecond": 3.86
+        },
+        "difficulty": 49,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "r962b1d271ba7b86f"
+      "revision": "p57fcfb4e00634426"
     },
     {
       "label": "bc7e53b815e63c3d1a31ed32bf76c46c2ccf71a0493f3fb3cae6edf58f8eeda9",
       "id": "bc7e53b815e63c3d1a31ed32bf76c46c2ccf71a0493f3fb3cae6edf58f8eeda9",
       "title": "Chuyện Đời",
       "status": "published",
-      "seconds": 0.4,
+      "seconds": 1.5,
       "durationMs": 265729,
       "bpm": 123,
-      "approachMs": 2100,
-      "firstVocalMs": 3338,
-      "vocals": 3,
       "phrases": 60,
-      "notes": 311,
-      "holds": 42,
+      "onsets": 452,
       "voicedShare": 0.748,
-      "notesPerVoicedSecond": 1.56,
-      "maxIn2s": 7,
-      "lanes": [
-        59,
-        94,
-        95,
-        63
-      ],
+      "notes": 119,
+      "star": {
+        "segment": [
+          2138,
+          41946
+        ],
+        "notes": 13,
+        "approachMs": 2200,
+        "stats": {
+          "notes": 13,
+          "taps": 11,
+          "rapids": 0,
+          "holds": 2,
+          "slides": 0,
+          "doubles": 1,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 15,
+          "beats": 12,
+          "chords": 1,
+          "lanes": [
+            2,
+            5,
+            4,
+            2
+          ],
+          "maxIn2s": 5,
+          "maxIn1s": 3,
+          "phrases": 5,
+          "voicedMs": 9800,
+          "notesPerVoicedSecond": 1.33
+        },
+        "difficulty": 29,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          75559,
+          119245
+        ],
+        "notes": 106,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 106,
+          "taps": 73,
+          "rapids": 28,
+          "holds": 5,
+          "slides": 0,
+          "doubles": 6,
+          "triples": 2,
+          "holdTaps": 0,
+          "units": 111,
+          "beats": 96,
+          "chords": 8,
+          "lanes": [
+            19,
+            34,
+            35,
+            18
+          ],
+          "maxIn2s": 8,
+          "maxIn1s": 5,
+          "phrases": 11,
+          "voicedMs": 38909,
+          "notesPerVoicedSecond": 2.72
+        },
+        "difficulty": 49,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "r5b4cec882c789e34"
+      "revision": "p17a5542605ad6bde"
     },
     {
       "label": "c76bc8e85dc1003db2e5a43fa6e6833e13b3a080f9d800877add0fe49e19b5b3",
       "id": "c76bc8e85dc1003db2e5a43fa6e6833e13b3a080f9d800877add0fe49e19b5b3",
       "title": "Chuyện Đời",
       "status": "published",
-      "seconds": 0.5,
+      "seconds": 1.1,
       "durationMs": 240066,
       "bpm": 123,
-      "approachMs": 2050,
-      "firstVocalMs": 16596,
-      "vocals": 1,
       "phrases": 69,
-      "notes": 325,
-      "holds": 36,
+      "onsets": 500,
       "voicedShare": 0.76,
-      "notesPerVoicedSecond": 1.78,
-      "maxIn2s": 7,
-      "lanes": [
-        71,
-        97,
-        101,
-        56
-      ],
+      "notes": 154,
+      "star": {
+        "segment": [
+          15396,
+          55053
+        ],
+        "notes": 50,
+        "approachMs": 2200,
+        "stats": {
+          "notes": 50,
+          "taps": 36,
+          "rapids": 0,
+          "holds": 12,
+          "slides": 2,
+          "doubles": 2,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 64,
+          "beats": 48,
+          "chords": 2,
+          "lanes": [
+            9,
+            17,
+            16,
+            8
+          ],
+          "maxIn2s": 5,
+          "maxIn1s": 3,
+          "phrases": 12,
+          "voicedMs": 32392,
+          "notesPerVoicedSecond": 1.54
+        },
+        "difficulty": 35,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          55053,
+          97604
+        ],
+        "notes": 104,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 104,
+          "taps": 66,
+          "rapids": 31,
+          "holds": 7,
+          "slides": 0,
+          "doubles": 7,
+          "triples": 2,
+          "holdTaps": 0,
+          "units": 111,
+          "beats": 93,
+          "chords": 9,
+          "lanes": [
+            22,
+            36,
+            30,
+            16
+          ],
+          "maxIn2s": 8,
+          "maxIn1s": 5,
+          "phrases": 10,
+          "voicedMs": 38011,
+          "notesPerVoicedSecond": 2.74
+        },
+        "difficulty": 50,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "r188def02a575917c"
+      "revision": "pe97bc3d692152c66"
     },
     {
       "label": "4b9dc356cb601c37763a5c930e1ca8a4e828bec09aa7ae08dc6fe97bd0f637c3",
       "id": "4b9dc356cb601c37763a5c930e1ca8a4e828bec09aa7ae08dc6fe97bd0f637c3",
       "title": "CILU",
       "status": "published",
-      "seconds": 0.4,
+      "seconds": 0.9,
       "durationMs": 256604,
       "bpm": 110,
-      "approachMs": 2050,
-      "firstVocalMs": 8864,
-      "vocals": 3,
       "phrases": 26,
-      "notes": 378,
-      "holds": 19,
+      "onsets": 605,
       "voicedShare": 0.805,
-      "notesPerVoicedSecond": 1.83,
-      "maxIn2s": 7,
-      "lanes": [
-        75,
-        112,
-        119,
-        72
-      ],
+      "notes": 139,
+      "star": {
+        "segment": [
+          7664,
+          63602
+        ],
+        "notes": 53,
+        "approachMs": 2150,
+        "stats": {
+          "notes": 53,
+          "taps": 52,
+          "rapids": 0,
+          "holds": 1,
+          "slides": 0,
+          "doubles": 3,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 55,
+          "beats": 50,
+          "chords": 3,
+          "lanes": [
+            8,
+            22,
+            18,
+            5
+          ],
+          "maxIn2s": 5,
+          "maxIn1s": 3,
+          "phrases": 8,
+          "voicedMs": 27897,
+          "notesPerVoicedSecond": 1.9
+        },
+        "difficulty": 29,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          114395,
+          144996
+        ],
+        "notes": 86,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 86,
+          "taps": 83,
+          "rapids": 3,
+          "holds": 0,
+          "slides": 0,
+          "doubles": 4,
+          "triples": 2,
+          "holdTaps": 0,
+          "units": 86,
+          "beats": 78,
+          "chords": 6,
+          "lanes": [
+            17,
+            23,
+            28,
+            18
+          ],
+          "maxIn2s": 8,
+          "maxIn1s": 4,
+          "phrases": 6,
+          "voicedMs": 28948,
+          "notesPerVoicedSecond": 2.97
+        },
+        "difficulty": 48,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "rfaa8d7a2f8d0592c"
+      "revision": "p6d03f2239b1cbfe3"
     },
     {
       "label": "7599461d703f6b4477163a261d7eb3f5a26d96e272daae8c922c26fdd22e5417",
       "id": "7599461d703f6b4477163a261d7eb3f5a26d96e272daae8c922c26fdd22e5417",
       "title": "CILU (Cuz I Luv U)",
       "status": "published",
-      "seconds": 0.4,
+      "seconds": 1.1,
       "durationMs": 194182,
       "bpm": 110,
-      "approachMs": 2050,
-      "firstVocalMs": 25327,
-      "vocals": 1,
       "phrases": 13,
-      "notes": 293,
-      "holds": 18,
+      "onsets": 461,
       "voicedShare": 0.833,
-      "notesPerVoicedSecond": 1.81,
-      "maxIn2s": 7,
-      "lanes": [
-        59,
-        74,
-        95,
-        65
-      ],
+      "notes": 154,
+      "star": {
+        "segment": [
+          24127,
+          50281
+        ],
+        "notes": 42,
+        "approachMs": 2150,
+        "stats": {
+          "notes": 42,
+          "taps": 41,
+          "rapids": 0,
+          "holds": 1,
+          "slides": 0,
+          "doubles": 2,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 44,
+          "beats": 40,
+          "chords": 2,
+          "lanes": [
+            6,
+            12,
+            15,
+            9
+          ],
+          "maxIn2s": 5,
+          "maxIn1s": 3,
+          "phrases": 2,
+          "voicedMs": 23998,
+          "notesPerVoicedSecond": 1.75
+        },
+        "difficulty": 33,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          108149,
+          149431
+        ],
+        "notes": 112,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 112,
+          "taps": 112,
+          "rapids": 0,
+          "holds": 0,
+          "slides": 0,
+          "doubles": 3,
+          "triples": 3,
+          "holdTaps": 0,
+          "units": 112,
+          "beats": 103,
+          "chords": 6,
+          "lanes": [
+            21,
+            28,
+            37,
+            26
+          ],
+          "maxIn2s": 8,
+          "maxIn1s": 4,
+          "phrases": 7,
+          "voicedMs": 39130,
+          "notesPerVoicedSecond": 2.86
+        },
+        "difficulty": 47,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "r09de26c8a17ddd68"
+      "revision": "p55a5c5c213c0d876"
     },
     {
       "label": "fcc17e9c0fd97fea3c4738cd265bc6abf5f0fde8332c9c5f7613929bda8178ba",
       "id": "fcc17e9c0fd97fea3c4738cd265bc6abf5f0fde8332c9c5f7613929bda8178ba",
       "title": "Có Hẹn Với Bầu Trời",
       "status": "published",
-      "seconds": 0.4,
+      "seconds": 0.7,
       "durationMs": 180696,
       "bpm": 110,
-      "approachMs": 2000,
-      "firstVocalMs": 5985,
-      "vocals": 3,
       "phrases": 24,
-      "notes": 301,
-      "holds": 26,
+      "onsets": 510,
       "voicedShare": 0.807,
-      "notesPerVoicedSecond": 2.07,
-      "maxIn2s": 8,
-      "lanes": [
-        68,
-        96,
-        83,
-        54
-      ],
+      "notes": 153,
+      "star": {
+        "segment": [
+          4785,
+          37433
+        ],
+        "notes": 45,
+        "approachMs": 2150,
+        "stats": {
+          "notes": 45,
+          "taps": 39,
+          "rapids": 0,
+          "holds": 6,
+          "slides": 0,
+          "doubles": 2,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 54,
+          "beats": 43,
+          "chords": 2,
+          "lanes": [
+            7,
+            17,
+            16,
+            5
+          ],
+          "maxIn2s": 5,
+          "maxIn1s": 3,
+          "phrases": 7,
+          "voicedMs": 25437,
+          "notesPerVoicedSecond": 1.77
+        },
+        "difficulty": 32,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          95041,
+          136973
+        ],
+        "notes": 108,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 108,
+          "taps": 101,
+          "rapids": 6,
+          "holds": 1,
+          "slides": 0,
+          "doubles": 0,
+          "triples": 2,
+          "holdTaps": 1,
+          "units": 110,
+          "beats": 104,
+          "chords": 2,
+          "lanes": [
+            27,
+            28,
+            29,
+            24
+          ],
+          "maxIn2s": 8,
+          "maxIn1s": 4,
+          "phrases": 1,
+          "voicedMs": 40507,
+          "notesPerVoicedSecond": 2.67
+        },
+        "difficulty": 48,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "r76a93ccb27482153"
+      "revision": "p92f4c4340ad16d18"
     },
     {
       "label": "165888ec78c5e0aa17800825fc26bd52837684be13ba5932473954968bdfa489",
       "id": "165888ec78c5e0aa17800825fc26bd52837684be13ba5932473954968bdfa489",
       "title": "Con Cá Con Chim",
       "status": "published",
-      "seconds": 0.3,
+      "seconds": 0.4,
       "durationMs": 220558,
       "bpm": 126,
-      "approachMs": 2050,
-      "firstVocalMs": 9294,
-      "vocals": 1,
       "phrases": 48,
-      "notes": 330,
-      "holds": 63,
+      "onsets": 533,
       "voicedShare": 0.835,
-      "notesPerVoicedSecond": 1.79,
-      "maxIn2s": 8,
-      "lanes": [
-        69,
-        119,
-        87,
-        55
-      ],
+      "notes": 151,
+      "star": {
+        "segment": [
+          8094,
+          45359
+        ],
+        "notes": 47,
+        "approachMs": 2150,
+        "stats": {
+          "notes": 47,
+          "taps": 42,
+          "rapids": 0,
+          "holds": 5,
+          "slides": 0,
+          "doubles": 2,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 54,
+          "beats": 45,
+          "chords": 2,
+          "lanes": [
+            9,
+            15,
+            16,
+            7
+          ],
+          "maxIn2s": 6,
+          "maxIn1s": 3,
+          "phrases": 10,
+          "voicedMs": 28326,
+          "notesPerVoicedSecond": 1.66
+        },
+        "difficulty": 32,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          45359,
+          89128
+        ],
+        "notes": 104,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 104,
+          "taps": 65,
+          "rapids": 25,
+          "holds": 14,
+          "slides": 0,
+          "doubles": 4,
+          "triples": 2,
+          "holdTaps": 0,
+          "units": 118,
+          "beats": 96,
+          "chords": 6,
+          "lanes": [
+            15,
+            35,
+            32,
+            22
+          ],
+          "maxIn2s": 8,
+          "maxIn1s": 5,
+          "phrases": 8,
+          "voicedMs": 40506,
+          "notesPerVoicedSecond": 2.57
+        },
+        "difficulty": 48,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "r3f26305bd034e18b"
+      "revision": "pe33f6ea4d65b8418"
     },
     {
       "label": "d75c128ca592c03309055614135dd815b37b05614c09a5d4636e6d4e58c9c987",
       "id": "d75c128ca592c03309055614135dd815b37b05614c09a5d4636e6d4e58c9c987",
       "title": "Con Điên",
       "status": "published",
-      "seconds": 0.6,
+      "seconds": 0.9,
       "durationMs": 274609,
       "bpm": 126,
-      "approachMs": 2050,
-      "firstVocalMs": 12579,
-      "vocals": 2,
       "phrases": 45,
-      "notes": 441,
-      "holds": 46,
+      "onsets": 726,
       "voicedShare": 0.848,
-      "notesPerVoicedSecond": 1.89,
-      "maxIn2s": 7,
-      "lanes": [
-        96,
-        130,
-        126,
-        89
-      ],
+      "notes": 154,
+      "star": {
+        "segment": [
+          11379,
+          48865
+        ],
+        "notes": 57,
+        "approachMs": 2150,
+        "stats": {
+          "notes": 57,
+          "taps": 45,
+          "rapids": 0,
+          "holds": 12,
+          "slides": 0,
+          "doubles": 3,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 71,
+          "beats": 54,
+          "chords": 3,
+          "lanes": [
+            8,
+            16,
+            21,
+            12
+          ],
+          "maxIn2s": 6,
+          "maxIn1s": 3,
+          "phrases": 9,
+          "voicedMs": 31707,
+          "notesPerVoicedSecond": 1.8
+        },
+        "difficulty": 36,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          187805,
+          219834
+        ],
+        "notes": 97,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 97,
+          "taps": 48,
+          "rapids": 49,
+          "holds": 0,
+          "slides": 0,
+          "doubles": 3,
+          "triples": 2,
+          "holdTaps": 0,
+          "units": 97,
+          "beats": 90,
+          "chords": 5,
+          "lanes": [
+            12,
+            30,
+            32,
+            23
+          ],
+          "maxIn2s": 9,
+          "maxIn1s": 5,
+          "phrases": 4,
+          "voicedMs": 30364,
+          "notesPerVoicedSecond": 3.19
+        },
+        "difficulty": 50,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "r6f31b2caa3ca7e3c"
+      "revision": "pd2f875dff8aa15df"
     },
     {
       "label": "cc62a907754049055f404e6dc5104212d73f9e2926da65502c389b21753070b3",
       "id": "cc62a907754049055f404e6dc5104212d73f9e2926da65502c389b21753070b3",
       "title": "CƠM NHÀ",
       "status": "published",
-      "seconds": 0.6,
+      "seconds": 1.8,
       "durationMs": 458362,
       "bpm": 94,
-      "approachMs": 2100,
-      "firstVocalMs": 52193,
-      "vocals": 5,
       "phrases": 76,
-      "notes": 499,
-      "holds": 67,
+      "onsets": 761,
       "voicedShare": 0.64,
-      "notesPerVoicedSecond": 1.7,
-      "maxIn2s": 7,
-      "lanes": [
-        93,
-        147,
-        154,
-        105
-      ],
+      "notes": 140,
+      "star": {
+        "segment": [
+          50993,
+          79751
+        ],
+        "notes": 30,
+        "approachMs": 2150,
+        "stats": {
+          "notes": 30,
+          "taps": 21,
+          "rapids": 0,
+          "holds": 8,
+          "slides": 1,
+          "doubles": 1,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 39,
+          "beats": 29,
+          "chords": 1,
+          "lanes": [
+            4,
+            9,
+            11,
+            6
+          ],
+          "maxIn2s": 5,
+          "maxIn1s": 3,
+          "phrases": 8,
+          "voicedMs": 17541,
+          "notesPerVoicedSecond": 1.71
+        },
+        "difficulty": 32,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          154345,
+          199044
+        ],
+        "notes": 110,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 110,
+          "taps": 98,
+          "rapids": 8,
+          "holds": 3,
+          "slides": 1,
+          "doubles": 2,
+          "triples": 3,
+          "holdTaps": 0,
+          "units": 114,
+          "beats": 102,
+          "chords": 5,
+          "lanes": [
+            26,
+            39,
+            24,
+            21
+          ],
+          "maxIn2s": 9,
+          "maxIn1s": 6,
+          "phrases": 6,
+          "voicedMs": 40518,
+          "notesPerVoicedSecond": 2.71
+        },
+        "difficulty": 56,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "r5cf4023c78c513bc"
+      "revision": "p1efb26fd2f91e589"
     },
     {
       "label": "be375d7f6bf5f0d3f080ceb6fdf724c13353b98458e69fe6aa88e5c0844a9350",
       "id": "be375d7f6bf5f0d3f080ceb6fdf724c13353b98458e69fe6aa88e5c0844a9350",
       "title": "Cứu Lấy Anh",
       "status": "published",
-      "seconds": 0.4,
+      "seconds": 1.1,
       "durationMs": 187263,
       "bpm": 82,
-      "approachMs": 2050,
-      "firstVocalMs": 401,
-      "vocals": 2,
       "phrases": 44,
-      "notes": 291,
-      "holds": 29,
+      "onsets": 487,
       "voicedShare": 0.795,
-      "notesPerVoicedSecond": 1.96,
-      "maxIn2s": 6,
-      "lanes": [
-        56,
-        85,
-        99,
-        51
-      ],
+      "notes": 149,
+      "star": {
+        "segment": [
+          0,
+          34286
+        ],
+        "notes": 58,
+        "approachMs": 2150,
+        "stats": {
+          "notes": 58,
+          "taps": 55,
+          "rapids": 0,
+          "holds": 3,
+          "slides": 0,
+          "doubles": 3,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 61,
+          "beats": 55,
+          "chords": 3,
+          "lanes": [
+            10,
+            21,
+            19,
+            8
+          ],
+          "maxIn2s": 6,
+          "maxIn1s": 3,
+          "phrases": 6,
+          "voicedMs": 30823,
+          "notesPerVoicedSecond": 1.88
+        },
+        "difficulty": 30,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          35946,
+          70730
+        ],
+        "notes": 91,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 91,
+          "taps": 44,
+          "rapids": 44,
+          "holds": 2,
+          "slides": 1,
+          "doubles": 4,
+          "triples": 2,
+          "holdTaps": 0,
+          "units": 95,
+          "beats": 83,
+          "chords": 6,
+          "lanes": [
+            18,
+            24,
+            28,
+            21
+          ],
+          "maxIn2s": 8,
+          "maxIn1s": 5,
+          "phrases": 9,
+          "voicedMs": 29999,
+          "notesPerVoicedSecond": 3.03
+        },
+        "difficulty": 54,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "rea85676cb66cc2ba"
+      "revision": "p6431a845246a1fcd"
     },
     {
       "label": "2f9223cc4cc78a4648bad94f619ca7a03cb650b51f367b6c029e4fcf2aaf7be7",
@@ -720,193 +2147,594 @@
       "seconds": 0.4,
       "durationMs": 202371,
       "bpm": 80,
-      "approachMs": 2000,
-      "firstVocalMs": 3791,
-      "vocals": 2,
       "phrases": 36,
-      "notes": 324,
-      "holds": 15,
+      "onsets": 578,
       "voicedShare": 0.768,
-      "notesPerVoicedSecond": 2.08,
-      "maxIn2s": 8,
-      "lanes": [
-        54,
-        110,
-        85,
-        75
-      ],
+      "notes": 161,
+      "star": {
+        "segment": [
+          2591,
+          31361
+        ],
+        "notes": 27,
+        "approachMs": 2200,
+        "stats": {
+          "notes": 27,
+          "taps": 26,
+          "rapids": 0,
+          "holds": 0,
+          "slides": 1,
+          "doubles": 1,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 28,
+          "beats": 26,
+          "chords": 1,
+          "lanes": [
+            2,
+            8,
+            12,
+            5
+          ],
+          "maxIn2s": 5,
+          "maxIn1s": 3,
+          "phrases": 6,
+          "voicedMs": 18342,
+          "notesPerVoicedSecond": 1.47
+        },
+        "difficulty": 27,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          36945,
+          76021
+        ],
+        "notes": 134,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 134,
+          "taps": 46,
+          "rapids": 87,
+          "holds": 1,
+          "slides": 0,
+          "doubles": 2,
+          "triples": 3,
+          "holdTaps": 0,
+          "units": 135,
+          "beats": 126,
+          "chords": 5,
+          "lanes": [
+            27,
+            44,
+            46,
+            17
+          ],
+          "maxIn2s": 10,
+          "maxIn1s": 6,
+          "phrases": 3,
+          "voicedMs": 36907,
+          "notesPerVoicedSecond": 3.63
+        },
+        "difficulty": 55,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "rfa1c92d8cae8cdf8"
+      "revision": "p7fcf691d8d612e85"
     },
     {
       "label": "28d266a63ebe5cbad2b5dbc560331a0b7c0e0a0a5bc26e724b894f85a1ef6da9",
       "id": "28d266a63ebe5cbad2b5dbc560331a0b7c0e0a0a5bc26e724b894f85a1ef6da9",
       "title": "Dưới Hiên Nhà",
       "status": "published",
-      "seconds": 0.5,
+      "seconds": 0.4,
       "durationMs": 277326,
       "bpm": 101,
-      "approachMs": 2050,
-      "firstVocalMs": 122,
-      "vocals": 1,
       "phrases": 63,
-      "notes": 422,
-      "holds": 44,
+      "onsets": 663,
       "voicedShare": 0.857,
-      "notesPerVoicedSecond": 1.78,
-      "maxIn2s": 8,
-      "lanes": [
-        64,
-        137,
-        140,
-        81
-      ],
+      "notes": 176,
+      "star": {
+        "segment": [
+          0,
+          44720
+        ],
+        "notes": 66,
+        "approachMs": 2150,
+        "stats": {
+          "notes": 66,
+          "taps": 65,
+          "rapids": 0,
+          "holds": 1,
+          "slides": 0,
+          "doubles": 3,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 67,
+          "beats": 63,
+          "chords": 3,
+          "lanes": [
+            9,
+            20,
+            25,
+            12
+          ],
+          "maxIn2s": 6,
+          "maxIn1s": 3,
+          "phrases": 15,
+          "voicedMs": 36061,
+          "notesPerVoicedSecond": 1.83
+        },
+        "difficulty": 30,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          143756,
+          181617
+        ],
+        "notes": 110,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 110,
+          "taps": 109,
+          "rapids": 0,
+          "holds": 1,
+          "slides": 0,
+          "doubles": 2,
+          "triples": 3,
+          "holdTaps": 0,
+          "units": 111,
+          "beats": 102,
+          "chords": 5,
+          "lanes": [
+            18,
+            38,
+            35,
+            19
+          ],
+          "maxIn2s": 7,
+          "maxIn1s": 4,
+          "phrases": 4,
+          "voicedMs": 36263,
+          "notesPerVoicedSecond": 3.03
+        },
+        "difficulty": 45,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "raad39f06d6dad892"
+      "revision": "p9d75588df4061b91"
     },
     {
       "label": "94637c403a21ce1b6ccf79d8874e78d8a406ac3e0d33eec84fa8088708e32a6d",
       "id": "94637c403a21ce1b6ccf79d8874e78d8a406ac3e0d33eec84fa8088708e32a6d",
       "title": "Đêm Qua",
       "status": "published",
-      "seconds": 0.4,
+      "seconds": 1.2,
       "durationMs": 230909,
       "bpm": 76,
-      "approachMs": 2050,
-      "firstVocalMs": 31271,
-      "vocals": 3,
       "phrases": 15,
-      "notes": 326,
-      "holds": 29,
+      "onsets": 520,
       "voicedShare": 0.772,
-      "notesPerVoicedSecond": 1.83,
-      "maxIn2s": 7,
-      "lanes": [
-        71,
-        93,
-        97,
-        65
-      ],
+      "notes": 101,
+      "star": {
+        "segment": [
+          30071,
+          59573
+        ],
+        "notes": 29,
+        "approachMs": 2250,
+        "stats": {
+          "notes": 29,
+          "taps": 24,
+          "rapids": 0,
+          "holds": 5,
+          "slides": 0,
+          "doubles": 1,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 36,
+          "beats": 28,
+          "chords": 1,
+          "lanes": [
+            4,
+            9,
+            10,
+            6
+          ],
+          "maxIn2s": 4,
+          "maxIn1s": 3,
+          "phrases": 2,
+          "voicedMs": 27493,
+          "notesPerVoicedSecond": 1.05
+        },
+        "difficulty": 23,
+        "label": "Dễ"
+      },
+      "crown": {
+        "segment": [
+          144186,
+          168471
+        ],
+        "notes": 72,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 72,
+          "taps": 34,
+          "rapids": 36,
+          "holds": 2,
+          "slides": 0,
+          "doubles": 0,
+          "triples": 2,
+          "holdTaps": 0,
+          "units": 74,
+          "beats": 68,
+          "chords": 2,
+          "lanes": [
+            14,
+            21,
+            25,
+            12
+          ],
+          "maxIn2s": 9,
+          "maxIn1s": 5,
+          "phrases": 2,
+          "voicedMs": 22384,
+          "notesPerVoicedSecond": 3.22
+        },
+        "difficulty": 49,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "r1efefbd8ddf04c0e"
+      "revision": "p1db0fc0bbfa8f63b"
     },
     {
       "label": "a472667f742f0dbebe01d5b1eeb7a9ebd4ccfbd4acd77013592e4a5efcacc63d",
       "id": "a472667f742f0dbebe01d5b1eeb7a9ebd4ccfbd4acd77013592e4a5efcacc63d",
       "title": "Đường Về Ocean City",
       "status": "published",
-      "seconds": 0.4,
+      "seconds": 1.2,
       "durationMs": 186705,
       "bpm": 120,
-      "approachMs": 2050,
-      "firstVocalMs": 2130,
-      "vocals": 4,
       "phrases": 51,
-      "notes": 248,
-      "holds": 32,
+      "onsets": 409,
       "voicedShare": 0.677,
-      "notesPerVoicedSecond": 1.96,
-      "maxIn2s": 7,
-      "lanes": [
-        42,
-        83,
-        76,
-        47
-      ],
+      "notes": 171,
+      "star": {
+        "segment": [
+          930,
+          52584
+        ],
+        "notes": 65,
+        "approachMs": 2150,
+        "stats": {
+          "notes": 65,
+          "taps": 58,
+          "rapids": 0,
+          "holds": 6,
+          "slides": 1,
+          "doubles": 3,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 72,
+          "beats": 62,
+          "chords": 3,
+          "lanes": [
+            10,
+            25,
+            23,
+            7
+          ],
+          "maxIn2s": 6,
+          "maxIn1s": 3,
+          "phrases": 8,
+          "voicedMs": 37317,
+          "notesPerVoicedSecond": 1.74
+        },
+        "difficulty": 33,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          81852,
+          124078
+        ],
+        "notes": 106,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 106,
+          "taps": 37,
+          "rapids": 66,
+          "holds": 3,
+          "slides": 0,
+          "doubles": 4,
+          "triples": 2,
+          "holdTaps": 0,
+          "units": 109,
+          "beats": 98,
+          "chords": 6,
+          "lanes": [
+            21,
+            31,
+            34,
+            20
+          ],
+          "maxIn2s": 8,
+          "maxIn1s": 5,
+          "phrases": 14,
+          "voicedMs": 34868,
+          "notesPerVoicedSecond": 3.04
+        },
+        "difficulty": 47,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "rda73d97d69eb2b59"
+      "revision": "pea9b9c4d442b1755"
     },
     {
       "label": "d0be0c39156ced61e065a93bcc50b914dba20321a649fecf868e846200950566",
       "id": "d0be0c39156ced61e065a93bcc50b914dba20321a649fecf868e846200950566",
       "title": "Em à em ơi…",
       "status": "published",
-      "seconds": 0.4,
+      "seconds": 1.2,
       "durationMs": 184702,
       "bpm": 115,
-      "approachMs": 2050,
-      "firstVocalMs": 1341,
-      "vocals": 1,
       "phrases": 49,
-      "notes": 266,
-      "holds": 41,
+      "onsets": 429,
       "voicedShare": 0.8,
-      "notesPerVoicedSecond": 1.8,
-      "maxIn2s": 7,
-      "lanes": [
-        50,
-        82,
-        79,
-        55
-      ],
+      "notes": 163,
+      "star": {
+        "segment": [
+          141,
+          34356
+        ],
+        "notes": 39,
+        "approachMs": 2150,
+        "stats": {
+          "notes": 39,
+          "taps": 36,
+          "rapids": 0,
+          "holds": 3,
+          "slides": 0,
+          "doubles": 2,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 42,
+          "beats": 37,
+          "chords": 2,
+          "lanes": [
+            8,
+            14,
+            10,
+            7
+          ],
+          "maxIn2s": 5,
+          "maxIn1s": 3,
+          "phrases": 10,
+          "voicedMs": 24079,
+          "notesPerVoicedSecond": 1.62
+        },
+        "difficulty": 29,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          34448,
+          75827
+        ],
+        "notes": 124,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 124,
+          "taps": 79,
+          "rapids": 43,
+          "holds": 2,
+          "slides": 0,
+          "doubles": 3,
+          "triples": 3,
+          "holdTaps": 2,
+          "units": 128,
+          "beats": 115,
+          "chords": 6,
+          "lanes": [
+            21,
+            38,
+            39,
+            26
+          ],
+          "maxIn2s": 10,
+          "maxIn1s": 6,
+          "phrases": 6,
+          "voicedMs": 37662,
+          "notesPerVoicedSecond": 3.29
+        },
+        "difficulty": 60,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "r268478b4cdbeda62"
+      "revision": "pfc77fe59dd0d82e1"
     },
     {
       "label": "902b1b00278dba9b51287aeeb5a71a7759ad67b10c2eba3bd8246d580d04d43c",
       "id": "902b1b00278dba9b51287aeeb5a71a7759ad67b10c2eba3bd8246d580d04d43c",
       "title": "Em Tôi Đôi Mươi",
       "status": "published",
-      "seconds": 0.4,
+      "seconds": 0.9,
       "durationMs": 212798,
       "bpm": 62,
-      "approachMs": 2050,
-      "firstVocalMs": 8365,
-      "vocals": 1,
       "phrases": 5,
-      "notes": 349,
-      "holds": 43,
+      "onsets": 573,
       "voicedShare": 0.877,
-      "notesPerVoicedSecond": 1.87,
-      "maxIn2s": 7,
-      "lanes": [
-        62,
-        101,
-        107,
-        79
-      ],
+      "notes": 286,
+      "star": {
+        "segment": [
+          7165,
+          133873
+        ],
+        "notes": 147,
+        "approachMs": 2250,
+        "stats": {
+          "notes": 147,
+          "taps": 134,
+          "rapids": 0,
+          "holds": 12,
+          "slides": 1,
+          "doubles": 1,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 168,
+          "beats": 146,
+          "chords": 1,
+          "lanes": [
+            22,
+            53,
+            52,
+            20
+          ],
+          "maxIn2s": 5,
+          "maxIn1s": 3,
+          "phrases": 1,
+          "voicedMs": 125283,
+          "notesPerVoicedSecond": 1.17
+        },
+        "difficulty": 29,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          142665,
+          200112
+        ],
+        "notes": 139,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 139,
+          "taps": 52,
+          "rapids": 79,
+          "holds": 8,
+          "slides": 0,
+          "doubles": 0,
+          "triples": 2,
+          "holdTaps": 2,
+          "units": 151,
+          "beats": 135,
+          "chords": 2,
+          "lanes": [
+            31,
+            53,
+            39,
+            16
+          ],
+          "maxIn2s": 9,
+          "maxIn1s": 5,
+          "phrases": 2,
+          "voicedMs": 54254,
+          "notesPerVoicedSecond": 2.56
+        },
+        "difficulty": 46,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "r4e9a9c5e6ad082ec"
+      "revision": "p0a53c5951596f13d"
     },
     {
       "label": "d68561c499355946fb835aa2b01db70981fec24595c9c48fc27e39b14011fb0f",
       "id": "d68561c499355946fb835aa2b01db70981fec24595c9c48fc27e39b14011fb0f",
       "title": "Em Tôi Đôi Mươi",
       "status": "published",
-      "seconds": 0.5,
+      "seconds": 0.8,
       "durationMs": 172674,
       "bpm": 123,
-      "approachMs": 2050,
-      "firstVocalMs": 2990,
-      "vocals": 4,
       "phrases": 43,
-      "notes": 240,
-      "holds": 32,
+      "onsets": 385,
       "voicedShare": 0.749,
-      "notesPerVoicedSecond": 1.85,
-      "maxIn2s": 7,
-      "lanes": [
-        48,
-        86,
-        71,
-        35
-      ],
+      "notes": 176,
+      "star": {
+        "segment": [
+          1790,
+          44515
+        ],
+        "notes": 63,
+        "approachMs": 2150,
+        "stats": {
+          "notes": 63,
+          "taps": 52,
+          "rapids": 0,
+          "holds": 11,
+          "slides": 0,
+          "doubles": 3,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 75,
+          "beats": 60,
+          "chords": 3,
+          "lanes": [
+            10,
+            21,
+            20,
+            12
+          ],
+          "maxIn2s": 5,
+          "maxIn1s": 3,
+          "phrases": 12,
+          "voicedMs": 34981,
+          "notesPerVoicedSecond": 1.8
+        },
+        "difficulty": 34,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          71728,
+          107963
+        ],
+        "notes": 113,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 113,
+          "taps": 26,
+          "rapids": 83,
+          "holds": 4,
+          "slides": 0,
+          "doubles": 0,
+          "triples": 3,
+          "holdTaps": 0,
+          "units": 117,
+          "beats": 107,
+          "chords": 3,
+          "lanes": [
+            21,
+            37,
+            36,
+            19
+          ],
+          "maxIn2s": 9,
+          "maxIn1s": 5,
+          "phrases": 4,
+          "voicedMs": 33343,
+          "notesPerVoicedSecond": 3.39
+        },
+        "difficulty": 47,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
-      "warnings": [],
-      "revision": "r3000804afb392ebe"
+      "warnings": [
+        "Crown có chuỗi liên hoàn dài 19 phím"
+      ],
+      "revision": "p82c8d44da3d495d5"
     },
     {
       "label": "2e637881cf8a7a48e40363476548dd4b5edfd26f4358f1ada8d169f237dca09a",
@@ -916,25 +2744,84 @@
       "seconds": 0.5,
       "durationMs": 330732,
       "bpm": 98,
-      "approachMs": 2050,
-      "firstVocalMs": 3791,
-      "vocals": 3,
       "phrases": 83,
-      "notes": 490,
-      "holds": 32,
+      "onsets": 817,
       "voicedShare": 0.77,
-      "notesPerVoicedSecond": 1.92,
-      "maxIn2s": 7,
-      "lanes": [
-        72,
-        147,
-        152,
-        119
-      ],
+      "notes": 134,
+      "star": {
+        "segment": [
+          2591,
+          38245
+        ],
+        "notes": 23,
+        "approachMs": 2200,
+        "stats": {
+          "notes": 23,
+          "taps": 21,
+          "rapids": 0,
+          "holds": 2,
+          "slides": 0,
+          "doubles": 1,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 27,
+          "beats": 22,
+          "chords": 1,
+          "lanes": [
+            8,
+            11,
+            4,
+            0
+          ],
+          "maxIn2s": 4,
+          "maxIn1s": 3,
+          "phrases": 6,
+          "voicedMs": 15601,
+          "notesPerVoicedSecond": 1.47
+        },
+        "difficulty": 24,
+        "label": "Dễ"
+      },
+      "crown": {
+        "segment": [
+          172990,
+          213344
+        ],
+        "notes": 111,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 111,
+          "taps": 111,
+          "rapids": 0,
+          "holds": 0,
+          "slides": 0,
+          "doubles": 8,
+          "triples": 2,
+          "holdTaps": 0,
+          "units": 111,
+          "beats": 99,
+          "chords": 10,
+          "lanes": [
+            28,
+            33,
+            30,
+            20
+          ],
+          "maxIn2s": 7,
+          "maxIn1s": 4,
+          "phrases": 14,
+          "voicedMs": 34904,
+          "notesPerVoicedSecond": 3.18
+        },
+        "difficulty": 47,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
-      "warnings": [],
-      "revision": "r52c775f588fc2ec5"
+      "warnings": [
+        "Phân làn lệch về một làn"
+      ],
+      "revision": "p0f17453b34c0cf7b"
     },
     {
       "label": "25d92535db07137cabadffda45ede526538400fbeae513df45fa506df596191b",
@@ -944,333 +2831,1017 @@
       "seconds": 0.4,
       "durationMs": 215700,
       "bpm": 110,
-      "approachMs": 2050,
-      "firstVocalMs": 16956,
-      "vocals": 1,
       "phrases": 32,
-      "notes": 358,
-      "holds": 55,
+      "onsets": 590,
       "voicedShare": 0.857,
-      "notesPerVoicedSecond": 1.94,
-      "maxIn2s": 8,
-      "lanes": [
-        80,
-        105,
-        109,
-        64
-      ],
+      "notes": 159,
+      "star": {
+        "segment": [
+          15756,
+          50413
+        ],
+        "notes": 63,
+        "approachMs": 2100,
+        "stats": {
+          "notes": 63,
+          "taps": 57,
+          "rapids": 0,
+          "holds": 6,
+          "slides": 0,
+          "doubles": 3,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 70,
+          "beats": 60,
+          "chords": 3,
+          "lanes": [
+            10,
+            20,
+            22,
+            11
+          ],
+          "maxIn2s": 6,
+          "maxIn1s": 3,
+          "phrases": 7,
+          "voicedMs": 30629,
+          "notesPerVoicedSecond": 2.06
+        },
+        "difficulty": 35,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          77208,
+          113080
+        ],
+        "notes": 96,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 96,
+          "taps": 95,
+          "rapids": 0,
+          "holds": 1,
+          "slides": 0,
+          "doubles": 2,
+          "triples": 2,
+          "holdTaps": 0,
+          "units": 97,
+          "beats": 90,
+          "chords": 4,
+          "lanes": [
+            20,
+            31,
+            25,
+            20
+          ],
+          "maxIn2s": 7,
+          "maxIn1s": 4,
+          "phrases": 6,
+          "voicedMs": 33812,
+          "notesPerVoicedSecond": 2.84
+        },
+        "difficulty": 47,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "rba72c5e8ba40a4da"
+      "revision": "p216cc175d1c2a621"
     },
     {
       "label": "dfc6bd998c1b2b723efb339f44bcae1497ae47991f3ffdf69ca63fba2ac97377",
       "id": "dfc6bd998c1b2b723efb339f44bcae1497ae47991f3ffdf69ca63fba2ac97377",
       "title": "Hà Nội Của Bố",
       "status": "published",
-      "seconds": 0.4,
+      "seconds": 0.7,
       "durationMs": 207122,
       "bpm": 88,
-      "approachMs": 2050,
-      "firstVocalMs": 13915,
-      "vocals": 2,
       "phrases": 27,
-      "notes": 327,
-      "holds": 37,
+      "onsets": 543,
       "voicedShare": 0.823,
-      "notesPerVoicedSecond": 1.92,
-      "maxIn2s": 7,
-      "lanes": [
-        77,
-        98,
-        91,
-        61
-      ],
+      "notes": 244,
+      "star": {
+        "segment": [
+          12715,
+          57762
+        ],
+        "notes": 91,
+        "approachMs": 2100,
+        "stats": {
+          "notes": 91,
+          "taps": 90,
+          "rapids": 0,
+          "holds": 1,
+          "slides": 0,
+          "doubles": 3,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 92,
+          "beats": 88,
+          "chords": 3,
+          "lanes": [
+            16,
+            30,
+            30,
+            15
+          ],
+          "maxIn2s": 6,
+          "maxIn1s": 3,
+          "phrases": 7,
+          "voicedMs": 41124,
+          "notesPerVoicedSecond": 2.21
+        },
+        "difficulty": 31,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          76233,
+          119268
+        ],
+        "notes": 153,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 153,
+          "taps": 63,
+          "rapids": 89,
+          "holds": 1,
+          "slides": 0,
+          "doubles": 0,
+          "triples": 4,
+          "holdTaps": 0,
+          "units": 154,
+          "beats": 145,
+          "chords": 4,
+          "lanes": [
+            26,
+            49,
+            47,
+            31
+          ],
+          "maxIn2s": 10,
+          "maxIn1s": 5,
+          "phrases": 4,
+          "voicedMs": 41637,
+          "notesPerVoicedSecond": 3.67
+        },
+        "difficulty": 54,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "re2b907f9b09198c1"
+      "revision": "p54eef2f429df2e94"
     },
     {
       "label": "3a456e276a6e99445c3f8bef53048d3e0c344cbc811107c3099759bb8fcaf72d",
       "id": "3a456e276a6e99445c3f8bef53048d3e0c344cbc811107c3099759bb8fcaf72d",
       "title": "Hạnh Phúc Là Gì?",
       "status": "published",
-      "seconds": 0.4,
+      "seconds": 0.5,
       "durationMs": 204810,
       "bpm": 75,
-      "approachMs": 2050,
-      "firstVocalMs": 15946,
-      "vocals": 1,
       "phrases": 33,
-      "notes": 280,
-      "holds": 19,
+      "onsets": 439,
       "voicedShare": 0.751,
-      "notesPerVoicedSecond": 1.82,
-      "maxIn2s": 7,
-      "lanes": [
-        59,
-        80,
-        88,
-        53
-      ],
+      "notes": 170,
+      "star": {
+        "segment": [
+          14746,
+          54275
+        ],
+        "notes": 69,
+        "approachMs": 2100,
+        "stats": {
+          "notes": 69,
+          "taps": 64,
+          "rapids": 0,
+          "holds": 4,
+          "slides": 1,
+          "doubles": 3,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 74,
+          "beats": 66,
+          "chords": 3,
+          "lanes": [
+            9,
+            21,
+            26,
+            13
+          ],
+          "maxIn2s": 6,
+          "maxIn1s": 3,
+          "phrases": 7,
+          "voicedMs": 34959,
+          "notesPerVoicedSecond": 1.97
+        },
+        "difficulty": 31,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          91198,
+          133421
+        ],
+        "notes": 101,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 101,
+          "taps": 55,
+          "rapids": 40,
+          "holds": 6,
+          "slides": 0,
+          "doubles": 5,
+          "triples": 2,
+          "holdTaps": 2,
+          "units": 110,
+          "beats": 92,
+          "chords": 7,
+          "lanes": [
+            20,
+            32,
+            33,
+            16
+          ],
+          "maxIn2s": 10,
+          "maxIn1s": 6,
+          "phrases": 7,
+          "voicedMs": 39328,
+          "notesPerVoicedSecond": 2.57
+        },
+        "difficulty": 55,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "rbe51208b213b39b3"
+      "revision": "p876dd252d4139702"
     },
     {
       "label": "c2868ae4350886b040def97ab4a10e8ee7bacaca512565a268abd3232ddb8583",
       "id": "c2868ae4350886b040def97ab4a10e8ee7bacaca512565a268abd3232ddb8583",
       "title": "Hát cho đời và hát cho em",
       "status": "published",
-      "seconds": 0.5,
+      "seconds": 1.1,
       "durationMs": 208758,
       "bpm": 91,
-      "approachMs": 2000,
-      "firstVocalMs": 946,
-      "vocals": 2,
       "phrases": 32,
-      "notes": 381,
-      "holds": 17,
+      "onsets": 700,
       "voicedShare": 0.833,
-      "notesPerVoicedSecond": 2.19,
-      "maxIn2s": 8,
-      "lanes": [
-        83,
-        114,
-        126,
-        58
-      ],
+      "notes": 209,
+      "star": {
+        "segment": [
+          0,
+          37046
+        ],
+        "notes": 76,
+        "approachMs": 2100,
+        "stats": {
+          "notes": 76,
+          "taps": 75,
+          "rapids": 0,
+          "holds": 1,
+          "slides": 0,
+          "doubles": 3,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 77,
+          "beats": 73,
+          "chords": 3,
+          "lanes": [
+            9,
+            23,
+            29,
+            15
+          ],
+          "maxIn2s": 6,
+          "maxIn1s": 3,
+          "phrases": 6,
+          "voicedMs": 33926,
+          "notesPerVoicedSecond": 2.24
+        },
+        "difficulty": 33,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          60687,
+          98699
+        ],
+        "notes": 133,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 133,
+          "taps": 60,
+          "rapids": 72,
+          "holds": 1,
+          "slides": 0,
+          "doubles": 0,
+          "triples": 3,
+          "holdTaps": 0,
+          "units": 134,
+          "beats": 127,
+          "chords": 3,
+          "lanes": [
+            21,
+            43,
+            42,
+            27
+          ],
+          "maxIn2s": 11,
+          "maxIn1s": 6,
+          "phrases": 6,
+          "voicedMs": 35635,
+          "notesPerVoicedSecond": 3.73
+        },
+        "difficulty": 56,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "r5fa427227a1197de"
+      "revision": "p1f8fec288af45d6c"
     },
     {
       "label": "48136b176b7102561e90513f6529135e2f4987563ec5fee7406fe7bdc1084399",
       "id": "48136b176b7102561e90513f6529135e2f4987563ec5fee7406fe7bdc1084399",
       "title": "Hẹn Gặp Em Ở Một Hành Tinh Khác",
       "status": "published",
-      "seconds": 0.4,
+      "seconds": 0.9,
       "durationMs": 242286,
       "bpm": 129,
-      "approachMs": 2050,
-      "firstVocalMs": 8388,
-      "vocals": 2,
       "phrases": 43,
-      "notes": 385,
-      "holds": 41,
+      "onsets": 633,
       "voicedShare": 0.846,
-      "notesPerVoicedSecond": 1.88,
-      "maxIn2s": 7,
-      "lanes": [
-        75,
-        121,
-        120,
-        69
-      ],
+      "notes": 201,
+      "star": {
+        "segment": [
+          7188,
+          47344
+        ],
+        "notes": 63,
+        "approachMs": 2150,
+        "stats": {
+          "notes": 63,
+          "taps": 58,
+          "rapids": 0,
+          "holds": 4,
+          "slides": 1,
+          "doubles": 3,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 68,
+          "beats": 60,
+          "chords": 3,
+          "lanes": [
+            6,
+            22,
+            25,
+            10
+          ],
+          "maxIn2s": 5,
+          "maxIn1s": 3,
+          "phrases": 9,
+          "voicedMs": 35455,
+          "notesPerVoicedSecond": 1.78
+        },
+        "difficulty": 35,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          145533,
+          194802
+        ],
+        "notes": 138,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 138,
+          "taps": 58,
+          "rapids": 76,
+          "holds": 4,
+          "slides": 0,
+          "doubles": 1,
+          "triples": 3,
+          "holdTaps": 0,
+          "units": 142,
+          "beats": 131,
+          "chords": 4,
+          "lanes": [
+            28,
+            47,
+            42,
+            21
+          ],
+          "maxIn2s": 8,
+          "maxIn1s": 5,
+          "phrases": 6,
+          "voicedMs": 46207,
+          "notesPerVoicedSecond": 2.99
+        },
+        "difficulty": 47,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "r6360b40d7cfc8201"
+      "revision": "p779b5f5f947c4b5f"
     },
     {
       "label": "ea67c3b8c049a5388ae490bd63917856e91187c25611eb618403268cd2a00593",
       "id": "ea67c3b8c049a5388ae490bd63917856e91187c25611eb618403268cd2a00593",
       "title": "Hỏa Tâm",
       "status": "published",
-      "seconds": 0.5,
+      "seconds": 0.9,
       "durationMs": 263580,
       "bpm": 82,
-      "approachMs": 2050,
-      "firstVocalMs": 6600,
-      "vocals": 3,
       "phrases": 34,
-      "notes": 401,
-      "holds": 36,
+      "onsets": 650,
       "voicedShare": 0.819,
-      "notesPerVoicedSecond": 1.86,
-      "maxIn2s": 7,
-      "lanes": [
-        75,
-        124,
-        129,
-        73
-      ],
+      "notes": 158,
+      "star": {
+        "segment": [
+          5400,
+          34402
+        ],
+        "notes": 58,
+        "approachMs": 2100,
+        "stats": {
+          "notes": 58,
+          "taps": 56,
+          "rapids": 0,
+          "holds": 2,
+          "slides": 0,
+          "doubles": 1,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 60,
+          "beats": 57,
+          "chords": 1,
+          "lanes": [
+            7,
+            16,
+            22,
+            13
+          ],
+          "maxIn2s": 6,
+          "maxIn1s": 3,
+          "phrases": 3,
+          "voicedMs": 26297,
+          "notesPerVoicedSecond": 2.21
+        },
+        "difficulty": 28,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          84534,
+          117852
+        ],
+        "notes": 100,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 100,
+          "taps": 51,
+          "rapids": 47,
+          "holds": 2,
+          "slides": 0,
+          "doubles": 3,
+          "triples": 2,
+          "holdTaps": 0,
+          "units": 102,
+          "beats": 93,
+          "chords": 5,
+          "lanes": [
+            15,
+            28,
+            34,
+            23
+          ],
+          "maxIn2s": 9,
+          "maxIn1s": 5,
+          "phrases": 4,
+          "voicedMs": 31594,
+          "notesPerVoicedSecond": 3.17
+        },
+        "difficulty": 52,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "rfd0cc2cb43d173fb"
+      "revision": "pfec1f0829f2fe102"
     },
     {
       "label": "911952db48f64b41cf046820aba95f5a057e09f16cd8d3c03c2158769ba91337",
       "id": "911952db48f64b41cf046820aba95f5a057e09f16cd8d3c03c2158769ba91337",
       "title": "HOẢ TÂM - Live Stage",
       "status": "published",
-      "seconds": 0.4,
+      "seconds": 1.2,
       "durationMs": 288972,
       "bpm": 82,
-      "approachMs": 2050,
-      "firstVocalMs": 87,
-      "vocals": 4,
       "phrases": 29,
-      "notes": 402,
-      "holds": 40,
+      "onsets": 657,
       "voicedShare": 0.776,
-      "notesPerVoicedSecond": 1.79,
-      "maxIn2s": 8,
-      "lanes": [
-        74,
-        113,
-        131,
-        84
-      ],
+      "notes": 162,
+      "star": {
+        "segment": [
+          0,
+          39476
+        ],
+        "notes": 61,
+        "approachMs": 2100,
+        "stats": {
+          "notes": 61,
+          "taps": 60,
+          "rapids": 0,
+          "holds": 1,
+          "slides": 0,
+          "doubles": 2,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 62,
+          "beats": 59,
+          "chords": 2,
+          "lanes": [
+            11,
+            19,
+            19,
+            12
+          ],
+          "maxIn2s": 6,
+          "maxIn1s": 3,
+          "phrases": 4,
+          "voicedMs": 27517,
+          "notesPerVoicedSecond": 2.22
+        },
+        "difficulty": 27,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          89619,
+          122937
+        ],
+        "notes": 101,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 101,
+          "taps": 58,
+          "rapids": 40,
+          "holds": 2,
+          "slides": 1,
+          "doubles": 3,
+          "triples": 2,
+          "holdTaps": 0,
+          "units": 104,
+          "beats": 94,
+          "chords": 5,
+          "lanes": [
+            17,
+            37,
+            34,
+            13
+          ],
+          "maxIn2s": 9,
+          "maxIn1s": 6,
+          "phrases": 5,
+          "voicedMs": 31480,
+          "notesPerVoicedSecond": 3.21
+        },
+        "difficulty": 56,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "rffe1f33c17e1a7b8"
+      "revision": "p7f0fb7228481ef86"
     },
     {
       "label": "50478627b5315abc9b5c50123368cb77e430e3d3ceaa3a840e87d1d301fc9cba",
       "id": "50478627b5315abc9b5c50123368cb77e430e3d3ceaa3a840e87d1d301fc9cba",
       "title": "Hứa",
       "status": "published",
-      "seconds": 0.5,
+      "seconds": 0.8,
       "durationMs": 203905,
       "bpm": 94,
-      "approachMs": 2000,
-      "firstVocalMs": 4220,
-      "vocals": 2,
       "phrases": 14,
-      "notes": 387,
-      "holds": 24,
+      "onsets": 691,
       "voicedShare": 0.893,
-      "notesPerVoicedSecond": 2.12,
-      "maxIn2s": 8,
-      "lanes": [
-        76,
-        119,
-        102,
-        90
-      ],
+      "notes": 204,
+      "star": {
+        "segment": [
+          3020,
+          39066
+        ],
+        "notes": 60,
+        "approachMs": 2100,
+        "stats": {
+          "notes": 60,
+          "taps": 54,
+          "rapids": 0,
+          "holds": 6,
+          "slides": 0,
+          "doubles": 3,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 66,
+          "beats": 57,
+          "chords": 3,
+          "lanes": [
+            9,
+            21,
+            22,
+            8
+          ],
+          "maxIn2s": 5,
+          "maxIn1s": 3,
+          "phrases": 7,
+          "voicedMs": 28666,
+          "notesPerVoicedSecond": 2.09
+        },
+        "difficulty": 32,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          39066,
+          97662
+        ],
+        "notes": 144,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 144,
+          "taps": 136,
+          "rapids": 0,
+          "holds": 8,
+          "slides": 0,
+          "doubles": 0,
+          "triples": 4,
+          "holdTaps": 1,
+          "units": 153,
+          "beats": 136,
+          "chords": 4,
+          "lanes": [
+            37,
+            38,
+            41,
+            28
+          ],
+          "maxIn2s": 7,
+          "maxIn1s": 4,
+          "phrases": 2,
+          "voicedMs": 58144,
+          "notesPerVoicedSecond": 2.48
+        },
+        "difficulty": 44,
+        "label": "Vừa"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "rdab21cf28cf45d50"
+      "revision": "p942b99c46f790414"
     },
     {
       "label": "ac6b3cbaf5272ee23d2d6b9b4f517fd1b8343944ea53a0516ea7e7bc9078c0a8",
       "id": "ac6b3cbaf5272ee23d2d6b9b4f517fd1b8343944ea53a0516ea7e7bc9078c0a8",
       "title": "I see my dad on the TV (Bonus Track)",
       "status": "published",
-      "seconds": 0.4,
+      "seconds": 1.5,
       "durationMs": 232421,
       "bpm": 96,
-      "approachMs": 2050,
-      "firstVocalMs": 5358,
-      "vocals": 3,
       "phrases": 13,
-      "notes": 351,
-      "holds": 18,
+      "onsets": 586,
       "voicedShare": 0.783,
-      "notesPerVoicedSecond": 1.93,
-      "maxIn2s": 7,
-      "lanes": [
-        75,
-        109,
-        104,
-        63
-      ],
+      "notes": 101,
+      "star": {
+        "segment": [
+          4158,
+          52267
+        ],
+        "notes": 55,
+        "approachMs": 2200,
+        "stats": {
+          "notes": 55,
+          "taps": 51,
+          "rapids": 0,
+          "holds": 3,
+          "slides": 1,
+          "doubles": 1,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 61,
+          "beats": 54,
+          "chords": 1,
+          "lanes": [
+            11,
+            22,
+            16,
+            6
+          ],
+          "maxIn2s": 5,
+          "maxIn1s": 3,
+          "phrases": 5,
+          "voicedMs": 38603,
+          "notesPerVoicedSecond": 1.42
+        },
+        "difficulty": 29,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          94124,
+          113254
+        ],
+        "notes": 46,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 46,
+          "taps": 46,
+          "rapids": 0,
+          "holds": 0,
+          "slides": 0,
+          "doubles": 2,
+          "triples": 1,
+          "holdTaps": 0,
+          "units": 46,
+          "beats": 42,
+          "chords": 3,
+          "lanes": [
+            10,
+            13,
+            14,
+            9
+          ],
+          "maxIn2s": 6,
+          "maxIn1s": 4,
+          "phrases": 2,
+          "voicedMs": 18777,
+          "notesPerVoicedSecond": 2.45
+        },
+        "difficulty": 45,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "r2b72655567693a69"
+      "revision": "pd7820fc9f1a2e4b1"
     },
     {
       "label": "58393280b6ebb93cf4b0bb26f81460fb0a75cf8181ca69bcc7542a8e01ff3adf",
       "id": "58393280b6ebb93cf4b0bb26f81460fb0a75cf8181ca69bcc7542a8e01ff3adf",
       "title": "I See My Daddy on the Tv - Bonus Track",
       "status": "published",
-      "seconds": 0.5,
+      "seconds": 0.7,
       "durationMs": 227370,
       "bpm": 96,
-      "approachMs": 2050,
-      "firstVocalMs": 5660,
-      "vocals": 3,
       "phrases": 14,
-      "notes": 350,
-      "holds": 22,
+      "onsets": 589,
       "voicedShare": 0.794,
-      "notesPerVoicedSecond": 1.94,
-      "maxIn2s": 8,
-      "lanes": [
-        79,
-        133,
-        83,
-        55
-      ],
+      "notes": 194,
+      "star": {
+        "segment": [
+          4460,
+          55181
+        ],
+        "notes": 57,
+        "approachMs": 2200,
+        "stats": {
+          "notes": 57,
+          "taps": 52,
+          "rapids": 0,
+          "holds": 5,
+          "slides": 0,
+          "doubles": 1,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 64,
+          "beats": 56,
+          "chords": 1,
+          "lanes": [
+            12,
+            17,
+            17,
+            11
+          ],
+          "maxIn2s": 5,
+          "maxIn1s": 3,
+          "phrases": 6,
+          "voicedMs": 39891,
+          "notesPerVoicedSecond": 1.43
+        },
+        "difficulty": 27,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          109704,
+          166779
+        ],
+        "notes": 137,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 137,
+          "taps": 131,
+          "rapids": 4,
+          "holds": 2,
+          "slides": 0,
+          "doubles": 0,
+          "triples": 2,
+          "holdTaps": 0,
+          "units": 139,
+          "beats": 133,
+          "chords": 2,
+          "lanes": [
+            22,
+            46,
+            42,
+            27
+          ],
+          "maxIn2s": 8,
+          "maxIn1s": 5,
+          "phrases": 3,
+          "voicedMs": 56046,
+          "notesPerVoicedSecond": 2.44
+        },
+        "difficulty": 46,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "r9f0c9aca9e3f739a"
+      "revision": "p15d5a7c98f34c385"
     },
     {
       "label": "0e177c525007a4681124b97fadc831d1d363bc873e12ec793481a65ed2d11774",
       "id": "0e177c525007a4681124b97fadc831d1d363bc873e12ec793481a65ed2d11774",
       "title": "Kết Thúc Bắt Đầu",
       "status": "published",
-      "seconds": 0.3,
+      "seconds": 0.4,
       "durationMs": 260545,
       "bpm": 91,
-      "approachMs": 2100,
-      "firstVocalMs": 2920,
-      "vocals": 1,
       "phrases": 58,
-      "notes": 364,
-      "holds": 72,
+      "onsets": 543,
       "voicedShare": 0.847,
-      "notesPerVoicedSecond": 1.65,
-      "maxIn2s": 6,
-      "lanes": [
-        60,
-        105,
-        118,
-        81
-      ],
+      "notes": 128,
+      "star": {
+        "segment": [
+          1720,
+          38950
+        ],
+        "notes": 49,
+        "approachMs": 2150,
+        "stats": {
+          "notes": 49,
+          "taps": 40,
+          "rapids": 0,
+          "holds": 9,
+          "slides": 0,
+          "doubles": 2,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 63,
+          "beats": 47,
+          "chords": 2,
+          "lanes": [
+            5,
+            13,
+            20,
+            11
+          ],
+          "maxIn2s": 5,
+          "maxIn1s": 3,
+          "phrases": 12,
+          "voicedMs": 29315,
+          "notesPerVoicedSecond": 1.67
+        },
+        "difficulty": 31,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          153753,
+          184287
+        ],
+        "notes": 79,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 79,
+          "taps": 45,
+          "rapids": 27,
+          "holds": 6,
+          "slides": 1,
+          "doubles": 0,
+          "triples": 2,
+          "holdTaps": 4,
+          "units": 93,
+          "beats": 75,
+          "chords": 2,
+          "lanes": [
+            10,
+            19,
+            29,
+            21
+          ],
+          "maxIn2s": 10,
+          "maxIn1s": 6,
+          "phrases": 7,
+          "voicedMs": 26985,
+          "notesPerVoicedSecond": 2.93
+        },
+        "difficulty": 60,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "r89abdcb8fa40fb2a"
+      "revision": "pe0fd342961b68e5d"
     },
     {
       "label": "e7fd78f5a49b6dde80e17e21bfc2857c0857ea7bf4cebae8b87ee9c2d5366654",
       "id": "e7fd78f5a49b6dde80e17e21bfc2857c0857ea7bf4cebae8b87ee9c2d5366654",
       "title": "Monster",
       "status": "published",
-      "seconds": 0.4,
+      "seconds": 1.1,
       "durationMs": 243847,
       "bpm": 89,
-      "approachMs": 2100,
-      "firstVocalMs": 18164,
-      "vocals": 3,
       "phrases": 50,
-      "notes": 242,
-      "holds": 47,
+      "onsets": 367,
       "voicedShare": 0.586,
-      "notesPerVoicedSecond": 1.69,
-      "maxIn2s": 7,
-      "lanes": [
-        46,
-        80,
-        77,
-        39
-      ],
+      "notes": 152,
+      "star": {
+        "segment": [
+          16964,
+          53780
+        ],
+        "notes": 47,
+        "approachMs": 2200,
+        "stats": {
+          "notes": 47,
+          "taps": 40,
+          "rapids": 0,
+          "holds": 7,
+          "slides": 0,
+          "doubles": 2,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 55,
+          "beats": 45,
+          "chords": 2,
+          "lanes": [
+            5,
+            12,
+            18,
+            12
+          ],
+          "maxIn2s": 5,
+          "maxIn1s": 3,
+          "phrases": 11,
+          "voicedMs": 29652,
+          "notesPerVoicedSecond": 1.59
+        },
+        "difficulty": 30,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          140413,
+          181962
+        ],
+        "notes": 105,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 105,
+          "taps": 77,
+          "rapids": 19,
+          "holds": 7,
+          "slides": 2,
+          "doubles": 3,
+          "triples": 2,
+          "holdTaps": 1,
+          "units": 116,
+          "beats": 98,
+          "chords": 5,
+          "lanes": [
+            18,
+            35,
+            33,
+            19
+          ],
+          "maxIn2s": 8,
+          "maxIn1s": 5,
+          "phrases": 11,
+          "voicedMs": 37806,
+          "notesPerVoicedSecond": 2.78
+        },
+        "difficulty": 52,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "r3ab6c1599c9187cd"
+      "revision": "p92405eaad8943596"
     },
     {
       "label": "2b3ce654db2f79baad3d572ebe622c026332a4e2f1429364b9cb846ee434812c",
@@ -1280,137 +3851,426 @@
       "seconds": 0.4,
       "durationMs": 306875,
       "bpm": 140,
-      "approachMs": 2050,
-      "firstVocalMs": 6891,
-      "vocals": 3,
       "phrases": 69,
-      "notes": 431,
-      "holds": 64,
+      "onsets": 693,
       "voicedShare": 0.763,
-      "notesPerVoicedSecond": 1.84,
-      "maxIn2s": 7,
-      "lanes": [
-        77,
-        137,
-        139,
-        78
-      ],
+      "notes": 138,
+      "star": {
+        "segment": [
+          5691,
+          43621
+        ],
+        "notes": 26,
+        "approachMs": 2100,
+        "stats": {
+          "notes": 26,
+          "taps": 25,
+          "rapids": 0,
+          "holds": 1,
+          "slides": 0,
+          "doubles": 1,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 27,
+          "beats": 25,
+          "chords": 1,
+          "lanes": [
+            4,
+            9,
+            10,
+            3
+          ],
+          "maxIn2s": 5,
+          "maxIn1s": 3,
+          "phrases": 7,
+          "voicedMs": 12564,
+          "notesPerVoicedSecond": 2.07
+        },
+        "difficulty": 25,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          43667,
+          86485
+        ],
+        "notes": 112,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 112,
+          "taps": 72,
+          "rapids": 33,
+          "holds": 7,
+          "slides": 0,
+          "doubles": 2,
+          "triples": 3,
+          "holdTaps": 2,
+          "units": 120,
+          "beats": 104,
+          "chords": 5,
+          "lanes": [
+            21,
+            40,
+            35,
+            16
+          ],
+          "maxIn2s": 7,
+          "maxIn1s": 5,
+          "phrases": 11,
+          "voicedMs": 36547,
+          "notesPerVoicedSecond": 3.06
+        },
+        "difficulty": 51,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "rf39e46ab41d329fb"
+      "revision": "p2e45e1b41dd4d574"
     },
     {
       "label": "d863c39930361dab8b283f0a90e0fcfea7635647a3779df35dd909745e756119",
       "id": "d863c39930361dab8b283f0a90e0fcfea7635647a3779df35dd909745e756119",
       "title": "Mở Ngàn Lộc Vui",
       "status": "published",
-      "seconds": 0.4,
+      "seconds": 0.7,
       "durationMs": 182100,
       "bpm": 96,
-      "approachMs": 2050,
-      "firstVocalMs": 14182,
-      "vocals": 2,
       "phrases": 21,
-      "notes": 263,
-      "holds": 47,
+      "onsets": 453,
       "voicedShare": 0.806,
-      "notesPerVoicedSecond": 1.79,
-      "maxIn2s": 7,
-      "lanes": [
-        65,
-        77,
-        77,
-        44
-      ],
+      "notes": 187,
+      "star": {
+        "segment": [
+          12982,
+          66365
+        ],
+        "notes": 91,
+        "approachMs": 2150,
+        "stats": {
+          "notes": 91,
+          "taps": 82,
+          "rapids": 0,
+          "holds": 9,
+          "slides": 0,
+          "doubles": 5,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 101,
+          "beats": 86,
+          "chords": 5,
+          "lanes": [
+            18,
+            32,
+            29,
+            12
+          ],
+          "maxIn2s": 6,
+          "maxIn1s": 3,
+          "phrases": 7,
+          "voicedMs": 49540,
+          "notesPerVoicedSecond": 1.84
+        },
+        "difficulty": 33,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          97781,
+          138529
+        ],
+        "notes": 96,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 96,
+          "taps": 89,
+          "rapids": 0,
+          "holds": 7,
+          "slides": 0,
+          "doubles": 5,
+          "triples": 2,
+          "holdTaps": 1,
+          "units": 104,
+          "beats": 87,
+          "chords": 7,
+          "lanes": [
+            25,
+            31,
+            24,
+            16
+          ],
+          "maxIn2s": 7,
+          "maxIn1s": 4,
+          "phrases": 9,
+          "voicedMs": 36141,
+          "notesPerVoicedSecond": 2.66
+        },
+        "difficulty": 50,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "r2563a12a6cbbbcce"
+      "revision": "p6404aa47ed4cc37f"
     },
     {
       "label": "c023d979b26dd53cb8004e1eab200dab41e890a2bfc5d60178f02c8e751d9708",
       "id": "c023d979b26dd53cb8004e1eab200dab41e890a2bfc5d60178f02c8e751d9708",
       "title": "Nguyệt Thực",
       "status": "published",
-      "seconds": 0.5,
+      "seconds": 1.1,
       "durationMs": 221607,
       "bpm": 120,
-      "approachMs": 2050,
-      "firstVocalMs": 17014,
-      "vocals": 1,
       "phrases": 41,
-      "notes": 307,
-      "holds": 30,
+      "onsets": 481,
       "voicedShare": 0.749,
-      "notesPerVoicedSecond": 1.85,
-      "maxIn2s": 8,
-      "lanes": [
-        70,
-        91,
-        97,
-        49
-      ],
+      "notes": 184,
+      "star": {
+        "segment": [
+          15814,
+          52711
+        ],
+        "notes": 59,
+        "approachMs": 2100,
+        "stats": {
+          "notes": 59,
+          "taps": 56,
+          "rapids": 0,
+          "holds": 3,
+          "slides": 0,
+          "doubles": 3,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 62,
+          "beats": 56,
+          "chords": 3,
+          "lanes": [
+            7,
+            19,
+            23,
+            10
+          ],
+          "maxIn2s": 6,
+          "maxIn1s": 3,
+          "phrases": 13,
+          "voicedMs": 26585,
+          "notesPerVoicedSecond": 2.22
+        },
+        "difficulty": 32,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          80784,
+          128583
+        ],
+        "notes": 125,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 125,
+          "taps": 62,
+          "rapids": 59,
+          "holds": 4,
+          "slides": 0,
+          "doubles": 1,
+          "triples": 3,
+          "holdTaps": 0,
+          "units": 129,
+          "beats": 118,
+          "chords": 4,
+          "lanes": [
+            24,
+            46,
+            39,
+            16
+          ],
+          "maxIn2s": 9,
+          "maxIn1s": 5,
+          "phrases": 5,
+          "voicedMs": 45059,
+          "notesPerVoicedSecond": 2.77
+        },
+        "difficulty": 46,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "r32d8c7fb6b7049c3"
+      "revision": "p4c2925c61ffc66ce"
     },
     {
       "label": "4cffcdf2fa9587c2de4f70fdc2a0ce33f868f8584e826f81193bb147322f0025",
       "id": "4cffcdf2fa9587c2de4f70fdc2a0ce33f868f8584e826f81193bb147322f0025",
       "title": "NGƯỜI VỀ NƠI ĐÂU",
       "status": "published",
-      "seconds": 0.5,
+      "seconds": 0.8,
       "durationMs": 275714,
       "bpm": 126,
-      "approachMs": 2100,
-      "firstVocalMs": 122,
-      "vocals": 4,
       "phrases": 42,
-      "notes": 305,
-      "holds": 67,
+      "onsets": 461,
       "voicedShare": 0.694,
-      "notesPerVoicedSecond": 1.59,
-      "maxIn2s": 7,
-      "lanes": [
-        57,
-        88,
-        95,
-        65
-      ],
+      "notes": 113,
+      "star": {
+        "segment": [
+          0,
+          41194
+        ],
+        "notes": 26,
+        "approachMs": 2150,
+        "stats": {
+          "notes": 26,
+          "taps": 21,
+          "rapids": 0,
+          "holds": 5,
+          "slides": 0,
+          "doubles": 1,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 31,
+          "beats": 25,
+          "chords": 1,
+          "lanes": [
+            0,
+            8,
+            13,
+            5
+          ],
+          "maxIn2s": 6,
+          "maxIn1s": 3,
+          "phrases": 7,
+          "voicedMs": 14000,
+          "notesPerVoicedSecond": 1.86
+        },
+        "difficulty": 27,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          97874,
+          134024
+        ],
+        "notes": 87,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 87,
+          "taps": 62,
+          "rapids": 18,
+          "holds": 5,
+          "slides": 2,
+          "doubles": 2,
+          "triples": 2,
+          "holdTaps": 0,
+          "units": 94,
+          "beats": 81,
+          "chords": 4,
+          "lanes": [
+            17,
+            35,
+            23,
+            12
+          ],
+          "maxIn2s": 7,
+          "maxIn1s": 4,
+          "phrases": 9,
+          "voicedMs": 31443,
+          "notesPerVoicedSecond": 2.77
+        },
+        "difficulty": 46,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
-      "warnings": [],
-      "revision": "r77b69b317c32a34d"
+      "warnings": [
+        "Phân làn lệch về một làn"
+      ],
+      "revision": "p3c08de0756cd8a97"
     },
     {
       "label": "bd643748eeb7c4d99d31c5f438b5ad9f4c6e0ef0ad0b53824c90a16f813a8d19",
       "id": "bd643748eeb7c4d99d31c5f438b5ad9f4c6e0ef0ad0b53824c90a16f813a8d19",
       "title": "NHỎ XÍU NHỎ XIU",
-      "status": "published",
-      "seconds": 0.5,
+      "status": "review",
+      "seconds": 1.3,
       "durationMs": 343423,
       "bpm": 110,
-      "approachMs": 2050,
-      "firstVocalMs": 551,
-      "vocals": 4,
       "phrases": 50,
-      "notes": 417,
-      "holds": 36,
+      "onsets": 647,
       "voicedShare": 0.68,
-      "notesPerVoicedSecond": 1.79,
-      "maxIn2s": 7,
-      "lanes": [
-        70,
-        131,
-        140,
-        76
-      ],
+      "notes": 124,
+      "star": {
+        "segment": [
+          0,
+          45513
+        ],
+        "notes": 12,
+        "approachMs": 2050,
+        "stats": {
+          "notes": 12,
+          "taps": 12,
+          "rapids": 0,
+          "holds": 0,
+          "slides": 0,
+          "doubles": 1,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 12,
+          "beats": 11,
+          "chords": 1,
+          "lanes": [
+            4,
+            4,
+            3,
+            1
+          ],
+          "maxIn2s": 5,
+          "maxIn1s": 3,
+          "phrases": 4,
+          "voicedMs": 5144,
+          "notesPerVoicedSecond": 2.33
+        },
+        "difficulty": 25,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          117402,
+          157163
+        ],
+        "notes": 112,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 112,
+          "taps": 104,
+          "rapids": 3,
+          "holds": 2,
+          "slides": 3,
+          "doubles": 3,
+          "triples": 3,
+          "holdTaps": 0,
+          "units": 117,
+          "beats": 103,
+          "chords": 6,
+          "lanes": [
+            18,
+            36,
+            33,
+            25
+          ],
+          "maxIn2s": 8,
+          "maxIn1s": 4,
+          "phrases": 6,
+          "voicedMs": 37190,
+          "notesPerVoicedSecond": 3.01
+        },
+        "difficulty": 49,
+        "label": "Khó"
+      },
       "errors": [],
-      "reasons": [],
+      "reasons": [
+        "Star: đoạn này gần như không có giọng hát"
+      ],
       "warnings": [],
-      "revision": "r617366bff694128f"
+      "revision": "pbbd0a9cc5b5d4c94"
     },
     {
       "label": "266f07e5d5a4feeef536fc20aa3cfeb503226f659cc9f2fb29da1de84a463094",
@@ -1420,613 +4280,1869 @@
       "seconds": 0.4,
       "durationMs": 243936,
       "bpm": 92,
-      "approachMs": 2050,
-      "firstVocalMs": 331,
-      "vocals": 1,
       "phrases": 46,
-      "notes": 384,
-      "holds": 51,
+      "onsets": 597,
       "voicedShare": 0.898,
-      "notesPerVoicedSecond": 1.75,
-      "maxIn2s": 7,
-      "lanes": [
-        62,
-        122,
-        127,
-        73
-      ],
+      "notes": 133,
+      "star": {
+        "segment": [
+          0,
+          42851
+        ],
+        "notes": 72,
+        "approachMs": 2150,
+        "stats": {
+          "notes": 72,
+          "taps": 66,
+          "rapids": 0,
+          "holds": 5,
+          "slides": 1,
+          "doubles": 1,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 78,
+          "beats": 71,
+          "chords": 1,
+          "lanes": [
+            20,
+            33,
+            15,
+            4
+          ],
+          "maxIn2s": 6,
+          "maxIn1s": 3,
+          "phrases": 10,
+          "voicedMs": 38534,
+          "notesPerVoicedSecond": 1.87
+        },
+        "difficulty": 30,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          159871,
+          185735
+        ],
+        "notes": 61,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 61,
+          "taps": 47,
+          "rapids": 6,
+          "holds": 7,
+          "slides": 1,
+          "doubles": 1,
+          "triples": 1,
+          "holdTaps": 2,
+          "units": 72,
+          "beats": 58,
+          "chords": 2,
+          "lanes": [
+            11,
+            16,
+            22,
+            12
+          ],
+          "maxIn2s": 7,
+          "maxIn1s": 5,
+          "phrases": 4,
+          "voicedMs": 24769,
+          "notesPerVoicedSecond": 2.46
+        },
+        "difficulty": 55,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
-      "warnings": [],
-      "revision": "re825955a3364b45e"
+      "warnings": [
+        "Phân làn lệch về một làn"
+      ],
+      "revision": "p4ae42f6696107aae"
     },
     {
       "label": "3c03c9fa758f1769073dce76d80492c7411074132030642150c9dc09a8eb4ba9",
       "id": "3c03c9fa758f1769073dce76d80492c7411074132030642150c9dc09a8eb4ba9",
       "title": "Nước Mắt Em Lau Bằng Tình Yêu Mới",
       "status": "published",
-      "seconds": 0.5,
+      "seconds": 0.8,
       "durationMs": 285742,
       "bpm": 94,
-      "approachMs": 2050,
-      "firstVocalMs": 18698,
-      "vocals": 2,
       "phrases": 52,
-      "notes": 444,
-      "holds": 31,
+      "onsets": 738,
       "voicedShare": 0.8,
-      "notesPerVoicedSecond": 1.94,
-      "maxIn2s": 7,
-      "lanes": [
-        78,
-        141,
-        146,
-        79
-      ],
+      "notes": 208,
+      "star": {
+        "segment": [
+          17498,
+          59677
+        ],
+        "notes": 55,
+        "approachMs": 2200,
+        "stats": {
+          "notes": 55,
+          "taps": 46,
+          "rapids": 0,
+          "holds": 9,
+          "slides": 0,
+          "doubles": 3,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 69,
+          "beats": 52,
+          "chords": 3,
+          "lanes": [
+            8,
+            18,
+            19,
+            10
+          ],
+          "maxIn2s": 5,
+          "maxIn1s": 3,
+          "phrases": 9,
+          "voicedMs": 36013,
+          "notesPerVoicedSecond": 1.53
+        },
+        "difficulty": 32,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          159987,
+          214984
+        ],
+        "notes": 153,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 153,
+          "taps": 123,
+          "rapids": 28,
+          "holds": 1,
+          "slides": 1,
+          "doubles": 3,
+          "triples": 4,
+          "holdTaps": 0,
+          "units": 155,
+          "beats": 142,
+          "chords": 7,
+          "lanes": [
+            28,
+            54,
+            41,
+            30
+          ],
+          "maxIn2s": 9,
+          "maxIn1s": 6,
+          "phrases": 13,
+          "voicedMs": 47289,
+          "notesPerVoicedSecond": 3.24
+        },
+        "difficulty": 55,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "r9cc7af2635d99c7a"
+      "revision": "pdbc1adbf4a12ede7"
     },
     {
       "label": "8fe68378d9da8c6ecaced77897b58d8e311697acc156f59556ab31a949dffa60",
       "id": "8fe68378d9da8c6ecaced77897b58d8e311697acc156f59556ab31a949dffa60",
       "title": "Nước Mắt Em Lau Bằng Tình Yêu Mới (Piano Version)",
       "status": "published",
-      "seconds": 0.4,
+      "seconds": 1,
       "durationMs": 293405,
       "bpm": 96,
-      "approachMs": 2050,
-      "firstVocalMs": 23783,
-      "vocals": 1,
       "phrases": 69,
-      "notes": 417,
-      "holds": 33,
+      "onsets": 692,
       "voicedShare": 0.742,
-      "notesPerVoicedSecond": 1.92,
-      "maxIn2s": 7,
-      "lanes": [
-        75,
-        139,
-        132,
-        71
-      ],
+      "notes": 175,
+      "star": {
+        "segment": [
+          22583,
+          63683
+        ],
+        "notes": 58,
+        "approachMs": 2150,
+        "stats": {
+          "notes": 58,
+          "taps": 48,
+          "rapids": 0,
+          "holds": 10,
+          "slides": 0,
+          "doubles": 3,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 69,
+          "beats": 55,
+          "chords": 3,
+          "lanes": [
+            8,
+            22,
+            22,
+            6
+          ],
+          "maxIn2s": 6,
+          "maxIn1s": 3,
+          "phrases": 9,
+          "voicedMs": 35422,
+          "notesPerVoicedSecond": 1.64
+        },
+        "difficulty": 31,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          179144,
+          220000
+        ],
+        "notes": 117,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 117,
+          "taps": 114,
+          "rapids": 3,
+          "holds": 0,
+          "slides": 0,
+          "doubles": 4,
+          "triples": 3,
+          "holdTaps": 0,
+          "units": 117,
+          "beats": 107,
+          "chords": 7,
+          "lanes": [
+            20,
+            41,
+            34,
+            22
+          ],
+          "maxIn2s": 8,
+          "maxIn1s": 5,
+          "phrases": 11,
+          "voicedMs": 34657,
+          "notesPerVoicedSecond": 3.38
+        },
+        "difficulty": 52,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "re030a3aae87943ca"
+      "revision": "p260eaf5ebf1baee2"
     },
     {
       "label": "e8eadba77900108297953fd6c44e4985c78269ef0e6927c5cde8d896c0af3df6",
       "id": "e8eadba77900108297953fd6c44e4985c78269ef0e6927c5cde8d896c0af3df6",
       "title": "Phù Du",
       "status": "published",
-      "seconds": 0.5,
+      "seconds": 1.1,
       "durationMs": 244268,
       "bpm": 140,
-      "approachMs": 2050,
-      "firstVocalMs": 16968,
-      "vocals": 2,
       "phrases": 48,
-      "notes": 319,
-      "holds": 43,
+      "onsets": 507,
       "voicedShare": 0.715,
-      "notesPerVoicedSecond": 1.83,
-      "maxIn2s": 7,
-      "lanes": [
-        64,
-        89,
-        104,
-        62
-      ],
+      "notes": 164,
+      "star": {
+        "segment": [
+          15768,
+          57143
+        ],
+        "notes": 57,
+        "approachMs": 2150,
+        "stats": {
+          "notes": 57,
+          "taps": 51,
+          "rapids": 0,
+          "holds": 6,
+          "slides": 0,
+          "doubles": 3,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 65,
+          "beats": 54,
+          "chords": 3,
+          "lanes": [
+            11,
+            18,
+            18,
+            10
+          ],
+          "maxIn2s": 5,
+          "maxIn1s": 3,
+          "phrases": 9,
+          "voicedMs": 29814,
+          "notesPerVoicedSecond": 1.91
+        },
+        "difficulty": 32,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          145985,
+          187271
+        ],
+        "notes": 107,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 107,
+          "taps": 68,
+          "rapids": 38,
+          "holds": 1,
+          "slides": 0,
+          "doubles": 3,
+          "triples": 2,
+          "holdTaps": 2,
+          "units": 110,
+          "beats": 100,
+          "chords": 5,
+          "lanes": [
+            15,
+            33,
+            41,
+            18
+          ],
+          "maxIn2s": 10,
+          "maxIn1s": 5,
+          "phrases": 6,
+          "voicedMs": 37354,
+          "notesPerVoicedSecond": 2.86
+        },
+        "difficulty": 53,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "r8b219f3c7ec5e148"
+      "revision": "p927f0a693dc9ab1d"
     },
     {
       "label": "7a817a1cc608ed20ac2dc676df705dc84ed636bb4b5933b6429a1a00a7984953",
       "id": "7a817a1cc608ed20ac2dc676df705dc84ed636bb4b5933b6429a1a00a7984953",
       "title": "Qua Những Lăng Kính",
       "status": "published",
-      "seconds": 0.4,
+      "seconds": 1.7,
       "durationMs": 210002,
       "bpm": 91,
-      "approachMs": 2050,
-      "firstVocalMs": 20973,
-      "vocals": 1,
       "phrases": 29,
-      "notes": 290,
-      "holds": 33,
+      "onsets": 469,
       "voicedShare": 0.752,
-      "notesPerVoicedSecond": 1.84,
-      "maxIn2s": 8,
-      "lanes": [
-        51,
-        92,
-        94,
-        53
-      ],
+      "notes": 163,
+      "star": {
+        "segment": [
+          19773,
+          56922
+        ],
+        "notes": 64,
+        "approachMs": 2100,
+        "stats": {
+          "notes": 64,
+          "taps": 60,
+          "rapids": 0,
+          "holds": 3,
+          "slides": 1,
+          "doubles": 3,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 68,
+          "beats": 61,
+          "chords": 3,
+          "lanes": [
+            8,
+            21,
+            26,
+            9
+          ],
+          "maxIn2s": 6,
+          "maxIn1s": 3,
+          "phrases": 6,
+          "voicedMs": 32241,
+          "notesPerVoicedSecond": 1.99
+        },
+        "difficulty": 34,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          56922,
+          91895
+        ],
+        "notes": 99,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 99,
+          "taps": 82,
+          "rapids": 15,
+          "holds": 2,
+          "slides": 0,
+          "doubles": 2,
+          "triples": 2,
+          "holdTaps": 0,
+          "units": 101,
+          "beats": 93,
+          "chords": 4,
+          "lanes": [
+            17,
+            27,
+            30,
+            25
+          ],
+          "maxIn2s": 9,
+          "maxIn1s": 6,
+          "phrases": 4,
+          "voicedMs": 33450,
+          "notesPerVoicedSecond": 2.96
+        },
+        "difficulty": 55,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "rc776b5dd35701a49"
+      "revision": "pf5c3cfdf52f9b707"
     },
     {
       "label": "7c2d42d3a0752d6e828dd90dc7ad3938d37443441a13b10527ee094c6d25d1db",
       "id": "7c2d42d3a0752d6e828dd90dc7ad3938d37443441a13b10527ee094c6d25d1db",
       "title": "Rơi Khỏi Quỹ Đạo",
       "status": "published",
-      "seconds": 0.4,
+      "seconds": 1.5,
       "durationMs": 221567,
       "bpm": 136,
-      "approachMs": 2050,
-      "firstVocalMs": 4348,
-      "vocals": 2,
       "phrases": 59,
-      "notes": 326,
-      "holds": 37,
+      "onsets": 537,
       "voicedShare": 0.761,
-      "notesPerVoicedSecond": 1.93,
-      "maxIn2s": 8,
-      "lanes": [
-        59,
-        95,
-        112,
-        60
-      ],
+      "notes": 157,
+      "star": {
+        "segment": [
+          3148,
+          42843
+        ],
+        "notes": 54,
+        "approachMs": 2150,
+        "stats": {
+          "notes": 54,
+          "taps": 46,
+          "rapids": 0,
+          "holds": 8,
+          "slides": 0,
+          "doubles": 3,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 63,
+          "beats": 51,
+          "chords": 3,
+          "lanes": [
+            4,
+            15,
+            22,
+            13
+          ],
+          "maxIn2s": 6,
+          "maxIn1s": 3,
+          "phrases": 13,
+          "voicedMs": 30546,
+          "notesPerVoicedSecond": 1.77
+        },
+        "difficulty": 34,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          167023,
+          206996
+        ],
+        "notes": 103,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 103,
+          "taps": 57,
+          "rapids": 45,
+          "holds": 1,
+          "slides": 0,
+          "doubles": 3,
+          "triples": 2,
+          "holdTaps": 0,
+          "units": 104,
+          "beats": 96,
+          "chords": 5,
+          "lanes": [
+            22,
+            39,
+            29,
+            13
+          ],
+          "maxIn2s": 9,
+          "maxIn1s": 5,
+          "phrases": 8,
+          "voicedMs": 33111,
+          "notesPerVoicedSecond": 3.11
+        },
+        "difficulty": 48,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "r5c7d10f391c6436b"
+      "revision": "p1bc33896e62523b6"
     },
     {
       "label": "62d53fa30e0284da56bc7d3cfbc6b761d644cf2225937f69716cc838edf7019f",
       "id": "62d53fa30e0284da56bc7d3cfbc6b761d644cf2225937f69716cc838edf7019f",
       "title": "SKYLINE",
       "status": "published",
-      "seconds": 0.5,
+      "seconds": 0.9,
       "durationMs": 308992,
       "bpm": 120,
-      "approachMs": 2050,
-      "firstVocalMs": 12022,
-      "vocals": 3,
       "phrases": 66,
-      "notes": 461,
-      "holds": 30,
+      "onsets": 784,
       "voicedShare": 0.759,
-      "notesPerVoicedSecond": 1.97,
-      "maxIn2s": 9,
-      "lanes": [
-        97,
-        139,
-        139,
-        86
-      ],
+      "notes": 143,
+      "star": {
+        "segment": [
+          10822,
+          51686
+        ],
+        "notes": 41,
+        "approachMs": 2150,
+        "stats": {
+          "notes": 41,
+          "taps": 40,
+          "rapids": 0,
+          "holds": 1,
+          "slides": 0,
+          "doubles": 2,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 42,
+          "beats": 39,
+          "chords": 2,
+          "lanes": [
+            7,
+            13,
+            13,
+            8
+          ],
+          "maxIn2s": 6,
+          "maxIn1s": 3,
+          "phrases": 14,
+          "voicedMs": 24322,
+          "notesPerVoicedSecond": 1.69
+        },
+        "difficulty": 29,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          54267,
+          91903
+        ],
+        "notes": 102,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 102,
+          "taps": 55,
+          "rapids": 47,
+          "holds": 0,
+          "slides": 0,
+          "doubles": 3,
+          "triples": 2,
+          "holdTaps": 0,
+          "units": 102,
+          "beats": 95,
+          "chords": 5,
+          "lanes": [
+            21,
+            35,
+            27,
+            19
+          ],
+          "maxIn2s": 9,
+          "maxIn1s": 5,
+          "phrases": 10,
+          "voicedMs": 34706,
+          "notesPerVoicedSecond": 2.94
+        },
+        "difficulty": 47,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "r31a16beddd15ea51"
+      "revision": "pe152166233c2c29a"
     },
     {
       "label": "0dbfe2c77bb4aa477ed4775639ffb6a8e77cf34b8b002892e450e5d5381d5233",
       "id": "0dbfe2c77bb4aa477ed4775639ffb6a8e77cf34b8b002892e450e5d5381d5233",
       "title": "SKYLINE (M∞N Version)",
       "status": "published",
-      "seconds": 0.3,
+      "seconds": 0.4,
       "durationMs": 278063,
       "bpm": 120,
-      "approachMs": 2000,
-      "firstVocalMs": 4313,
-      "vocals": 3,
       "phrases": 85,
-      "notes": 459,
-      "holds": 30,
+      "onsets": 852,
       "voicedShare": 0.757,
-      "notesPerVoicedSecond": 2.18,
-      "maxIn2s": 9,
-      "lanes": [
-        85,
-        114,
-        157,
-        103
-      ],
+      "notes": 187,
+      "star": {
+        "segment": [
+          3113,
+          39801
+        ],
+        "notes": 38,
+        "approachMs": 2150,
+        "stats": {
+          "notes": 38,
+          "taps": 38,
+          "rapids": 0,
+          "holds": 0,
+          "slides": 0,
+          "doubles": 2,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 38,
+          "beats": 36,
+          "chords": 2,
+          "lanes": [
+            7,
+            14,
+            13,
+            4
+          ],
+          "maxIn2s": 5,
+          "maxIn1s": 3,
+          "phrases": 11,
+          "voicedMs": 20574,
+          "notesPerVoicedSecond": 1.85
+        },
+        "difficulty": 28,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          40625,
+          91849
+        ],
+        "notes": 149,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 149,
+          "taps": 69,
+          "rapids": 78,
+          "holds": 2,
+          "slides": 0,
+          "doubles": 4,
+          "triples": 4,
+          "holdTaps": 0,
+          "units": 151,
+          "beats": 137,
+          "chords": 8,
+          "lanes": [
+            28,
+            45,
+            48,
+            28
+          ],
+          "maxIn2s": 9,
+          "maxIn1s": 5,
+          "phrases": 17,
+          "voicedMs": 44038,
+          "notesPerVoicedSecond": 3.38
+        },
+        "difficulty": 50,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "rd4e88c6398d29823"
+      "revision": "pec85798de00e58b5"
     },
     {
       "label": "59df630ee5e1fe99e6fd6f583b5719df93266ddc36b1be6dc368cb8a49791827",
       "id": "59df630ee5e1fe99e6fd6f583b5719df93266ddc36b1be6dc368cb8a49791827",
       "title": "THĂNG HOA",
       "status": "published",
-      "seconds": 0.6,
+      "seconds": 0.9,
       "durationMs": 391976,
       "bpm": 74,
-      "approachMs": 2100,
-      "firstVocalMs": 58102,
-      "vocals": 2,
       "phrases": 63,
-      "notes": 390,
-      "holds": 109,
+      "onsets": 559,
       "voicedShare": 0.633,
-      "notesPerVoicedSecond": 1.57,
-      "maxIn2s": 7,
-      "lanes": [
-        71,
-        131,
-        116,
-        72
-      ],
+      "notes": 146,
+      "star": {
+        "segment": [
+          56902,
+          96585
+        ],
+        "notes": 41,
+        "approachMs": 2200,
+        "stats": {
+          "notes": 41,
+          "taps": 28,
+          "rapids": 0,
+          "holds": 13,
+          "slides": 0,
+          "doubles": 2,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 58,
+          "beats": 39,
+          "chords": 2,
+          "lanes": [
+            5,
+            9,
+            16,
+            11
+          ],
+          "maxIn2s": 5,
+          "maxIn1s": 3,
+          "phrases": 15,
+          "voicedMs": 27166,
+          "notesPerVoicedSecond": 1.51
+        },
+        "difficulty": 31,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          259647,
+          300132
+        ],
+        "notes": 105,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 105,
+          "taps": 41,
+          "rapids": 55,
+          "holds": 7,
+          "slides": 2,
+          "doubles": 0,
+          "triples": 2,
+          "holdTaps": 1,
+          "units": 116,
+          "beats": 101,
+          "chords": 2,
+          "lanes": [
+            14,
+            35,
+            35,
+            21
+          ],
+          "maxIn2s": 9,
+          "maxIn1s": 5,
+          "phrases": 4,
+          "voicedMs": 36549,
+          "notesPerVoicedSecond": 2.87
+        },
+        "difficulty": 51,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "r297e9e6ec445badc"
+      "revision": "p409c4c324c248d96"
     },
     {
       "label": "441223996afbc7eadcf50a19f18f926307b507aeedc6ff8603794ad278bf6ae7",
       "id": "441223996afbc7eadcf50a19f18f926307b507aeedc6ff8603794ad278bf6ae7",
       "title": "Thở",
       "status": "published",
-      "seconds": 0.4,
+      "seconds": 0.8,
       "durationMs": 228050,
       "bpm": 108,
-      "approachMs": 2050,
-      "firstVocalMs": 12440,
-      "vocals": 2,
       "phrases": 34,
-      "notes": 332,
-      "holds": 32,
+      "onsets": 531,
       "voicedShare": 0.826,
-      "notesPerVoicedSecond": 1.76,
-      "maxIn2s": 7,
-      "lanes": [
-        64,
-        94,
-        105,
-        69
-      ],
+      "notes": 186,
+      "star": {
+        "segment": [
+          11240,
+          57282
+        ],
+        "notes": 74,
+        "approachMs": 2150,
+        "stats": {
+          "notes": 74,
+          "taps": 71,
+          "rapids": 0,
+          "holds": 3,
+          "slides": 0,
+          "doubles": 4,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 77,
+          "beats": 70,
+          "chords": 4,
+          "lanes": [
+            10,
+            24,
+            26,
+            14
+          ],
+          "maxIn2s": 6,
+          "maxIn1s": 3,
+          "phrases": 11,
+          "voicedMs": 39603,
+          "notesPerVoicedSecond": 1.87
+        },
+        "difficulty": 32,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          117181,
+          160286
+        ],
+        "notes": 112,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 112,
+          "taps": 70,
+          "rapids": 39,
+          "holds": 2,
+          "slides": 1,
+          "doubles": 2,
+          "triples": 3,
+          "holdTaps": 0,
+          "units": 116,
+          "beats": 104,
+          "chords": 5,
+          "lanes": [
+            26,
+            32,
+            37,
+            17
+          ],
+          "maxIn2s": 10,
+          "maxIn1s": 6,
+          "phrases": 5,
+          "voicedMs": 40627,
+          "notesPerVoicedSecond": 2.76
+        },
+        "difficulty": 54,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "r7bc725a00ae1926a"
+      "revision": "p59fa5aa1702602e1"
     },
     {
       "label": "a98744cf783e11e1a4011631c090f7b937452ecacc6d9d8c2d93364e77240f8c",
       "id": "a98744cf783e11e1a4011631c090f7b937452ecacc6d9d8c2d93364e77240f8c",
       "title": "Thức Giấc",
       "status": "published",
-      "seconds": 0.4,
+      "seconds": 1.4,
       "durationMs": 269021,
       "bpm": 126,
-      "approachMs": 2050,
-      "firstVocalMs": 16074,
-      "vocals": 1,
       "phrases": 53,
-      "notes": 392,
-      "holds": 57,
+      "onsets": 614,
       "voicedShare": 0.813,
-      "notesPerVoicedSecond": 1.79,
-      "maxIn2s": 7,
-      "lanes": [
-        77,
-        130,
-        120,
-        65
-      ],
+      "notes": 175,
+      "star": {
+        "segment": [
+          14874,
+          53582
+        ],
+        "notes": 61,
+        "approachMs": 2150,
+        "stats": {
+          "notes": 61,
+          "taps": 55,
+          "rapids": 0,
+          "holds": 6,
+          "slides": 0,
+          "doubles": 3,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 67,
+          "beats": 58,
+          "chords": 3,
+          "lanes": [
+            9,
+            20,
+            21,
+            11
+          ],
+          "maxIn2s": 6,
+          "maxIn1s": 3,
+          "phrases": 4,
+          "voicedMs": 35736,
+          "notesPerVoicedSecond": 1.71
+        },
+        "difficulty": 33,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          168938,
+          208769
+        ],
+        "notes": 114,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 114,
+          "taps": 58,
+          "rapids": 54,
+          "holds": 1,
+          "slides": 1,
+          "doubles": 3,
+          "triples": 3,
+          "holdTaps": 0,
+          "units": 116,
+          "beats": 105,
+          "chords": 6,
+          "lanes": [
+            18,
+            28,
+            43,
+            25
+          ],
+          "maxIn2s": 9,
+          "maxIn1s": 5,
+          "phrases": 10,
+          "voicedMs": 36694,
+          "notesPerVoicedSecond": 3.11
+        },
+        "difficulty": 50,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "rc09f53367d86af88"
+      "revision": "p44ceffda2a3ede22"
     },
     {
       "label": "865c8847352d744c57c650f44c7264af4cb933e039a5b23ffd21a3af98f2588c",
       "id": "865c8847352d744c57c650f44c7264af4cb933e039a5b23ffd21a3af98f2588c",
       "title": "Thường Thường Vậy Thôi",
       "status": "published",
-      "seconds": 0.4,
+      "seconds": 1,
       "durationMs": 243529,
       "bpm": 85,
-      "approachMs": 2050,
-      "firstVocalMs": 12185,
-      "vocals": 2,
       "phrases": 49,
-      "notes": 327,
-      "holds": 46,
+      "onsets": 513,
       "voicedShare": 0.742,
-      "notesPerVoicedSecond": 1.81,
-      "maxIn2s": 7,
-      "lanes": [
-        64,
-        105,
-        92,
-        66
-      ],
+      "notes": 228,
+      "star": {
+        "segment": [
+          10985,
+          67131
+        ],
+        "notes": 100,
+        "approachMs": 2100,
+        "stats": {
+          "notes": 100,
+          "taps": 91,
+          "rapids": 0,
+          "holds": 9,
+          "slides": 0,
+          "doubles": 5,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 109,
+          "beats": 95,
+          "chords": 5,
+          "lanes": [
+            23,
+            38,
+            27,
+            12
+          ],
+          "maxIn2s": 6,
+          "maxIn1s": 3,
+          "phrases": 13,
+          "voicedMs": 50227,
+          "notesPerVoicedSecond": 1.99
+        },
+        "difficulty": 30,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          67270,
+          124380
+        ],
+        "notes": 128,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 128,
+          "taps": 96,
+          "rapids": 22,
+          "holds": 8,
+          "slides": 2,
+          "doubles": 5,
+          "triples": 3,
+          "holdTaps": 0,
+          "units": 138,
+          "beats": 117,
+          "chords": 8,
+          "lanes": [
+            28,
+            37,
+            41,
+            22
+          ],
+          "maxIn2s": 9,
+          "maxIn1s": 6,
+          "phrases": 15,
+          "voicedMs": 46370,
+          "notesPerVoicedSecond": 2.76
+        },
+        "difficulty": 54,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "r3d8a18137b064a2b"
+      "revision": "p5c3e0fa9d6ba6611"
     },
     {
       "label": "0afd6e9ffcb219ba03a661f5d6dffc313b875df93c09c36a4248c328ab8f7623",
       "id": "0afd6e9ffcb219ba03a661f5d6dffc313b875df93c09c36a4248c328ab8f7623",
       "title": "Trên Cao Nhìn Xuống",
       "status": "published",
-      "seconds": 0.3,
+      "seconds": 0.5,
       "durationMs": 322303,
       "bpm": 140,
-      "approachMs": 2000,
-      "firstVocalMs": 11894,
-      "vocals": 5,
       "phrases": 76,
-      "notes": 556,
-      "holds": 9,
+      "onsets": 1024,
       "voicedShare": 0.766,
-      "notesPerVoicedSecond": 2.25,
-      "maxIn2s": 9,
-      "lanes": [
-        115,
-        163,
-        158,
-        120
-      ],
+      "notes": 160,
+      "star": {
+        "segment": [
+          10694,
+          38524
+        ],
+        "notes": 43,
+        "approachMs": 2100,
+        "stats": {
+          "notes": 43,
+          "taps": 43,
+          "rapids": 0,
+          "holds": 0,
+          "slides": 0,
+          "doubles": 2,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 43,
+          "beats": 41,
+          "chords": 2,
+          "lanes": [
+            8,
+            17,
+            14,
+            4
+          ],
+          "maxIn2s": 6,
+          "maxIn1s": 3,
+          "phrases": 11,
+          "voicedMs": 21724,
+          "notesPerVoicedSecond": 1.98
+        },
+        "difficulty": 30,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          39928,
+          75313
+        ],
+        "notes": 117,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 117,
+          "taps": 48,
+          "rapids": 67,
+          "holds": 1,
+          "slides": 1,
+          "doubles": 4,
+          "triples": 3,
+          "holdTaps": 0,
+          "units": 119,
+          "beats": 107,
+          "chords": 7,
+          "lanes": [
+            26,
+            38,
+            38,
+            15
+          ],
+          "maxIn2s": 9,
+          "maxIn1s": 5,
+          "phrases": 13,
+          "voicedMs": 30254,
+          "notesPerVoicedSecond": 3.87
+        },
+        "difficulty": 54,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "r6aa38b3b5f6fcafb"
+      "revision": "p7f6bc341ea2dbded"
     },
     {
       "label": "92bb9f784e16ffe4abbf1d37aab874ad37e10aabbcf9cd578c0ea1f179f9f441",
       "id": "92bb9f784e16ffe4abbf1d37aab874ad37e10aabbcf9cd578c0ea1f179f9f441",
       "title": "TRÊN ĐẤT MÌNH",
       "status": "published",
-      "seconds": 0.4,
+      "seconds": 1.2,
       "durationMs": 284491,
       "bpm": 115,
-      "approachMs": 2100,
-      "firstVocalMs": 551,
-      "vocals": 2,
       "phrases": 33,
-      "notes": 339,
-      "holds": 57,
+      "onsets": 509,
       "voicedShare": 0.721,
-      "notesPerVoicedSecond": 1.65,
-      "maxIn2s": 7,
-      "lanes": [
-        64,
-        97,
-        112,
-        66
-      ],
+      "notes": 103,
+      "star": {
+        "segment": [
+          0,
+          37200
+        ],
+        "notes": 19,
+        "approachMs": 2150,
+        "stats": {
+          "notes": 19,
+          "taps": 19,
+          "rapids": 0,
+          "holds": 0,
+          "slides": 0,
+          "doubles": 1,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 19,
+          "beats": 18,
+          "chords": 1,
+          "lanes": [
+            3,
+            8,
+            7,
+            1
+          ],
+          "maxIn2s": 5,
+          "maxIn1s": 3,
+          "phrases": 3,
+          "voicedMs": 10252,
+          "notesPerVoicedSecond": 1.85
+        },
+        "difficulty": 24,
+        "label": "Dễ"
+      },
+      "crown": {
+        "segment": [
+          96620,
+          136056
+        ],
+        "notes": 84,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 84,
+          "taps": 63,
+          "rapids": 8,
+          "holds": 9,
+          "slides": 4,
+          "doubles": 3,
+          "triples": 2,
+          "holdTaps": 2,
+          "units": 98,
+          "beats": 77,
+          "chords": 5,
+          "lanes": [
+            15,
+            25,
+            24,
+            20
+          ],
+          "maxIn2s": 7,
+          "maxIn1s": 4,
+          "phrases": 5,
+          "voicedMs": 37190,
+          "notesPerVoicedSecond": 2.26
+        },
+        "difficulty": 49,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "r6d829b992aef3ded"
+      "revision": "pa06e9b937790b6bb"
     },
     {
       "label": "5065336c0da1860c55599b12788f44e8e07fda8b193af02167a6b36bbc9cddae",
       "id": "5065336c0da1860c55599b12788f44e8e07fda8b193af02167a6b36bbc9cddae",
       "title": "Trò Chơi Thua Cuộc",
       "status": "published",
-      "seconds": 0.5,
+      "seconds": 0.8,
       "durationMs": 184748,
       "bpm": 76,
-      "approachMs": 2050,
-      "firstVocalMs": 15528,
-      "vocals": 2,
       "phrases": 41,
-      "notes": 245,
-      "holds": 53,
+      "onsets": 386,
       "voicedShare": 0.742,
-      "notesPerVoicedSecond": 1.79,
-      "maxIn2s": 7,
-      "lanes": [
-        45,
-        77,
-        71,
-        52
-      ],
+      "notes": 171,
+      "star": {
+        "segment": [
+          14328,
+          58153
+        ],
+        "notes": 57,
+        "approachMs": 2150,
+        "stats": {
+          "notes": 57,
+          "taps": 45,
+          "rapids": 0,
+          "holds": 12,
+          "slides": 0,
+          "doubles": 3,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 69,
+          "beats": 54,
+          "chords": 3,
+          "lanes": [
+            11,
+            23,
+            18,
+            5
+          ],
+          "maxIn2s": 5,
+          "maxIn1s": 3,
+          "phrases": 12,
+          "voicedMs": 34029,
+          "notesPerVoicedSecond": 1.68
+        },
+        "difficulty": 33,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          99720,
+          144380
+        ],
+        "notes": 114,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 114,
+          "taps": 78,
+          "rapids": 28,
+          "holds": 6,
+          "slides": 2,
+          "doubles": 6,
+          "triples": 3,
+          "holdTaps": 0,
+          "units": 122,
+          "beats": 102,
+          "chords": 9,
+          "lanes": [
+            27,
+            34,
+            29,
+            24
+          ],
+          "maxIn2s": 8,
+          "maxIn1s": 5,
+          "phrases": 7,
+          "voicedMs": 40969,
+          "notesPerVoicedSecond": 2.78
+        },
+        "difficulty": 56,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "r11c3406a104d5eea"
+      "revision": "p7c1642799b4ae91d"
     },
     {
       "label": "e7cf5770a8ab0da211c775d8d8772f801942c6163ebf39f7d6614c7d424ca498",
       "id": "e7cf5770a8ab0da211c775d8d8772f801942c6163ebf39f7d6614c7d424ca498",
       "title": "Trò Chơi Thua Cuộc",
       "status": "published",
-      "seconds": 0.4,
+      "seconds": 0.8,
       "durationMs": 238028,
       "bpm": 76,
-      "approachMs": 2050,
-      "firstVocalMs": 12452,
-      "vocals": 5,
       "phrases": 48,
-      "notes": 254,
-      "holds": 56,
+      "onsets": 389,
       "voicedShare": 0.601,
-      "notesPerVoicedSecond": 1.78,
-      "maxIn2s": 6,
-      "lanes": [
-        57,
-        78,
-        72,
-        47
-      ],
+      "notes": 142,
+      "star": {
+        "segment": [
+          11252,
+          56670
+        ],
+        "notes": 27,
+        "approachMs": 2200,
+        "stats": {
+          "notes": 27,
+          "taps": 22,
+          "rapids": 0,
+          "holds": 5,
+          "slides": 0,
+          "doubles": 1,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 32,
+          "beats": 26,
+          "chords": 1,
+          "lanes": [
+            5,
+            10,
+            8,
+            4
+          ],
+          "maxIn2s": 4,
+          "maxIn1s": 3,
+          "phrases": 9,
+          "voicedMs": 17728,
+          "notesPerVoicedSecond": 1.52
+        },
+        "difficulty": 27,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          119944,
+          164628
+        ],
+        "notes": 115,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 115,
+          "taps": 65,
+          "rapids": 40,
+          "holds": 8,
+          "slides": 2,
+          "doubles": 6,
+          "triples": 3,
+          "holdTaps": 0,
+          "units": 127,
+          "beats": 103,
+          "chords": 9,
+          "lanes": [
+            21,
+            36,
+            35,
+            23
+          ],
+          "maxIn2s": 8,
+          "maxIn1s": 6,
+          "phrases": 7,
+          "voicedMs": 41063,
+          "notesPerVoicedSecond": 2.8
+        },
+        "difficulty": 59,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "r55084b5a161d66f8"
+      "revision": "p6099129c224cd744"
     },
     {
       "label": "67daa3f886b9ee6a9565b84a1784b7bf209441ce2a3042886cfbf3b1e419e1d8",
       "id": "67daa3f886b9ee6a9565b84a1784b7bf209441ce2a3042886cfbf3b1e419e1d8",
       "title": "Từ Ngày Em Đến",
       "status": "published",
-      "seconds": 0.5,
+      "seconds": 0.8,
       "durationMs": 236786,
       "bpm": 140,
-      "approachMs": 2050,
-      "firstVocalMs": 13160,
-      "vocals": 1,
       "phrases": 49,
-      "notes": 357,
-      "holds": 34,
+      "onsets": 565,
       "voicedShare": 0.807,
-      "notesPerVoicedSecond": 1.87,
-      "maxIn2s": 8,
-      "lanes": [
-        59,
-        103,
-        120,
-        75
-      ],
+      "notes": 138,
+      "star": {
+        "segment": [
+          11960,
+          52839
+        ],
+        "notes": 58,
+        "approachMs": 2150,
+        "stats": {
+          "notes": 58,
+          "taps": 51,
+          "rapids": 0,
+          "holds": 7,
+          "slides": 0,
+          "doubles": 3,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 65,
+          "beats": 55,
+          "chords": 3,
+          "lanes": [
+            8,
+            19,
+            22,
+            9
+          ],
+          "maxIn2s": 5,
+          "maxIn1s": 3,
+          "phrases": 15,
+          "voicedMs": 30569,
+          "notesPerVoicedSecond": 1.9
+        },
+        "difficulty": 32,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          117692,
+          143579
+        ],
+        "notes": 80,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 80,
+          "taps": 41,
+          "rapids": 38,
+          "holds": 1,
+          "slides": 0,
+          "doubles": 3,
+          "triples": 2,
+          "holdTaps": 0,
+          "units": 81,
+          "beats": 73,
+          "chords": 5,
+          "lanes": [
+            12,
+            24,
+            28,
+            16
+          ],
+          "maxIn2s": 10,
+          "maxIn1s": 5,
+          "phrases": 7,
+          "voicedMs": 24244,
+          "notesPerVoicedSecond": 3.3
+        },
+        "difficulty": 51,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "r7f89d7eb80dc04cb"
+      "revision": "pa28e245e62f6f5f2"
     },
     {
       "label": "6083db9d4834954490b26a79600a28c0f5aa5612af70cf1465fbdd0b96abc647",
       "id": "6083db9d4834954490b26a79600a28c0f5aa5612af70cf1465fbdd0b96abc647",
       "title": "Vào Hạ",
       "status": "published",
-      "seconds": 0.5,
+      "seconds": 0.7,
       "durationMs": 208429,
       "bpm": 105,
-      "approachMs": 2050,
-      "firstVocalMs": 2270,
-      "vocals": 1,
       "phrases": 43,
-      "notes": 295,
-      "holds": 36,
+      "onsets": 473,
       "voicedShare": 0.82,
-      "notesPerVoicedSecond": 1.73,
-      "maxIn2s": 7,
-      "lanes": [
-        59,
-        87,
-        95,
-        54
-      ],
+      "notes": 146,
+      "star": {
+        "segment": [
+          1070,
+          29399
+        ],
+        "notes": 37,
+        "approachMs": 2200,
+        "stats": {
+          "notes": 37,
+          "taps": 33,
+          "rapids": 0,
+          "holds": 4,
+          "slides": 0,
+          "doubles": 2,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 41,
+          "beats": 35,
+          "chords": 2,
+          "lanes": [
+            7,
+            13,
+            11,
+            6
+          ],
+          "maxIn2s": 5,
+          "maxIn1s": 3,
+          "phrases": 7,
+          "voicedMs": 23930,
+          "notesPerVoicedSecond": 1.55
+        },
+        "difficulty": 31,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          29399,
+          72584
+        ],
+        "notes": 109,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 109,
+          "taps": 107,
+          "rapids": 0,
+          "holds": 2,
+          "slides": 0,
+          "doubles": 10,
+          "triples": 2,
+          "holdTaps": 0,
+          "units": 111,
+          "beats": 95,
+          "chords": 12,
+          "lanes": [
+            17,
+            35,
+            31,
+            26
+          ],
+          "maxIn2s": 7,
+          "maxIn1s": 4,
+          "phrases": 9,
+          "voicedMs": 38034,
+          "notesPerVoicedSecond": 2.87
+        },
+        "difficulty": 51,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "r7dab8f822896f1e0"
+      "revision": "pd1129f969a8f9042"
     },
     {
       "label": "ea0f831c98217ade485b80ae205befca88af78cfd99cb706f5f5df9de2b174de",
       "id": "ea0f831c98217ade485b80ae205befca88af78cfd99cb706f5f5df9de2b174de",
       "title": "VÙNG XÁM",
       "status": "published",
-      "seconds": 0.5,
+      "seconds": 1,
       "durationMs": 284491,
       "bpm": 115,
-      "approachMs": 2100,
-      "firstVocalMs": 551,
-      "vocals": 2,
       "phrases": 33,
-      "notes": 339,
-      "holds": 57,
+      "onsets": 509,
       "voicedShare": 0.721,
-      "notesPerVoicedSecond": 1.65,
-      "maxIn2s": 7,
-      "lanes": [
-        62,
-        94,
-        114,
-        69
-      ],
+      "notes": 103,
+      "star": {
+        "segment": [
+          0,
+          37200
+        ],
+        "notes": 19,
+        "approachMs": 2150,
+        "stats": {
+          "notes": 19,
+          "taps": 19,
+          "rapids": 0,
+          "holds": 0,
+          "slides": 0,
+          "doubles": 1,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 19,
+          "beats": 18,
+          "chords": 1,
+          "lanes": [
+            3,
+            8,
+            7,
+            1
+          ],
+          "maxIn2s": 5,
+          "maxIn1s": 3,
+          "phrases": 3,
+          "voicedMs": 10252,
+          "notesPerVoicedSecond": 1.85
+        },
+        "difficulty": 24,
+        "label": "Dễ"
+      },
+      "crown": {
+        "segment": [
+          96620,
+          136056
+        ],
+        "notes": 84,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 84,
+          "taps": 63,
+          "rapids": 8,
+          "holds": 12,
+          "slides": 1,
+          "doubles": 3,
+          "triples": 2,
+          "holdTaps": 2,
+          "units": 98,
+          "beats": 77,
+          "chords": 5,
+          "lanes": [
+            9,
+            24,
+            30,
+            21
+          ],
+          "maxIn2s": 7,
+          "maxIn1s": 4,
+          "phrases": 5,
+          "voicedMs": 37190,
+          "notesPerVoicedSecond": 2.26
+        },
+        "difficulty": 47,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "r256f6f0cbeabb68e"
+      "revision": "p4bb91252820cbcae"
     },
     {
       "label": "699d0faa710d59d4f63137ad0e4c951c15f01fa4cc5760d52d8f60aaa846b48d",
       "id": "699d0faa710d59d4f63137ad0e4c951c15f01fa4cc5760d52d8f60aaa846b48d",
       "title": "Xin đừng ôm anh",
       "status": "published",
-      "seconds": 0.5,
+      "seconds": 0.9,
       "durationMs": 252726,
       "bpm": 83,
-      "approachMs": 2000,
-      "firstVocalMs": 14600,
-      "vocals": 1,
       "phrases": 13,
-      "notes": 376,
-      "holds": 18,
+      "onsets": 677,
       "voicedShare": 0.693,
-      "notesPerVoicedSecond": 2.15,
-      "maxIn2s": 8,
-      "lanes": [
-        77,
-        104,
-        111,
-        84
-      ],
+      "notes": 304,
+      "star": {
+        "segment": [
+          13400,
+          84136
+        ],
+        "notes": 154,
+        "approachMs": 2100,
+        "stats": {
+          "notes": 154,
+          "taps": 154,
+          "rapids": 0,
+          "holds": 0,
+          "slides": 0,
+          "doubles": 1,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 154,
+          "beats": 153,
+          "chords": 1,
+          "lanes": [
+            9,
+            44,
+            69,
+            32
+          ],
+          "maxIn2s": 6,
+          "maxIn1s": 3,
+          "phrases": 1,
+          "voicedMs": 69288,
+          "notesPerVoicedSecond": 2.22
+        },
+        "difficulty": 29,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          117924,
+          158603
+        ],
+        "notes": 150,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 150,
+          "taps": 48,
+          "rapids": 102,
+          "holds": 0,
+          "slides": 0,
+          "doubles": 0,
+          "triples": 3,
+          "holdTaps": 0,
+          "units": 150,
+          "beats": 144,
+          "chords": 3,
+          "lanes": [
+            27,
+            43,
+            52,
+            28
+          ],
+          "maxIn2s": 11,
+          "maxIn1s": 6,
+          "phrases": 2,
+          "voicedMs": 40279,
+          "notesPerVoicedSecond": 3.72
+        },
+        "difficulty": 56,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "rfdfa8fc1553b224d"
+      "revision": "p5a836fc4d4dff988"
     },
     {
       "label": "dae8000c22049843142cd917596419acd19b474f580aebdec7c00119e068306d",
       "id": "dae8000c22049843142cd917596419acd19b474f580aebdec7c00119e068306d",
       "title": "Xin Đừng Ôm Anh",
       "status": "published",
-      "seconds": 0.5,
+      "seconds": 0.8,
       "durationMs": 257349,
       "bpm": 83,
-      "approachMs": 2000,
-      "firstVocalMs": 14507,
-      "vocals": 3,
       "phrases": 14,
-      "notes": 386,
-      "holds": 15,
+      "onsets": 697,
       "voicedShare": 0.688,
-      "notesPerVoicedSecond": 2.18,
-      "maxIn2s": 8,
-      "lanes": [
-        73,
-        103,
-        124,
-        86
-      ],
+      "notes": 376,
+      "star": {
+        "segment": [
+          13307,
+          84090
+        ],
+        "notes": 157,
+        "approachMs": 2100,
+        "stats": {
+          "notes": 157,
+          "taps": 157,
+          "rapids": 0,
+          "holds": 0,
+          "slides": 0,
+          "doubles": 1,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 157,
+          "beats": 156,
+          "chords": 1,
+          "lanes": [
+            27,
+            50,
+            52,
+            28
+          ],
+          "maxIn2s": 6,
+          "maxIn1s": 3,
+          "phrases": 1,
+          "voicedMs": 69358,
+          "notesPerVoicedSecond": 2.26
+        },
+        "difficulty": 29,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          94635,
+          158579
+        ],
+        "notes": 219,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 219,
+          "taps": 62,
+          "rapids": 156,
+          "holds": 1,
+          "slides": 0,
+          "doubles": 0,
+          "triples": 2,
+          "holdTaps": 0,
+          "units": 220,
+          "beats": 215,
+          "chords": 2,
+          "lanes": [
+            40,
+            62,
+            73,
+            44
+          ],
+          "maxIn2s": 11,
+          "maxIn1s": 6,
+          "phrases": 2,
+          "voicedMs": 63382,
+          "notesPerVoicedSecond": 3.46
+        },
+        "difficulty": 53,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "r15cb02b1d4b327a9"
+      "revision": "p46ae5804f82305dc"
     },
     {
       "label": "67a546e59a861642927ce2e51e5e073144b3d98e4e132a20b7701968e9e8d032",
       "id": "67a546e59a861642927ce2e51e5e073144b3d98e4e132a20b7701968e9e8d032",
       "title": "XINH",
       "status": "published",
-      "seconds": 0.5,
+      "seconds": 0.9,
       "durationMs": 271418,
       "bpm": 85,
-      "approachMs": 2050,
-      "firstVocalMs": 11627,
-      "vocals": 4,
       "phrases": 38,
-      "notes": 362,
-      "holds": 22,
+      "onsets": 589,
       "voicedShare": 0.734,
-      "notesPerVoicedSecond": 1.82,
-      "maxIn2s": 8,
-      "lanes": [
-        66,
-        112,
-        117,
-        67
-      ],
+      "notes": 124,
+      "star": {
+        "segment": [
+          10427,
+          45304
+        ],
+        "notes": 29,
+        "approachMs": 2200,
+        "stats": {
+          "notes": 29,
+          "taps": 28,
+          "rapids": 0,
+          "holds": 1,
+          "slides": 0,
+          "doubles": 1,
+          "triples": 0,
+          "holdTaps": 0,
+          "units": 31,
+          "beats": 28,
+          "chords": 1,
+          "lanes": [
+            5,
+            8,
+            9,
+            7
+          ],
+          "maxIn2s": 5,
+          "maxIn1s": 3,
+          "phrases": 5,
+          "voicedMs": 18820,
+          "notesPerVoicedSecond": 1.54
+        },
+        "difficulty": 26,
+        "label": "Vừa"
+      },
+      "crown": {
+        "segment": [
+          93253,
+          121903
+        ],
+        "notes": 95,
+        "approachMs": 1600,
+        "stats": {
+          "notes": 95,
+          "taps": 43,
+          "rapids": 52,
+          "holds": 0,
+          "slides": 0,
+          "doubles": 1,
+          "triples": 2,
+          "holdTaps": 0,
+          "units": 95,
+          "beats": 90,
+          "chords": 3,
+          "lanes": [
+            15,
+            29,
+            33,
+            18
+          ],
+          "maxIn2s": 11,
+          "maxIn1s": 6,
+          "phrases": 3,
+          "voicedMs": 27241,
+          "notesPerVoicedSecond": 3.49
+        },
+        "difficulty": 55,
+        "label": "Khó"
+      },
       "errors": [],
       "reasons": [],
       "warnings": [],
-      "revision": "ra533b96cd70c8d88"
+      "revision": "pc617b203fa0881d3"
     }
   ]
 }

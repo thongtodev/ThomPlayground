@@ -29,7 +29,7 @@
 //   difficultyReport       // Chart Difficulty Analyzer output (informative)
 // }
 export const SCHEMA_VERSION = 4;
-export const GENERATOR_VERSION = 'verse-3.0.0';
+export const GENERATOR_VERSION = 'verse-4.0.0';
 export const LANES = 4;
 export const NOTE_TYPES = ['tap', 'rapid', 'hold', 'slide'];
 export const SUSTAINED = new Set(['hold', 'slide']);

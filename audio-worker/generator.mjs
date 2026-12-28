@@ -12,8 +12,10 @@
 //   Crown charts are built from it by verse.mjs, in the worker or in Admin.
 import { generatePack } from './verse.mjs';
 import { percentile, smooth } from './dsp.mjs';
+import { summarizeMusic } from './music.mjs';
 
-export const ANALYSIS_VERSION = 1;
+// 2: adds `music` (per-beat energy and punch, drum hits: music.mjs) for the song shape.
+export const ANALYSIS_VERSION = 2;
 const P = {
   activeDb: -30, // vocal frame energy vs the song's loud vocal level (p95)
   ratioDb: -14, // vocal vs accompaniment, voice band
@@ -223,15 +225,17 @@ export function summarizeVocals(a, audioHash) {
       { holdMs, glide } = measureSustain(a, level, o.t, phrases[o.phrase][1]);
     return [Math.round(o.t), +o.strength.toFixed(3), o.phrase, pitch == null ? null : +pitch.toFixed(2), holdMs, glide];
   });
+  const beats = Array.from(a.beats.times, (b) => Math.round(b));
   return {
     version: ANALYSIS_VERSION,
     audioHash,
     durationMs: a.durationMs,
     bpm: a.beats.bpm,
-    beats: Array.from(a.beats.times, (b) => Math.round(b)),
+    beats,
     vocals,
     phrases,
     onsets,
+    music: summarizeMusic(a, beats),
   };
 }
 
